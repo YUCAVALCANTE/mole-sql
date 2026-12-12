@@ -1,0 +1,38 @@
+{
+  "versao": 1,
+  "laboratorios": [
+    {
+      "id": "chaves",
+      "numero": 1,
+      "mundos": ["01 Archive", "02 Chambers"],
+      "nome": { "pt": "Tabelas e chaves", "en": "Tables and keys" },
+      "resumo": {
+        "pt": "Reabrir as câmaras: reconhecer tipos, valores ausentes e o identificador de cada registro.",
+        "en": "Reopen the chambers: recognise types, missing values and the identifier of each record."
+      },
+      "missoes": ["catalogo", "duas-camaras"]
+    },
+    {
+      "id": "filtros",
+      "numero": 2,
+      "mundos": ["03 Search"],
+      "nome": { "pt": "Filtros e ordenação", "en": "Filters and sorting" },
+      "resumo": {
+        "pt": "Pedir ao arquivo só o que interessa: colunas certas, linhas certas, na ordem certa.",
+        "en": "Ask the archive for just what matters: the right columns, the right rows, in the right order."
+      },
+      "missoes": []
+    },
+    {
+      "id": "relacoes",
+      "numero": 3,
+      "mundos": ["04 Relations"],
+      "nome": { "pt": "JOINs e cardinalidade", "en": "JOINs and cardinality" },
+      "resumo": {
+        "pt": "Reconectar acervos separados e prever quantas linhas uma junção vai trazer.",
+        "en": "Reconnect separate collections and predict how many rows a join will bring back."
+      },
+      "missoes": []
+    }
+  ]
+}

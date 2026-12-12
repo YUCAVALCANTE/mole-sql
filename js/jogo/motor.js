@@ -1,0 +1,310 @@
+// Mole.sql: a lição "Antes de começar" e o fluxo de uma missão
+// (contexto → etapas → transferência → resultado), com o painel das câmaras ao lado.
+import { t, tx, L } from './i18n.js';
+import { h, anunciar, limpar, fala, tabela, contaLinhas, retorno, escolha, codigo } from './ui.js';
+import * as E from './estado.js';
+import { Banco } from './banco.js';
+import { compararResultados, padraoEncontrado, traduzirErro, nivel, xp, vazio } from './logica.js';
+
+const esquemaCompleto = (def, ate) => [def.esquema, ate && def.transferencia?.esquema].filter(Boolean).join('\n');
+
+// ---------- painel das câmaras ----------
+async function desenharCamaras(el, banco, def) {
+  const tabelas = await banco.inspecionar();
+  limpar(el).append(
+    h('h2', { class: 'painel-titulo' }, t('camaras')),
+    h('p', { class: 'painel-ajuda' }, t('camarasTx')),
+    ...tabelas.map(tb => {
+      const n = tb.resultado.values.length;
+      return h('details', { class: 'camara-tab', open: matchMedia('(min-width: 961px)').matches },
+        h('summary', {}, h('span', { class: 'tab-nome' }, tb.nome), h('span', { class: 'tab-n' }, n === 1 ? t('registro1') : t('registros', { n }))),
+        def.tabelas?.[tb.nome] ? h('p', { class: 'tab-desc' }, tx(def.tabelas[tb.nome])) : null,
+        h('ul', { class: 'colunas', 'aria-label': L(`Colunas de ${tb.nome}`, `Columns of ${tb.nome}`) },
+          tb.colunas.map(c => h('li', {}, h('code', {}, c.nome), h('span', { class: 'tipo' }, c.tipo || '—'),
+            c.pk ? h('span', { class: 'chave pk', title: L('chave primária', 'primary key') }, 'PK') : null,
+            c.fk ? h('span', { class: 'chave fk', title: L('chave estrangeira', 'foreign key') }, `FK → ${c.fk}`) : null,
+            c.notnull && !c.pk ? h('span', { class: 'chave nn' }, 'NOT NULL') : null))),
+        tabela(tb.resultado, { legenda: L(`Dados de ${tb.nome}`, `Data in ${tb.nome}`) }));
+    }));
+}
+
+// ---------- pistas em degraus ----------
+function blocoPistas(pistas, { aoAbrir, aoUsarExemplo }) {
+  let abertas = 0;
+  const lista = h('ol', { class: 'pistas-lista' });
+  const botao = h('button', { class: 'btn alt mini', type: 'button' });
+  const atualizar = () => {
+    botao.textContent = t('pista', { a: Math.min(abertas + 1, pistas.length), b: pistas.length });
+    botao.hidden = abertas >= pistas.length;
+  };
+  botao.addEventListener('click', () => {
+    const i = abertas++;
+    const ultimo = i === pistas.length - 1;
+    const texto = tx(pistas[i]);
+    const item = h('li', { class: ultimo ? 'pista exemplo' : 'pista' }, h('p', { class: 'pista-rotulo' }, ultimo ? t('exemploComentado') : t('pistaN', { n: i + 1 })));
+    if (ultimo && aoUsarExemplo && /\b(SELECT|INSERT|CREATE|UPDATE|DELETE|WITH)\b/i.test(texto)) {
+      item.append(codigo(texto), h('button', { class: 'btn alt mini', type: 'button', onclick: () => aoUsarExemplo(texto.split('--')[0].trim()) }, t('usarExemplo')));
+    } else item.append(h('p', {}, texto));
+    lista.append(item);
+    aoAbrir(abertas, ultimo);
+    atualizar();
+    anunciar(texto);
+    (botao.hidden ? item : botao).focus?.();
+  });
+  atualizar();
+  return h('div', { class: 'pistas' }, lista, botao);
+}
+
+// ---------- lição ----------
+export function mostrarLicao(C, id, raiz, { aoComecar, aoVoltar }) {
+  const def = C.missoes[id];
+  const L0 = def.licao;
+  const saida = h('div', { class: 'exemplo-saida', 'aria-live': 'polite' });
+  let banco = null;
+  const rodar = async b => {
+    b.disabled = true;
+    try {
+      banco = banco || new Banco();
+      await banco.abrir(def.esquema);
+      const r = await banco.executar(L0.exemplo.sql);
+      limpar(saida).append(r.ok ? tabela(r.resultado, { legenda: t('evidencias') }) : retorno('nao', t('nao'), tx(traduzirErro(r.erro))));
+      if (r.ok) anunciar(contaLinhas(r.resultado?.values.length || 0));
+    } catch { limpar(saida).append(retorno('nao', t('nao'), t('erroBanco'))); }
+    b.disabled = false;
+  };
+  const confRet = h('div', { 'aria-live': 'polite' });
+  const sair = fn => () => { banco?.encerrar(); E.marcarLicao(id); fn(); };
+  limpar(raiz).append(h('article', { class: 'licao envelope' },
+    h('a', { class: 'voltar', href: '#/mapa', onclick: () => banco?.encerrar() }, '← ', t('voltarMapa')),
+    h('p', { class: 'sobre' }, t('licaoTitulo')),
+    h('h1', { tabindex: '-1' }, tx(def.titulo)),
+    h('section', { class: 'cartao' }, h('h2', {}, t('licaoIdeia')), fala(def.quem, h('p', {}, tx(L0.ideia)))),
+    h('section', { class: 'cartao' }, h('h2', {}, t('exemploResolvido')), codigo(L0.exemplo.sql),
+      h('button', { class: 'btn alt', type: 'button', onclick: e => rodar(e.currentTarget) }, '▶ ', t('executarExemplo')), saida,
+      h('p', {}, tx(L0.exemplo.explicacao))),
+    h('section', { class: 'cartao' }, h('h2', {}, t('confira')), h('p', {}, tx(L0.confira.pergunta)),
+      escolha(L0.confira.opcoes, (o, i, b) => {
+        b.classList.add(o.ok ? 'certa' : 'errada');
+        limpar(confRet).append(retorno(o.ok ? 'ok' : 'nao', o.ok ? t('ok') : t('nao'), tx(o.fb)));
+      }), confRet),
+    h('div', { class: 'acoes' },
+      h('button', { class: 'btn primario', type: 'button', onclick: sair(aoComecar) }, t('comecarMissao')),
+      h('button', { class: 'btn alt', type: 'button', onclick: sair(aoComecar) }, t('pularLicao')))));
+  raiz.querySelector('h1').focus();
+  return () => banco?.encerrar();
+}
+
+// ---------- missão ----------
+export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
+  const def = C.missoes[id];
+  const etapas = [...def.etapas, { ...def.transferencia, transferencia: true }];
+  const total = def.etapas.length;
+  const banco = new Banco(), ref = new Banco();
+  const reg = E.missao(id);
+  let passo = reg.passo > 0 && reg.passo < etapas.length ? reg.passo : 0;
+  const retomou = passo > 0;
+
+  const painel = h('aside', { class: 'painel-camaras', 'aria-label': t('camaras') }, h('p', {}, t('carregandoBanco')));
+  const progresso = h('ol', { class: 'passos', 'aria-label': L('Etapas da missão', 'Mission steps') });
+  const area = h('section', { class: 'bancada', 'aria-live': 'off' });
+  limpar(raiz).append(h('div', { class: 'missao' },
+    h('header', { class: 'missao-topo' },
+      h('a', { class: 'voltar', href: '#/mapa' }, '← ', t('voltarMapa')),
+      h('h1', { tabindex: '-1' }, tx(def.titulo)),
+      progresso),
+    h('div', { class: 'missao-grade' }, area, painel)));
+
+  const atualizarPassos = () => {
+    limpar(progresso).append(...etapas.map((e, i) => h('li', {
+      class: i < passo ? 'feito' : i === passo ? 'atual' : '', 'aria-current': i === passo ? 'step' : null,
+    }, h('span', { class: 'visualmente-oculto' }, e.transferencia ? t('transferencia') : t('etapa', { a: i + 1, b: total })),
+      h('span', { 'aria-hidden': 'true' }, e.transferencia ? 'T' : String(i + 1)))));
+  };
+  const recarregarPainel = () => desenharCamaras(painel, banco, def).catch(() => {});
+
+  async function iniciar() {
+    try {
+      await banco.abrir(esquemaCompleto(def, passo >= total));
+    } catch {
+      limpar(area).append(retorno('nao', t('nao'), t('erroBanco')));
+      return;
+    }
+    await recarregarPainel();
+    mostrar(passo);
+    if (retomou) anunciar(t('retomando'));
+  }
+
+  async function mostrar(i) {
+    passo = i;
+    E.salvarPasso(id, i);
+    atualizarPassos();
+    const et = etapas[i];
+    if (et.transferencia && et.esquema && !banco.esquema.includes(et.esquema)) {
+      await banco.abrir(esquemaCompleto(def, true));
+      await recarregarPainel();
+    }
+    let pistaMax = 0, demo = false;
+    const ret = h('div', { class: 'retorno-area', 'aria-live': 'polite' });
+    const seguir = h('button', { class: 'btn primario', type: 'button', hidden: true, onclick: () => (i + 1 < etapas.length ? mostrar(i + 1) : terminar()) }, t('seguir'));
+    const resolver = (extra = []) => {
+      E.registrarEtapa(id, i, { pista: pistaMax, demo, transf: !!et.transferencia });
+      limpar(ret).append(retorno('ok', t('ok'), ...extra, et.concluir ? tx(et.concluir) : ''));
+      seguir.hidden = false;
+      seguir.focus();
+    };
+    const pistas = blocoPistas(et.pistas || [], {
+      aoAbrir: (n, ultimo) => { pistaMax = n; if (ultimo) demo = true; },
+      aoUsarExemplo: et.tipo === 'consulta' ? sql => { const ed = area.querySelector('textarea'); if (ed) { ed.value = sql; ed.focus(); } } : null,
+    });
+
+    const cabeca = [];
+    if (i === 0) cabeca.push(h('p', { class: 'abertura' }, tx(def.abertura)));
+    if (et.transferencia) cabeca.push(h('div', { class: 'transf-aviso' }, h('h2', {}, t('transfTitulo')), h('p', {}, t('transfTx'))));
+    const rotulo = h('p', { class: 'etapa-rotulo' }, et.transferencia ? t('transferencia') : t('etapa', { a: i + 1, b: total }));
+
+    if (et.tipo === 'escolha') {
+      const grupo = escolha(et.opcoes, (o, k, b) => {
+        if (b.classList.contains('errada') || !seguir.hidden) return;
+        if (o.ok) {
+          b.classList.add('certa');
+          grupo.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); });
+          resolver([tx(o.fb)]);
+        } else {
+          b.classList.add('errada'); b.setAttribute('aria-disabled', 'true');
+          E.registrarErro(id, JSON.stringify(o.fb));
+          limpar(ret).append(retorno('nao', t('nao'), tx(o.fb)));
+        }
+      });
+      limpar(area).append(...cabeca, rotulo, fala(et.quem || def.quem, h('p', {}, tx(et.pergunta))), grupo, ret, pistas, h('div', { class: 'acoes' }, seguir));
+      area.querySelector('.opcao')?.focus();
+      return;
+    }
+
+    // consulta
+    let previsto = reg.previsoes?.[i];
+    const blocoPrev = et.previsao ? (() => {
+      const inp = h('input', { type: 'number', min: '0', step: '1', inputmode: 'numeric', id: `prev-${i}`, value: previsto ?? '' });
+      const msg = h('p', { class: 'small', 'aria-live': 'polite' }, previsto != null ? t('previsaoFeita', { n: previsto }) : '');
+      const b = h('button', { class: 'btn alt mini', type: 'button', onclick: () => {
+        if (inp.value === '') { inp.focus(); return; }
+        previsto = Number(inp.value);
+        E.registrarPrevisao(id, i, previsto);
+        msg.textContent = t('previsaoFeita', { n: previsto });
+        area.querySelector('textarea')?.focus();
+      } }, t('registrarPrevisao'));
+      return h('div', { class: 'previsao' }, h('label', { for: `prev-${i}` }, tx(et.previsao.pergunta)), h('div', { class: 'linha' }, inp, b), msg);
+    })() : null;
+
+    const editor = h('textarea', { id: `sql-${i}`, class: 'editor', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', rows: '5',
+      placeholder: 'SELECT …', 'aria-describedby': `atalho-${i}` });
+    const evid = h('div', { class: 'evidencias', 'aria-live': 'polite' });
+    const executar = h('button', { class: 'btn primario', type: 'button' }, '▶ ', t('executar'));
+    const restaurar = h('button', { class: 'btn alt mini', type: 'button', onclick: async () => {
+      await banco.restaurar(); await recarregarPainel(); limpar(ret).append(retorno('info', t('aviso'), t('restaurado'))); anunciar(t('restaurado'));
+    } }, '↺ ', t('restaurar'));
+
+    async function rodar() {
+      const sql = editor.value;
+      if (vazio(sql)) { limpar(ret).append(retorno('info', t('aviso'), t('vazioSql'))); editor.focus(); return; }
+      if (et.previsao && previsto == null) { limpar(ret).append(retorno('info', t('previsao'), t('previsaoPede'))); blocoPrev.querySelector('input').focus(); return; }
+      executar.disabled = true; executar.lastChild.textContent = t('executando');
+      try { await avaliar(sql); } finally { executar.disabled = false; executar.lastChild.textContent = t('executar'); }
+    }
+
+    async function esperado(sqlVerif) {
+      await ref.abrir(esquemaCompleto(def, et.transferencia));
+      const g = await ref.executar(et.gabarito);
+      if (!sqlVerif) return g.resultado;
+      return (await ref.executar(sqlVerif)).resultado;
+    }
+
+    async function avaliar(sql) {
+      const r = await banco.executar(sql);
+      const padrao = padraoEncontrado(sql, et.padroes);
+      await recarregarPainel();
+      if (et.modo === 'erro') {
+        if (!r.ok && r.erro.includes(et.erroEsperado)) {
+          limpar(evid).append(retorno('info', L('O banco respondeu', 'The database replied'), tx(traduzirErro(r.erro))));
+          return resolver();
+        }
+        const fb = !r.ok ? tx(traduzirErro(r.erro)) : tx(et.semErro) || t('erroEsperado');
+        E.registrarErro(id, JSON.stringify(!r.ok ? traduzirErro(r.erro) : et.semErro || {}));
+        limpar(evid);
+        return limpar(ret).append(retorno('nao', t('nao'), fb));
+      }
+      if (!r.ok) {
+        const tr = traduzirErro(r.erro);
+        E.registrarErro(id, JSON.stringify(tr));
+        limpar(evid).append(h('p', { class: 'erro-bruto' }, h('code', {}, r.erro)));
+        return limpar(ret).append(retorno('nao', L('O banco recusou o comando', 'The database refused the command'), tx(tr), padrao ? tx(padrao.fb) : ''));
+      }
+      let cmp, mostrar = r.resultado;
+      if (et.modo === 'efeito') {
+        const quer = await esperado(et.verificar);
+        const tem = (await banco.executar(et.verificar)).resultado;
+        mostrar = null;
+        limpar(evid).append(h('p', {}, t('comando')));
+        if (!tem || !tem.values.length) { limpar(ret).append(retorno('nao', t('nao'), tx(et.vazio))); return; }
+        cmp = compararResultados(tem, quer, { ordem: true });
+        if (!cmp.ok) { limpar(evid).append(h('p', {}, t('comando')), tabela(tem, { legenda: L('Como ficou', 'How it turned out') })); }
+      } else {
+        const quer = await esperado();
+        limpar(evid).append(mostrar?.columns ? h('p', { class: 'contagem' }, contaLinhas(mostrar.values.length)) : '', tabela(mostrar, { legenda: t('evidencias') }));
+        cmp = compararResultados(mostrar, quer, { ordem: !!et.ordem });
+      }
+      if (cmp.ok) {
+        const extra = [];
+        if (et.previsao && mostrar) {
+          const n = mostrar.values.length;
+          extra.push(previsto === n ? t('mPrevisaoCerta', { p: previsto }) : t('mPrevisaoErrada', { p: previsto, n }));
+        }
+        return resolver(extra);
+      }
+      const msg = {
+        colunas: () => t('mColunas', cmp),
+        linhas: () => t(cmp.tem > cmp.quer ? 'mLinhasMais' : 'mLinhasMenos', cmp),
+        valores: () => t('mValores'), ordem: () => t('mOrdem'), sem_resultado: () => t('mSemResultado', cmp),
+      }[cmp.motivo]();
+      E.registrarErro(id, JSON.stringify({ pt: msg, en: msg, motivo: cmp.motivo }));
+      limpar(ret).append(retorno(cmp.motivo === 'ordem' ? 'quase' : 'nao', cmp.motivo === 'ordem' ? t('quase') : t('nao'), padrao ? tx(padrao.fb) : msg, padrao ? msg : '', banco.sujo ? t('mSujo') : ''));
+    }
+
+    executar.addEventListener('click', rodar);
+    editor.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); rodar(); } });
+    limpar(area).append(...cabeca, rotulo, fala(et.quem || def.quem, h('p', {}, tx(et.pedido))), ...(blocoPrev ? [blocoPrev] : []),
+      h('div', { class: 'editor-bloco' },
+        h('label', { for: `sql-${i}`, class: 'editor-rotulo' }, t('consulta')), editor,
+        h('p', { id: `atalho-${i}`, class: 'small' }, L('Ctrl + Enter executa.', 'Ctrl + Enter runs.')),
+        h('div', { class: 'acoes esq' }, executar, restaurar)),
+      ret, h('section', { class: 'evid-bloco', 'aria-label': t('evidencias') }, h('h2', { class: 'evid-titulo' }, t('evidencias')), evid), pistas, h('div', { class: 'acoes' }, seguir));
+    (blocoPrev && previsto == null ? blocoPrev.querySelector('input') : editor).focus();
+  }
+
+  function terminar() {
+    E.concluirMissao(id);
+    const r = E.missao(id);
+    const nv = nivel(r, total);
+    const prevs = etapas.map((e, i) => e.previsao ? [r.previsoes?.[i], e.previsao.resposta] : null).filter(Boolean);
+    const acertos = prevs.filter(([p, q]) => p === q).length;
+    let erro = null;
+    try { erro = r.erros?.length ? JSON.parse(r.erros[0]) : null; } catch { erro = null; }
+    atualizarPassos();
+    limpar(area).append(h('div', { class: 'resultado' },
+      h('h2', { tabindex: '-1' }, t('resultadoTitulo')),
+      h('p', { class: 'nivel' }, t('nivelTitulo', { n: t(`nivel${nv || 1}`) }), ' · ', t('xp', { n: xp(r) })),
+      h('p', {}, t(`nivelExp${nv || 1}`)),
+      prevs.length ? h('p', {}, t('previsoesAcertos', { a: acertos, b: prevs.length })) : null,
+      erro && (erro.pt || erro.en) ? h('div', { class: 'cartao' }, h('h3', {}, t('erroQueEnsinou')), h('p', {}, tx(erro))) : null,
+      h('div', { class: 'acoes' },
+        aoProxima ? h('button', { class: 'btn primario', type: 'button', onclick: () => { encerrar(); aoProxima(); } }, t('proximaMissao')) : null,
+        h('button', { class: 'btn alt', type: 'button', onclick: () => { encerrar(); aoTerminar(); } }, t('voltarMapa')),
+        h('button', { class: 'btn alt', type: 'button', onclick: async () => { passo = 0; await banco.abrir(esquemaCompleto(def, false)); await recarregarPainel(); mostrar(0); } }, t('jogarDeNovo')))));
+    area.querySelector('h2').focus();
+    anunciar(t('resultadoTitulo'));
+  }
+
+  function encerrar() { banco.encerrar(); ref.encerrar(); }
+  raiz.querySelector('h1').focus();
+  iniciar();
+  return encerrar;
+}

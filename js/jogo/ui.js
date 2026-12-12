@@ -1,0 +1,97 @@
+// Mole.sql: peças de tela.
+import { t, tx, L } from './i18n.js';
+
+export function h(tag, attrs = {}, ...filhos) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const f of filhos.flat(Infinity)) if (f != null && f !== false) el.append(f instanceof Node ? f : document.createTextNode(String(f)));
+  return el;
+}
+
+let vivo;
+export function anunciar(msg) {
+  vivo = vivo || document.getElementById('anuncio');
+  if (!vivo) return;
+  vivo.textContent = '';
+  setTimeout(() => { vivo.textContent = msg; }, 50);
+}
+
+export const limpar = el => { el.replaceChildren(); return el; };
+
+// <svg><use href="#simbolo"/></svg> no namespace certo (h() cria elementos HTML)
+export function svgUso(simbolo, viewBox, classe) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('viewBox', viewBox); s.setAttribute('aria-hidden', 'true'); if (classe) s.setAttribute('class', classe);
+  const u = document.createElementNS(NS, 'use'); u.setAttribute('href', `#${simbolo}`); s.append(u);
+  return s;
+}
+
+// Retratos: Mole usa o símbolo desenhado na página; Luma e Flint, ícones no mesmo formato.
+export function retrato(quem, classe = '') {
+  const NS = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('viewBox', '0 0 120 120'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', `retrato ${classe}`);
+  const u = document.createElementNS(NS, 'use');
+  u.setAttribute('href', `#retrato-${quem}`);
+  s.append(u);
+  return s;
+}
+export const nomeQuem = q => t(q === 'luma' ? 'quemLuma' : q === 'flint' ? 'quemFlint' : 'quemMole');
+
+export function fala(quem, ...conteudo) {
+  return h('div', { class: `fala fala-${quem}` }, retrato(quem), h('div', { class: 'fala-balao' }, h('p', { class: 'fala-quem' }, nomeQuem(quem)), ...conteudo));
+}
+
+// Tabela de resultado com NULL visível e legível por leitor de tela.
+export function tabela(res, { legenda, max = 200 } = {}) {
+  if (!res) return h('p', { class: 'sem-linhas' }, t('semConjunto'));
+  if (!res.columns) return h('p', { class: 'sem-linhas' }, t('linhas0'));
+  const n = res.values.length;
+  const tab = h('table', { class: 'tab-dados' },
+    legenda ? h('caption', {}, legenda) : null,
+    h('thead', {}, h('tr', {}, res.columns.map(c => h('th', { scope: 'col' }, c)))),
+    h('tbody', {}, res.values.slice(0, max).map(linha => h('tr', {}, linha.map(v =>
+      v == null ? h('td', { class: 'nulo' }, 'NULL') : h('td', { class: typeof v === 'number' ? 'num' : null }, typeof v === 'number' ? String(Math.round(v * 100) / 100) : String(v)))))));
+  return h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': legenda || t('evidencias') }, tab,
+    n === 0 ? h('p', { class: 'sem-linhas' }, t('linhas0')) : null);
+}
+
+export const contaLinhas = n => n === 0 ? t('linhas0') : n === 1 ? t('linhas1') : t('linhasN', { n });
+
+export function retorno(tipo, titulo, ...texto) {
+  return h('div', { class: `retorno retorno-${tipo}`, role: tipo === 'nao' ? 'alert' : 'status' },
+    h('p', { class: 'retorno-titulo' }, titulo), ...texto.map(x => typeof x === 'string' ? h('p', {}, x) : x));
+}
+
+// Escolha acessível: um grupo de botões; cada um mostra o retorno da alternativa.
+export function escolha(opcoes, aoEscolher) {
+  const grupo = h('div', { class: 'opcoes', role: 'group' });
+  opcoes.forEach((o, i) => {
+    const b = h('button', { class: 'opcao', type: 'button', onclick: () => aoEscolher(o, i, b) }, h('span', { class: 'opcao-letra', 'aria-hidden': 'true' }, 'ABCD'[i]), h('span', {}, tx(o.texto)));
+    grupo.append(b);
+  });
+  return grupo;
+}
+
+// Realce simples de SQL para exemplos (texto já escapado pelo DOM)
+const PALAVRAS = /\b(SELECT|FROM|WHERE|ORDER BY|GROUP BY|HAVING|INNER JOIN|LEFT JOIN|JOIN|ON|AS|AND|OR|NOT|IS|NULL|IN|BETWEEN|LIKE|DESC|ASC|LIMIT|DISTINCT|COUNT|SUM|AVG|MIN|MAX|CREATE TABLE|INSERT INTO|VALUES|UPDATE|SET|DELETE|PRIMARY KEY|REFERENCES|INTEGER|TEXT|REAL)\b/g;
+export function codigo(sql) {
+  const pre = h('pre', { class: 'codigo' });
+  const code = h('code');
+  String(sql).split(/(--[^\n]*)/).forEach(parte => {
+    if (parte.startsWith('--')) { code.append(h('span', { class: 'cm' }, parte)); return; }
+    let ultimo = 0;
+    parte.replace(PALAVRAS, (m, _g, pos) => { code.append(parte.slice(ultimo, pos), h('span', { class: 'kw' }, m)); ultimo = pos + m.length; return m; });
+    code.append(parte.slice(ultimo));
+  });
+  pre.append(code);
+  return pre;
+}
+export { L };

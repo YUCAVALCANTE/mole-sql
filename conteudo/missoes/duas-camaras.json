@@ -1,0 +1,119 @@
+{
+  "id": "duas-camaras",
+  "laboratorio": "chaves",
+  "mundo": "02 Chambers",
+  "titulo": { "pt": "Duas câmaras e um túnel", "en": "Two chambers and a tunnel" },
+  "quem": "flint",
+  "abertura": {
+    "pt": "Habitantes ficam numa câmara e pedidos em outra. Flint desconfia que alguns pedidos perderam o caminho de volta para quem os fez.",
+    "en": "Residents live in one chamber and orders in another. Flint suspects some orders lost their way back to whoever placed them."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "A chave primária identifica cada registro: não se repete e não fica vazia. Quando uma tabela guarda o id de outra, como habitante_id em pedidos, essa coluna é uma chave estrangeira. Ela é o túnel que liga as câmaras.",
+      "en": "The primary key identifies each record: it never repeats and is never empty. When a table stores another table's id, like habitante_id in pedidos, that column is a foreign key. It's the tunnel connecting the chambers."
+    },
+    "exemplo": {
+      "sql": "SELECT id, nome FROM habitantes;",
+      "explicacao": {
+        "pt": "Dois habitantes se chamam Tito, mas cada um tem um id diferente. É pelo id que um pedido sabe de quem é.",
+        "en": "Two residents are called Tito, but each has a different id. The id is how an order knows whose it is."
+      }
+    },
+    "confira": {
+      "pergunta": { "pt": "Por que nome não é uma boa chave primária?", "en": "Why is name a poor primary key?" },
+      "opcoes": [
+        { "texto": { "pt": "Porque é texto", "en": "Because it's text" }, "ok": false, "fb": { "pt": "Texto pode ser chave, se nunca se repetir. O problema é outro.", "en": "Text can be a key if it never repeats. The problem is something else." } },
+        { "texto": { "pt": "Porque pode se repetir", "en": "Because it can repeat" }, "ok": true, "fb": { "pt": "Isso. Com dois Titos, um pedido não saberia de qual deles é.", "en": "Right. With two Titos, an order wouldn't know which one it belongs to." } },
+        { "texto": { "pt": "Porque é comprido demais", "en": "Because it's too long" }, "ok": false, "fb": { "pt": "O tamanho não é o problema. Pense em dois habitantes com o mesmo nome.", "en": "Length isn't the issue. Think of two residents with the same name." } }
+      ]
+    }
+  },
+  "tabelas": {
+    "habitantes": { "pt": "quem vive na comunidade", "en": "who lives in the community" },
+    "pedidos": { "pt": "pedidos feitos ao armazém", "en": "orders placed at the storehouse" },
+    "itens_do_pedido": { "pt": "quais itens entram em cada pedido", "en": "which items go into each order" }
+  },
+  "esquema": "CREATE TABLE habitantes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, setor TEXT);\nINSERT INTO habitantes VALUES (1, 'Tito', 'Norte'), (2, 'Bia', 'Sul'), (3, 'Tito', 'Leste'), (4, 'Nara', 'Norte'), (5, 'Odo', 'Sul');\nCREATE TABLE pedidos (id INTEGER PRIMARY KEY, habitante_id INTEGER REFERENCES habitantes(id), item TEXT, valor REAL);\nINSERT INTO pedidos VALUES (1, 1, 'lanterna', 30), (2, 2, 'corda', 12), (3, 4, 'pá', 25), (4, 7, 'mapa', 18), (5, 1, 'óleo', 8), (6, 3, 'lanterna', 30);",
+  "etapas": [
+    {
+      "tipo": "escolha",
+      "quem": "mole",
+      "pergunta": { "pt": "Para identificar cada habitante sem confusão, qual coluna deve ser a chave primária?", "en": "To identify each resident without confusion, which column should be the primary key?" },
+      "opcoes": [
+        { "texto": { "pt": "nome", "en": "nome (name)" }, "ok": false, "fb": { "pt": "Há dois habitantes chamados Tito. Uma chave não pode se repetir.", "en": "There are two residents called Tito. A key can't repeat." } },
+        { "texto": { "pt": "setor", "en": "setor (sector)" }, "ok": false, "fb": { "pt": "Vários habitantes moram no mesmo setor. Ele se repete.", "en": "Several residents live in the same sector. It repeats." } },
+        { "texto": { "pt": "id", "en": "id" }, "ok": true, "fb": { "pt": "Isso. O id é único para cada habitante e não muda se a pessoa trocar de setor.", "en": "Right. The id is unique for each resident and doesn't change if they move sectors." } }
+      ],
+      "pistas": [
+        { "pt": "Que coluna nunca se repete na tabela habitantes?", "en": "Which column never repeats in the habitantes table?" },
+        { "pt": "Procure valores repetidos em nome e em setor.", "en": "Look for repeated values in nome and setor." },
+        { "pt": "nome tem dois Titos e setor tem dois Norte e dois Sul. Só id é único.", "en": "nome has two Titos and setor has two Norte and two Sul. Only id is unique." }
+      ]
+    },
+    {
+      "tipo": "escolha",
+      "quem": "flint",
+      "pergunta": { "pt": "Um pedido aponta para um habitante que não existe: é um registro órfão. Qual é?", "en": "One order points to a resident who doesn't exist: an orphan record. Which one?" },
+      "opcoes": [
+        { "texto": { "pt": "Pedido 1 (lanterna)", "en": "Order 1 (lanterna)" }, "ok": false, "fb": { "pt": "O pedido 1 aponta para o habitante 1, o Tito do Norte. Ele existe.", "en": "Order 1 points to resident 1, Tito from Norte. He exists." } },
+        { "texto": { "pt": "Pedido 4 (mapa)", "en": "Order 4 (mapa)" }, "ok": true, "fb": { "pt": "Isso. O pedido 4 aponta para o habitante 7, e não há ninguém com id 7. O SQLite só impede isso se as chaves estrangeiras estiverem ligadas.", "en": "Right. Order 4 points to resident 7, and nobody has id 7. SQLite only blocks this when foreign keys are switched on." } },
+        { "texto": { "pt": "Pedido 6 (lanterna)", "en": "Order 6 (lanterna)" }, "ok": false, "fb": { "pt": "O pedido 6 é do habitante 3, o Tito do Leste. Ele existe.", "en": "Order 6 belongs to resident 3, Tito from Leste. He exists." } }
+      ],
+      "pistas": [
+        { "pt": "Que coluna de pedidos leva até a câmara dos habitantes?", "en": "Which column in pedidos leads to the residents' chamber?" },
+        { "pt": "Compare cada habitante_id com os ids da tabela habitantes.", "en": "Compare each habitante_id with the ids in habitantes." },
+        { "pt": "Os ids de habitantes vão de 1 a 5. O pedido 4 tem habitante_id 7.", "en": "Resident ids go from 1 to 5. Order 4 has habitante_id 7." }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "flint",
+      "modo": "erro",
+      "erroEsperado": "UNIQUE",
+      "pedido": { "pt": "Teste a guarda da chave: tente cadastrar um habitante novo chamado Ivo, do setor Oeste, usando o id 2, que já é da Bia.", "en": "Test the key's guard: try to add a new resident called Ivo, from sector Oeste, using id 2, which already belongs to Bia." },
+      "gabarito": "INSERT INTO habitantes (id, nome, setor) VALUES (2, 'Ivo', 'Oeste');",
+      "semErro": { "pt": "O cadastro entrou, então o id usado era novo. O teste pede o id 2, que já existe.", "en": "The insert went through, so the id you used was new. The test asks for id 2, which already exists." },
+      "pistas": [
+        { "pt": "Que comando acrescenta uma linha a uma tabela?", "en": "Which command adds a row to a table?" },
+        { "pt": "INSERT INTO tabela (colunas) VALUES (valores); Os textos vão entre aspas simples.", "en": "INSERT INTO table (columns) VALUES (values); Text goes in single quotes." },
+        { "pt": "INSERT INTO habitantes (id, nome, setor) VALUES (2, 'Ivo', 'Oeste');  -- o banco deve recusar", "en": "INSERT INTO habitantes (id, nome, setor) VALUES (2, 'Ivo', 'Oeste');  -- the database should refuse" }
+      ],
+      "concluir": { "pt": "O banco recusou: a chave primária não aceita repetição. É isso que mantém cada registro identificável.", "en": "The database refused: the primary key doesn't accept duplicates. That's what keeps every record identifiable." }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "mole",
+      "modo": "efeito",
+      "pedido": { "pt": "Abra uma terceira câmara: crie a tabela depositos com uma coluna id, inteira e chave primária, e uma coluna nome, de texto.", "en": "Open a third chamber: create the depositos table with an id column, integer and primary key, and a nome column, of text." },
+      "gabarito": "CREATE TABLE depositos (id INTEGER PRIMARY KEY, nome TEXT);",
+      "verificar": "SELECT lower(name), upper(type), pk FROM pragma_table_info('depositos') ORDER BY cid;",
+      "vazio": { "pt": "A tabela depositos não apareceu. Confira o nome e se o comando terminou sem erro.", "en": "The depositos table didn't show up. Check the name and whether the command finished without errors." },
+      "ordem": true,
+      "pistas": [
+        { "pt": "Que comando cria uma tabela nova?", "en": "Which command creates a new table?" },
+        { "pt": "CREATE TABLE nome (coluna TIPO, coluna TIPO); A chave primária leva PRIMARY KEY depois do tipo.", "en": "CREATE TABLE name (column TYPE, column TYPE); The primary key gets PRIMARY KEY after its type." },
+        { "pt": "CREATE TABLE depositos (id INTEGER PRIMARY KEY, nome TEXT);", "en": "CREATE TABLE depositos (id INTEGER PRIMARY KEY, nome TEXT);" }
+      ],
+      "concluir": { "pt": "A câmara nova está pronta e já tem quem a identifique: o id.", "en": "The new chamber is ready and already has its identifier: the id." }
+    }
+  ],
+  "transferencia": {
+    "tipo": "escolha",
+    "quem": "luma",
+    "esquema": "CREATE TABLE itens_do_pedido (pedido_id INTEGER, item_id INTEGER, quantidade INTEGER);\nINSERT INTO itens_do_pedido VALUES (1, 10, 2), (1, 11, 1), (2, 10, 1), (2, 12, 3), (3, 11, 1);",
+    "pergunta": { "pt": "Luma trouxe uma câmara nova, itens_do_pedido. Um pedido tem vários itens e um item aparece em vários pedidos. O que identifica cada linha?", "en": "Luma brought a new chamber, itens_do_pedido. An order has several items and an item appears in several orders. What identifies each row?" },
+    "opcoes": [
+      { "texto": { "pt": "pedido_id sozinho", "en": "pedido_id alone" }, "ok": false, "fb": { "pt": "O pedido 1 aparece duas vezes. Sozinho, ele se repete.", "en": "Order 1 appears twice. On its own, it repeats." } },
+      { "texto": { "pt": "item_id sozinho", "en": "item_id alone" }, "ok": false, "fb": { "pt": "O item 10 está nos pedidos 1 e 2. Sozinho, ele se repete.", "en": "Item 10 is in orders 1 and 2. On its own, it repeats." } },
+      { "texto": { "pt": "O par pedido_id e item_id", "en": "The pair pedido_id and item_id" }, "ok": true, "fb": { "pt": "Isso: uma chave composta. Nenhuma das duas colunas é única sozinha, mas o par nunca se repete.", "en": "Right: a composite key. Neither column is unique alone, but the pair never repeats." } },
+      { "texto": { "pt": "quantidade", "en": "quantidade (quantity)" }, "ok": false, "fb": { "pt": "Quantidade é uma informação sobre a linha, e se repete (há várias com 1).", "en": "Quantity is information about the row, and it repeats (several rows have 1)." } }
+    ],
+    "pistas": [
+      { "pt": "Alguma coluna sozinha é única nessa tabela?", "en": "Is any single column unique in this table?" },
+      { "pt": "Se nenhuma coluna basta, uma chave pode ser formada por mais de uma coluna.", "en": "If no single column is enough, a key can be made of more than one column." },
+      { "pt": "Os pares (1,10), (1,11), (2,10), (2,12) e (3,11) nunca se repetem: a chave é o par.", "en": "The pairs (1,10), (1,11), (2,10), (2,12) and (3,11) never repeat: the key is the pair." }
+    ],
+    "concluir": { "pt": "Chave composta: o mapa das câmaras não é só uma tabela ligada a outra. Às vezes a relação precisa de uma câmara própria.", "en": "Composite key: the chamber map isn't just one table linked to another. Sometimes the relationship needs a chamber of its own." }
+  }
+}

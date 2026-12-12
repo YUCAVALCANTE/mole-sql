@@ -294,3 +294,7 @@ html.sem-movimento { scroll-behavior: auto; }
   .subsolo, body { background: #fff; color: #000; }
   .js .camara article, .js .ato, .js .ciclo li, .js .personagem { opacity: 1; transform: none; clip-path: none; }
 }
+.botao.secundario { border: 1.5px solid currentColor; color: inherit; }
+.secao .botao.primario { background: var(--ambar); color: var(--tinta); box-shadow: 0 6px 0 #7d5f42; }
+.secao .botao.primario::after { content: "→"; animation: none; }
+.acoes .botao.primario[href="jogar/"]::after { content: "▶"; animation: none; font-size: .8em; }
