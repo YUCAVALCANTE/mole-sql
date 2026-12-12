@@ -1,10 +1,12 @@
 // Mole.sql: entrada do jogo. Carrega o conteúdo, aplica os ajustes e troca de tela pelo endereço:
-// #/antes, #/mapa, #/licao/<missao>, #/missao/<missao>.
+// #/antes, #/mapa, #/revisao, #/licao/<missao>, #/missao/<missao>.
 import { t, tx, L, setLang, getLang } from './i18n.js';
 import { h, anunciar, limpar, retrato, svgUso } from './ui.js';
 import * as E from './estado.js';
 import { mostrarLicao, abrirMissao } from './motor.js';
 import { nivel, xp } from './logica.js';
+import { cartaoRevisao, telaRevisao } from './revisao.js';
+import { secaoConquistas } from './conquistas.js';
 
 const raiz = document.getElementById('app');
 let C = null, encerrarTela = null;
@@ -48,7 +50,7 @@ function montarTopo() {
   limpar(topo).append(h('div', { class: 'envelope topo-linha' },
     h('a', { class: 'marca', href: '../' }, svgUso('toupeira', '0 0 240 170', 'marca-icone'), h('span', {}, 'Mole', h('b', {}, '.sql'))),
     h('nav', { class: 'menu', 'aria-label': L('Jogo', 'Game') },
-      h('a', { href: '#/mapa' }, L('Mapa', 'Map')), h('a', { href: '#/antes' }, t('rever'))),
+      h('a', { href: '#/mapa' }, L('Mapa', 'Map')), h('a', { href: '#/revisao' }, L('Revisão', 'Review')), h('a', { href: '#/antes' }, t('rever'))),
     h('div', { class: 'controles' },
       h('button', { class: 'botao-icone', type: 'button', onclick: abrirAjustes }, '⚙ ', t('ajustes')),
       h('div', { class: 'idioma', role: 'group', 'aria-label': 'Idioma / Language' },
@@ -110,6 +112,7 @@ function telaMapa() {
       totalXp ? h('p', { class: 'xp-total' }, t('xp', { n: totalXp })) : null),
     ult ? h('a', { class: 'continuar', href: `#/missao/${ult}` }, retrato(C.missoes[ult].quem),
       h('span', {}, h('b', {}, t('continuarDeOnde')), h('span', {}, `${tx(C.missoes[ult].titulo)} · ${t('etapaDe', { a: (st.missoes[ult].passo || 0) + 1, b: C.missoes[ult].etapas.length + 1 })}`))) : null,
+    cartaoRevisao(C),
     h('ol', { class: 'labs' }, C.labs.map(lab => h('li', { class: `lab ${lab.missoes.length ? '' : 'lab-breve'}` },
       h('div', { class: 'lab-cab' },
         h('span', { class: 'lab-n', 'aria-hidden': 'true' }, String(lab.numero).padStart(2, '0')),
@@ -121,6 +124,7 @@ function telaMapa() {
         return h('li', {}, h('a', { class: `missao-link ${s.classe}`, href: `#/missao/${id}` }, retrato(C.missoes[id].quem),
           h('span', { class: 'ml-texto' }, h('b', {}, tx(C.missoes[id].titulo)), h('span', { class: 'ml-status' }, s.texto))));
       })) : h('p', { class: 'selo-breve' }, t('emBreve'))))),
+    secaoConquistas(C, st),
     h('p', { class: 'rodape-jogo' }, t('rodape'), ' ', h('a', { href: '../' }, L('Ementa completa', 'Full syllabus')))));
 }
 
@@ -143,6 +147,9 @@ function rota() {
       aoTerminar: () => { location.hash = '#/mapa'; },
       aoProxima: prox ? () => { location.hash = `#/missao/${prox}`; } : null,
     });
+  } else if (tela === 'revisao') {
+    document.title = `${L('Revisão', 'Review')} · Mole.sql`;
+    encerrarTela = telaRevisao(C, raiz);
   } else telaMapa();
   const h1 = raiz.querySelector('h1');
   if (h1 && document.activeElement === document.body) h1.focus();

@@ -16,6 +16,9 @@ Em desenvolvimento. O site apresenta a ementa (10 mundos em 4 atos) e o jogo est
 - **Correção pelo resultado:** a consulta de quem joga é comparada com uma consulta de referência rodada num banco limpo. Vale qualquer solução que traga as mesmas linhas e colunas (apelidos com `AS` valem); a ordem só conta quando o pedido fala em ordenar.
 - **Missão:** pedido de um personagem, painel das câmaras (tabelas, colunas, chaves e dados), previsão antes de rodar, editor, resultado, retorno explicado e pistas em três degraus (pergunta, onde olhar, exemplo comentado). Toda missão termina com uma transferência: um pedido parecido, sem copiar.
 - **Antes de começar:** uma tela de boas-vindas para quem começa do zero e uma lição curta com exemplo resolvido antes de cada missão.
+- **Revisão espaçada:** as perguntas e os pedidos de consulta das missões concluídas voltam no mapa a partir do dia seguinte, em caixas de Leitner (1, 3, 7, 16 e 35 dias). Acertar de memória espaça a pergunta; usar o exemplo ou errar a traz de volta logo. Até 5 perguntas por dia; sem nada vencido, dá para treinar livre sem mexer nos intervalos.
+- **Meta semanal opcional:** quantos dias por semana a pessoa quer jogar (1, 2, 3 ou 5), contados de segunda a domingo. Ninguém cobra.
+- **Conquistas:** uma por laboratório, mais prever bem as linhas (10 previsões certas), transferir sem pista (3 vezes) e revisar em 3 dias diferentes. Marcam competências; não liberam nada.
 - **Progresso** no `localStorage`, com retomada da etapa em que a pessoa parou. Nenhum dado sai do navegador.
 
 ## Estrutura do jogo
@@ -24,11 +27,13 @@ Em desenvolvimento. O site apresenta a ementa (10 mundos em 4 atos) e o jogo est
 jogar/index.html          página do jogo (CSP sem nada de fora)
 css/jogo.css              visual do jogo (alto contraste, texto maior, sem animação)
 css/fontes.css, fontes/   Inter Tight e JetBrains Mono servidas pelo próprio site (OFL)
-js/jogo/app.js            entrada e rotas: #/antes, #/mapa, #/licao/<id>, #/missao/<id>
+js/jogo/app.js            entrada e rotas: #/antes, #/mapa, #/revisao, #/licao/<id>, #/missao/<id>
 js/jogo/motor.js          lição e fluxo da missão
 js/jogo/banco.js          SQLite num Web Worker, com limite de tempo e inspeção das tabelas
 js/jogo/logica.js         regras puras: comparar resultados, erros do SQLite explicados, níveis
 js/jogo/estado.js         progresso e ajustes no navegador
+js/jogo/revisao.js        revisão espaçada (caixas de Leitner) e meta semanal opcional
+js/jogo/conquistas.js     conquistas: marcos de competência, sem liberar nada
 js/jogo/i18n.js, ui.js    textos PT/EN e peças de tela
 js/vendor/sqljs/          sql.js 1.17.0 (worker e wasm)
 conteudo/                 laboratórios e missões em JSON (PT e EN)

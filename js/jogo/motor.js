@@ -4,12 +4,13 @@ import { t, tx, L } from './i18n.js';
 import { h, anunciar, limpar, fala, tabela, contaLinhas, retorno, escolha, codigo } from './ui.js';
 import * as E from './estado.js';
 import { Banco } from './banco.js';
+import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 import { compararResultados, padraoEncontrado, traduzirErro, nivel, xp, vazio } from './logica.js';
 
-const esquemaCompleto = (def, ate) => [def.esquema, ate && def.transferencia?.esquema].filter(Boolean).join('\n');
+export const esquemaCompleto = (def, ate) => [def.esquema, ate && def.transferencia?.esquema].filter(Boolean).join('\n');
 
 // ---------- painel das câmaras ----------
-async function desenharCamaras(el, banco, def) {
+export async function desenharCamaras(el, banco, def) {
   const tabelas = await banco.inspecionar();
   limpar(el).append(
     h('h2', { class: 'painel-titulo' }, t('camaras')),
@@ -29,7 +30,7 @@ async function desenharCamaras(el, banco, def) {
 }
 
 // ---------- pistas em degraus ----------
-function blocoPistas(pistas, { aoAbrir, aoUsarExemplo }) {
+export function blocoPistas(pistas, { aoAbrir, aoUsarExemplo }) {
   let abertas = 0;
   const lista = h('ol', { class: 'pistas-lista' });
   const botao = h('button', { class: 'btn alt mini', type: 'button' });
@@ -103,6 +104,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
   const reg = E.missao(id);
   let passo = reg.passo > 0 && reg.passo < etapas.length ? reg.passo : 0;
   const retomou = passo > 0;
+  const conquistasAntes = idsGanhas(C, E.estado());
 
   const painel = h('aside', { class: 'painel-camaras', 'aria-label': t('camaras') }, h('p', {}, t('carregandoBanco')));
   const progresso = h('ol', { class: 'passos', 'aria-label': L('Etapas da missão', 'Mission steps') });
@@ -295,6 +297,8 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
       h('p', {}, t(`nivelExp${nv || 1}`)),
       prevs.length ? h('p', {}, t('previsoesAcertos', { a: acertos, b: prevs.length })) : null,
       erro && (erro.pt || erro.en) ? h('div', { class: 'cartao' }, h('h3', {}, t('erroQueEnsinou')), h('p', {}, tx(erro))) : null,
+      avisoNovas(novasDesde(C, E.estado(), conquistasAntes)),
+      h('p', { class: 'small' }, L('As perguntas desta missão voltam na revisão do dia a partir de amanhã.', 'This mission\'s questions come back in the daily review from tomorrow.')),
       h('div', { class: 'acoes' },
         aoProxima ? h('button', { class: 'btn primario', type: 'button', onclick: () => { encerrar(); aoProxima(); } }, t('proximaMissao')) : null,
         h('button', { class: 'btn alt', type: 'button', onclick: () => { encerrar(); aoTerminar(); } }, t('voltarMapa')),
