@@ -1,5 +1,5 @@
 // Mole.sql: entrada do jogo. Carrega o conteúdo, aplica os ajustes e troca de tela pelo endereço:
-// #/antes, #/mapa, #/revisao, #/licao/<missao>, #/missao/<missao>.
+// #/antes, #/mapa, #/revisao, #/certificado, #/licao/<missao>, #/missao/<missao>.
 import { t, tx, L, setLang, getLang } from './i18n.js';
 import { h, anunciar, limpar, retrato, svgUso } from './ui.js';
 import * as E from './estado.js';
@@ -7,6 +7,9 @@ import { mostrarLicao, abrirMissao } from './motor.js';
 import { nivel, xp } from './logica.js';
 import { cartaoRevisao, telaRevisao } from './revisao.js';
 import { secaoConquistas } from './conquistas.js';
+import { iniciarConta, botaoConta } from './conta.js';
+import { iniciarMetricas } from './metricas.js';
+import { telaCertificado, cursoCompleto } from './certificado.js';
 
 const raiz = document.getElementById('app');
 let C = null, encerrarTela = null;
@@ -52,6 +55,7 @@ function montarTopo() {
     h('nav', { class: 'menu', 'aria-label': L('Jogo', 'Game') },
       h('a', { href: '#/mapa' }, L('Mapa', 'Map')), h('a', { href: '#/revisao' }, L('Revisão', 'Review')), h('a', { href: '#/antes' }, t('rever'))),
     h('div', { class: 'controles' },
+      botaoConta(),
       h('button', { class: 'botao-icone', type: 'button', onclick: abrirAjustes }, '⚙ ', t('ajustes')),
       h('div', { class: 'idioma', role: 'group', 'aria-label': 'Idioma / Language' },
         ['pt', 'en'].map(l => h('button', { type: 'button', 'aria-pressed': String(getLang() === l), onclick: () => trocarIdioma(l) }, l.toUpperCase()))))));
@@ -73,6 +77,8 @@ function abrirAjustes() {
     caixa('textoMaior', t('textoMaior'), !!a.textoMaior, v => E.ajustar('textoMaior', v)),
     caixa('contraste', t('contraste'), !!a.contraste, v => E.ajustar('contraste', v)),
     caixa('animacoes', t('animacoes'), !document.documentElement.classList.contains('sem-movimento'), v => E.ajustar('animacoes', v)),
+    caixa('metricas', L('Métricas anônimas', 'Anonymous metrics'), a.metricas !== false, v => E.ajustar('metricas', v)),
+    h('p', { class: 'small aj-nota' }, L('Contam, sem nome nem conta, em que etapa as pessoas param e que erro mais confunde, para melhorar as missões. Nada do que você digita é enviado. Com “Não rastrear” ligado no navegador, nada sai.', 'They count, with no name or account, where people stop and which mistake confuses most, to improve the missions. Nothing you type is sent. With “Do Not Track” on in your browser, nothing is sent.')),
     h('hr'), apagar);
   dlg.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
   document.body.append(dlg);
@@ -112,6 +118,10 @@ function telaMapa() {
       totalXp ? h('p', { class: 'xp-total' }, t('xp', { n: totalXp })) : null),
     ult ? h('a', { class: 'continuar', href: `#/missao/${ult}` }, retrato(C.missoes[ult].quem),
       h('span', {}, h('b', {}, t('continuarDeOnde')), h('span', {}, `${tx(C.missoes[ult].titulo)} · ${t('etapaDe', { a: (st.missoes[ult].passo || 0) + 1, b: C.missoes[ult].etapas.length + 1 })}`))) : null,
+    cursoCompleto(C)
+      ? h('a', { class: 'continuar cert-cta', href: '#/certificado' }, svgUso('toupeira', '0 0 240 170', 'cert-cta-mole'),
+          h('span', {}, h('b', {}, L('Você concluiu os três laboratórios!', 'You completed all three labs!')), h('span', {}, L('Ver e emitir o certificado', 'View and issue the certificate'))))
+      : null,
     cartaoRevisao(C),
     h('ol', { class: 'labs' }, C.labs.map(lab => h('li', { class: `lab ${lab.missoes.length ? '' : 'lab-breve'}` },
       h('div', { class: 'lab-cab' },
@@ -147,6 +157,9 @@ function rota() {
       aoTerminar: () => { location.hash = '#/mapa'; },
       aoProxima: prox ? () => { location.hash = `#/missao/${prox}`; } : null,
     });
+  } else if (tela === 'certificado') {
+    document.title = `${L('Certificado', 'Certificate')} · Mole.sql`;
+    telaCertificado(C, raiz);
   } else if (tela === 'revisao') {
     document.title = `${L('Revisão', 'Review')} · Mole.sql`;
     encerrarTela = telaRevisao(C, raiz);
@@ -165,5 +178,12 @@ async function iniciar() {
   catch { limpar(raiz).append(h('p', { class: 'envelope' }, t('erroBanco'))); return; }
   addEventListener('hashchange', rota);
   rota();
+  iniciarMetricas();
+  // Quando a conta entra, sai ou traz progresso da nuvem: redesenha o topo e, fora de uma missão, a tela.
+  iniciarConta(() => {
+    montarTopo();
+    const tela = (location.hash.match(/^#\/([\w-]+)/) || [])[1];
+    if (tela !== 'missao' && tela !== 'revisao') rota();
+  });
 }
 iniciar();

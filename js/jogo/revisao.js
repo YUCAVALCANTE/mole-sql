@@ -8,6 +8,7 @@ import * as E from './estado.js';
 import { Banco } from './banco.js';
 import { compararResultados, traduzirErro, vazio } from './logica.js';
 import { esquemaCompleto, desenharCamaras, blocoPistas } from './motor.js';
+import { ev } from './metricas.js';
 import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 
 export const INTERV = [1, 1, 3, 7, 16, 35];
@@ -232,6 +233,7 @@ export function telaRevisao(C, raiz) {
 
   function fim() {
     if (!treino) E.concluirRevisao(); else { E.registrarAtividade(); E.salvar(); }
+    ev('treino', { acertou: deprimeira === total, detalhe: `${deprimeira}/${total}${treino ? ':livre' : ''}` });
     const novas = novasDesde(C, E.estado(), antes);
     const em = proximaRevisaoEm(C);
     limpar(palco).append(h('div', { class: 'resultado' },

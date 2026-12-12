@@ -310,3 +310,52 @@ html.alto-contraste .conq, html.alto-contraste .conq-nova-item { background: #00
   .revisao-cartao { grid-template-columns: 1fr; padding: 18px; }
   .meta-semana { padding-left: 0; border-left: 0; border-top: 1px solid var(--linha); padding-top: 14px; }
 }
+
+/* ---------- conta ---------- */
+.conta-btn.dentro { padding: 0; width: 34px; height: 34px; display: inline-grid; place-items: center; background: var(--musgo); border-color: var(--musgo); color: var(--papel); }
+.conta-btn .inicial { font: 800 .95rem var(--fonte); }
+.provedores { display: grid; gap: 10px; margin: 14px 0; }
+.provedor { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.marca-prov { width: 18px; height: 18px; flex: none; }
+.aj-nota { margin: -4px 0 8px 30px; }
+.aviso-apagar { color: #f2a08c; }
+@media (max-width: 700px) {
+  .conta-btn:not(.dentro) { font-size: .82rem; padding: 7px 12px; }
+  .conta-btn:not(.dentro)::first-letter { font-size: inherit; }
+}
+
+/* ---------- certificado ---------- */
+.cert-cta { border-color: rgba(199,155,88,.75); }
+.cert-cta-mole { width: 64px; height: 46px; flex: none; }
+.pagina-cert { max-width: 880px; }
+.pagina-cert h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 8px; }
+.cert-campo { display: grid; gap: 4px; max-width: 440px; }
+.cert-campo label { font-weight: 700; }
+.cert-campo input { font: inherit; padding: 10px 12px; border: 1px solid rgba(244,237,224,.35); border-radius: 10px; background: var(--tinta-2); color: var(--texto); min-height: 44px; }
+.cert-campo small { color: var(--suave); font-size: .82rem; }
+.cert-status .ok { color: #b9d4a8; font-weight: 700; }
+.cert-status .erro { color: #f2a08c; font-weight: 700; }
+.certificado { position: relative; margin: 24px 0; padding: 40px clamp(18px, 5vw, 56px); background: var(--papel); color: var(--tinta); border: 3px double var(--terra); outline: 1px solid var(--ambar); outline-offset: -12px; border-radius: 6px; text-align: center; }
+.cert-mole { width: 120px; height: 85px; display: block; margin: 0 auto 4px; }
+.cert-marca { font: 600 .8rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--argila); margin: 0; }
+.certificado h2 { font-size: clamp(1.6rem, 4vw, 2.3rem); color: var(--terra); margin: 6px 0 14px; letter-spacing: -.01em; }
+.cert-texto { font-size: 1.08rem; max-width: 36em; margin: 0 auto 14px; }
+.cert-nome { display: block; font-size: clamp(1.5rem, 3.6vw, 2.1rem); font-weight: 800; color: var(--terra); margin: 8px 0; }
+.cert-labs { list-style: none; padding: 0; margin: 0 auto 12px; max-width: 32em; text-align: left; font-size: .94rem; }
+.cert-labs li { padding: 5px 0; border-bottom: 1px solid var(--painel-linha); }
+.cert-carga { margin: 6px 0; font-weight: 600; }
+.cert-selos { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin: 12px 0; }
+.cert-selos .selo { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 96px; }
+.cert-selos .selo small { font-weight: 700; font-size: .74rem; line-height: 1.25; }
+.cert-data { margin: 12px 0 4px; font-weight: 600; }
+.cert-validacao { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; margin: 14px auto 8px; text-align: left; }
+.cert-qr svg { width: 3cm; height: 3cm; display: block; background: #fff; }
+.cert-codigo-rot { font: 600 .75rem var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--argila); margin: 0; }
+.cert-codigo { font: 700 1.25rem var(--mono); letter-spacing: .04em; color: var(--terra); margin: 2px 0 6px; }
+.cert-verifique { font-size: .85rem; margin: 0; }
+.cert-nota { font-size: .8rem; color: var(--painel-suave); margin: 10px 0 0; }
+@media print {
+  body { background: #fff !important; }
+  #topo, .pular, .pagina-cert > :not(.certificado) { display: none !important; }
+  .certificado { margin: 0; break-inside: avoid; }
+}

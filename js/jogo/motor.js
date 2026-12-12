@@ -4,6 +4,7 @@ import { t, tx, L } from './i18n.js';
 import { h, anunciar, limpar, fala, tabela, contaLinhas, retorno, escolha, codigo } from './ui.js';
 import * as E from './estado.js';
 import { Banco } from './banco.js';
+import { ev } from './metricas.js';
 import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 import { compararResultados, padraoEncontrado, traduzirErro, nivel, xp, vazio } from './logica.js';
 
@@ -105,6 +106,8 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
   let passo = reg.passo > 0 && reg.passo < etapas.length ? reg.passo : 0;
   const retomou = passo > 0;
   const conquistasAntes = idsGanhas(C, E.estado());
+  const exercicio = i => `${id}.${i < total ? i + 1 : 'T'}`;
+  ev('licao_inicio', { licao: id, detalhe: retomou ? 'retomou' : '' });
 
   const painel = h('aside', { class: 'painel-camaras', 'aria-label': t('camaras') }, h('p', {}, t('carregandoBanco')));
   const progresso = h('ol', { class: 'passos', 'aria-label': L('Etapas da missão', 'Mission steps') });
@@ -148,8 +151,10 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
     let pistaMax = 0, demo = false;
     const ret = h('div', { class: 'retorno-area', 'aria-live': 'polite' });
     const seguir = h('button', { class: 'btn primario', type: 'button', hidden: true, onclick: () => (i + 1 < etapas.length ? mostrar(i + 1) : terminar()) }, t('seguir'));
+    const falhou = detalhe => ev('resposta', { licao: id, exercicio: exercicio(i), acertou: false, detalhe });
     const resolver = (extra = []) => {
       E.registrarEtapa(id, i, { pista: pistaMax, demo, transf: !!et.transferencia });
+      ev('resposta', { licao: id, exercicio: exercicio(i), acertou: true, detalhe: demo ? 'exemplo' : `pistas:${pistaMax}` });
       limpar(ret).append(retorno('ok', t('ok'), ...extra, et.concluir ? tx(et.concluir) : ''));
       seguir.hidden = false;
       seguir.focus();
@@ -174,6 +179,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
         } else {
           b.classList.add('errada'); b.setAttribute('aria-disabled', 'true');
           E.registrarErro(id, JSON.stringify(o.fb));
+          falhou(`escolha:${'ABCD'[k]}`);
           limpar(ret).append(retorno('nao', t('nao'), tx(o.fb)));
         }
       });
@@ -231,12 +237,14 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
         }
         const fb = !r.ok ? tx(traduzirErro(r.erro)) : tx(et.semErro) || t('erroEsperado');
         E.registrarErro(id, JSON.stringify(!r.ok ? traduzirErro(r.erro) : et.semErro || {}));
+        falhou(!r.ok ? `sqlite:${r.erro.split(':')[0]}` : 'sem_erro');
         limpar(evid);
         return limpar(ret).append(retorno('nao', t('nao'), fb));
       }
       if (!r.ok) {
         const tr = traduzirErro(r.erro);
         E.registrarErro(id, JSON.stringify(tr));
+        falhou(`sqlite:${r.erro.split(':')[0]}`);
         limpar(evid).append(h('p', { class: 'erro-bruto' }, h('code', {}, r.erro)));
         return limpar(ret).append(retorno('nao', L('O banco recusou o comando', 'The database refused the command'), tx(tr), padrao ? tx(padrao.fb) : ''));
       }
@@ -246,7 +254,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
         const tem = (await banco.executar(et.verificar)).resultado;
         mostrar = null;
         limpar(evid).append(h('p', {}, t('comando')));
-        if (!tem || !tem.values.length) { limpar(ret).append(retorno('nao', t('nao'), tx(et.vazio))); return; }
+        if (!tem || !tem.values.length) { falhou('efeito_vazio'); limpar(ret).append(retorno('nao', t('nao'), tx(et.vazio))); return; }
         cmp = compararResultados(tem, quer, { ordem: true });
         if (!cmp.ok) { limpar(evid).append(h('p', {}, t('comando')), tabela(tem, { legenda: L('Como ficou', 'How it turned out') })); }
       } else {
@@ -268,6 +276,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
         valores: () => t('mValores'), ordem: () => t('mOrdem'), sem_resultado: () => t('mSemResultado', cmp),
       }[cmp.motivo]();
       E.registrarErro(id, JSON.stringify({ pt: msg, en: msg, motivo: cmp.motivo }));
+      falhou(padrao ? `padrao:${cmp.motivo}` : cmp.motivo);
       limpar(ret).append(retorno(cmp.motivo === 'ordem' ? 'quase' : 'nao', cmp.motivo === 'ordem' ? t('quase') : t('nao'), padrao ? tx(padrao.fb) : msg, padrao ? msg : '', banco.sujo ? t('mSujo') : ''));
     }
 
@@ -286,6 +295,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
     E.concluirMissao(id);
     const r = E.missao(id);
     const nv = nivel(r, total);
+    ev('licao_fim', { licao: id, acertou: nv >= 2, detalhe: `nivel${nv || 1}` });
     const prevs = etapas.map((e, i) => e.previsao ? [r.previsoes?.[i], e.previsao.resposta] : null).filter(Boolean);
     const acertos = prevs.filter(([p, q]) => p === q).length;
     let erro = null;
