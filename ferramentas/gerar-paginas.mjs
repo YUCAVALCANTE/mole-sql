@@ -131,7 +131,8 @@ ${tabelas}
   </nav>
 </main>
 <footer class="rodape">
-  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · ${bi({ pt: 'Mole.sql é gratuito e open source.', en: 'Mole.sql is free and open source.' })} <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p></div>
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · ${bi({ pt: 'Mole.sql é gratuito e open source.', en: 'Mole.sql is free and open source.' })} <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/">${bi({ pt: 'Privacidade', en: 'Privacy' })}</a> · <a href="/code-fauna/termos/">${bi({ pt: 'Termos de uso', en: 'Terms of use' })}</a></p></div>
 </footer>
 <script src="../../js/aula.js?v=1"></script>
 </body>
