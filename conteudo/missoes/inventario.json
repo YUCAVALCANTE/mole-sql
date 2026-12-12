@@ -1,0 +1,114 @@
+{
+  "id": "inventario",
+  "laboratorio": "filtros",
+  "mundo": "03 Search",
+  "titulo": { "pt": "O inventário do armazém", "en": "The storehouse inventory" },
+  "quem": "flint",
+  "abertura": {
+    "pt": "Flint faz a ronda do armazém e precisa de respostas rápidas: o que acabou, o que é barato, o que vale mais. Cada pergunta pede um filtro diferente.",
+    "en": "Flint is doing the storehouse rounds and needs quick answers: what ran out, what's cheap, what's worth the most. Each question needs a different filter."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "AND exige as duas condições; OR aceita qualquer uma. Quando os dois aparecem juntos, o AND é resolvido primeiro, então use parênteses para dizer o que vai junto. LIKE procura padrões em texto: 'mapa%' é tudo que começa com mapa. LIMIT corta o resultado depois de ordenar.",
+      "en": "AND requires both conditions; OR accepts either. When both appear together, AND is resolved first, so use brackets to say what goes together. LIKE searches text patterns: 'mapa%' is anything starting with mapa. LIMIT trims the result after sorting."
+    },
+    "exemplo": {
+      "sql": "SELECT nome, preco FROM itens WHERE categoria = 'luz' AND preco < 10;",
+      "explicacao": {
+        "pt": "Só entram itens que são de luz e, ao mesmo tempo, custam menos de 10. A lanterna é de luz, mas custa 30, então fica de fora.",
+        "en": "Only items that are lighting and, at the same time, cost less than 10 get in. The lantern is lighting but costs 30, so it stays out."
+      }
+    },
+    "confira": {
+      "pergunta": { "pt": "Em WHERE a OR b AND c, o que o banco resolve primeiro?", "en": "In WHERE a OR b AND c, what does the database resolve first?" },
+      "opcoes": [
+        { "texto": { "pt": "a OR b", "en": "a OR b" }, "ok": false, "fb": { "pt": "Não: o AND tem prioridade, como a multiplicação na conta 2 + 3 × 4.", "en": "No: AND takes priority, like multiplication in 2 + 3 × 4." } },
+        { "texto": { "pt": "b AND c", "en": "b AND c" }, "ok": true, "fb": { "pt": "Isso. Fica a OR (b AND c). Se a ideia era (a OR b) AND c, os parênteses são obrigatórios.", "en": "Right. It becomes a OR (b AND c). If you meant (a OR b) AND c, the brackets are required." } }
+      ]
+    }
+  },
+  "tabelas": {
+    "itens": { "pt": "o que o armazém tem, com estoque e preço", "en": "what the storehouse holds, with stock and price" }
+  },
+  "esquema": "CREATE TABLE itens (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, categoria TEXT, estoque INTEGER, preco REAL);\nINSERT INTO itens VALUES\n (1, 'lanterna', 'luz', 4, 30),\n (2, 'vela', 'luz', 40, 6),\n (3, 'óleo de lampião', 'luz', 0, 8),\n (4, 'corda curta', 'corda', 12, 12),\n (5, 'corda longa', 'corda', 3, 20),\n (6, 'pá', 'ferramenta', 7, 25),\n (7, 'picareta', 'ferramenta', 0, 44),\n (8, 'balde', 'ferramenta', 9, 22),\n (9, 'mapa do setor norte', 'papel', 2, 18),\n (10, 'mapa do setor sul', 'papel', 0, 17);",
+  "etapas": [
+    {
+      "tipo": "consulta",
+      "quem": "flint",
+      "pedido": { "pt": "O que acabou? Mostre o nome dos itens com estoque zero.", "en": "What ran out? Show the name of the items with zero stock." },
+      "previsao": { "pergunta": { "pt": "Quantos itens estão zerados?", "en": "How many items are at zero?" }, "resposta": 3 },
+      "gabarito": "SELECT nome FROM itens WHERE estoque = 0;",
+      "padroes": [
+        { "re": "estoque\\s+IS\\s+NULL", "fb": { "pt": "Estoque zero é um número (0), não ausência. Aqui a comparação é = 0.", "en": "Zero stock is a number (0), not absence. Here the comparison is = 0." } }
+      ],
+      "pistas": [
+        { "pt": "Estoque zero é ausência de dado ou um número?", "en": "Is zero stock missing data or a number?" },
+        { "pt": "Compare a coluna estoque com o número 0.", "en": "Compare the estoque column with the number 0." },
+        { "pt": "SELECT nome FROM itens WHERE estoque = 0;", "en": "SELECT nome FROM itens WHERE estoque = 0;" }
+      ],
+      "concluir": { "pt": "Óleo de lampião, picareta e mapa do setor sul precisam de reposição.", "en": "Lamp oil, pickaxe and the southern sector map need restocking." }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": { "pt": "Luma quer itens baratos de luz ou de corda: mostre nome e preço dos itens dessas duas categorias que custam menos de 15.", "en": "Luma wants cheap lighting or rope items: show name and price of items in those two categories costing less than 15." },
+      "previsao": { "pergunta": { "pt": "Quantos itens devem aparecer?", "en": "How many items should appear?" }, "resposta": 3 },
+      "gabarito": "SELECT nome, preco FROM itens WHERE (categoria = 'luz' OR categoria = 'corda') AND preco < 15;",
+      "padroes": [
+        { "re": "^(?![\\s\\S]*\\()[\\s\\S]*\\bOR\\b[\\s\\S]*\\bAND\\b", "fb": { "pt": "Sem parênteses, o AND vem primeiro: a consulta vira “luz” OU “corda barata”, e a lanterna de 30 entra. Ponha o OR entre parênteses, ou use categoria IN ('luz', 'corda').", "en": "Without brackets, AND goes first: the query becomes “lighting” OR “cheap rope”, and the 30 lantern sneaks in. Put the OR in brackets, or use categoria IN ('luz', 'corda')." } }
+      ],
+      "pistas": [
+        { "pt": "Quais condições precisam valer juntas, e quais são alternativas?", "en": "Which conditions must hold together, and which are alternatives?" },
+        { "pt": "A categoria pode ser uma ou outra (OR), e o preço vale para as duas (AND). O AND tem prioridade sobre o OR.", "en": "The category can be one or the other (OR), and the price applies to both (AND). AND takes priority over OR." },
+        { "pt": "SELECT nome, preco FROM itens WHERE (categoria = 'luz' OR categoria = 'corda') AND preco < 15;  -- os parênteses mantêm o OR junto", "en": "SELECT nome, preco FROM itens WHERE (categoria = 'luz' OR categoria = 'corda') AND preco < 15;  -- the brackets keep the OR together" }
+      ],
+      "concluir": { "pt": "Vela, óleo de lampião e corda curta. A lanterna e a corda longa ficaram de fora pelo preço.", "en": "Candle, lamp oil and short rope. The lantern and the long rope stayed out because of price." }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "mole",
+      "pedido": { "pt": "Mole quer todos os mapas: nome e preço dos itens cujo nome começa com “mapa”.", "en": "Mole wants every map: name and price of the items whose name starts with “mapa”." },
+      "gabarito": "SELECT nome, preco FROM itens WHERE nome LIKE 'mapa%';",
+      "padroes": [
+        { "re": "nome\\s*=\\s*'mapa'", "fb": { "pt": "= 'mapa' só acharia um item chamado exatamente “mapa”. Para “começa com”, use LIKE 'mapa%'.", "en": "= 'mapa' would only find an item named exactly “mapa”. For “starts with”, use LIKE 'mapa%'." } }
+      ],
+      "pistas": [
+        { "pt": "Os nomes são “mapa do setor norte” e “mapa do setor sul”. Uma comparação com = acharia algum?", "en": "The names are “mapa do setor norte” and “mapa do setor sul”. Would an = comparison find either?" },
+        { "pt": "LIKE com % no fim procura tudo que começa com o texto.", "en": "LIKE with % at the end finds anything starting with the text." },
+        { "pt": "SELECT nome, preco FROM itens WHERE nome LIKE 'mapa%';  -- % = qualquer continuação", "en": "SELECT nome, preco FROM itens WHERE nome LIKE 'mapa%';  -- % = any continuation" }
+      ],
+      "concluir": { "pt": "Os dois mapas apareceram. % substitui qualquer sequência de letras.", "en": "Both maps showed up. % stands for any sequence of characters." }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "flint",
+      "ordem": true,
+      "pedido": { "pt": "Para o seguro do armazém: os 3 itens mais caros, do mais caro para o mais barato, com nome e preço.", "en": "For the storehouse insurance: the 3 most expensive items, from most to least expensive, with name and price." },
+      "gabarito": "SELECT nome, preco FROM itens ORDER BY preco DESC LIMIT 3;",
+      "pistas": [
+        { "pt": "Primeiro ordene, depois corte. Que palavras fazem cada coisa?", "en": "Sort first, then trim. Which words do each?" },
+        { "pt": "ORDER BY preco DESC ordena do mais caro; LIMIT 3 fica com as três primeiras linhas.", "en": "ORDER BY preco DESC sorts from most expensive; LIMIT 3 keeps the first three rows." },
+        { "pt": "SELECT nome, preco FROM itens ORDER BY preco DESC LIMIT 3;", "en": "SELECT nome, preco FROM itens ORDER BY preco DESC LIMIT 3;" }
+      ],
+      "concluir": { "pt": "Picareta, lanterna e pá. LIMIT sem ORDER BY traria três itens quaisquer.", "en": "Pickaxe, lantern and spade. LIMIT without ORDER BY would bring any three items." }
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "luma",
+    "ordem": true,
+    "pedido": { "pt": "Para a próxima feira: itens de ferramenta ou de papel que ainda têm estoque, do menor preço para o maior. Mostre nome, categoria e preço.", "en": "For the next fair: tool or paper items that are still in stock, from lowest price to highest. Show name, category and price." },
+    "previsao": { "pergunta": { "pt": "Quantas linhas você espera?", "en": "How many rows do you expect?" }, "resposta": 3 },
+    "gabarito": "SELECT nome, categoria, preco FROM itens WHERE categoria IN ('ferramenta', 'papel') AND estoque > 0 ORDER BY preco;",
+    "padroes": [
+      { "re": "^(?![\\s\\S]*\\()[\\s\\S]*\\bOR\\b[\\s\\S]*\\bAND\\b", "fb": { "pt": "Lembre da prioridade: sem parênteses o AND vem antes do OR.", "en": "Remember the priority: without brackets AND comes before OR." } }
+    ],
+    "pistas": [
+      { "pt": "Duas categorias possíveis, uma condição de estoque e uma ordem.", "en": "Two possible categories, one stock condition and an order." },
+      { "pt": "IN ('ferramenta', 'papel') evita o problema dos parênteses. “Ainda tem estoque” é estoque > 0.", "en": "IN ('ferramenta', 'papel') avoids the bracket problem. “Still in stock” is estoque > 0." },
+      { "pt": "SELECT nome, categoria, preco FROM itens WHERE categoria IN ('ferramenta', 'papel') AND estoque > 0 ORDER BY preco;", "en": "SELECT nome, categoria, preco FROM itens WHERE categoria IN ('ferramenta', 'papel') AND estoque > 0 ORDER BY preco;" }
+    ],
+    "concluir": { "pt": "Mapa do setor norte, balde e pá. A picareta e o mapa do sul ficaram de fora porque acabaram.", "en": "Northern sector map, bucket and spade. The pickaxe and southern map stayed out because they ran out." }
+  }
+}

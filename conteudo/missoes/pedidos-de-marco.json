@@ -1,0 +1,112 @@
+{
+  "id": "pedidos-de-marco",
+  "laboratorio": "filtros",
+  "mundo": "03 Search",
+  "titulo": { "pt": "Os pedidos de março", "en": "The March orders" },
+  "quem": "luma",
+  "abertura": {
+    "pt": "A assembleia vai fechar as contas de março. Luma precisa dos pedidos daquele mês, nem um dia a mais, nem um a menos, e na ordem certa para a leitura.",
+    "en": "The assembly is closing March's accounts. Luma needs that month's orders, not a day more, not a day less, and in the right order for reading."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "SELECT escolhe as colunas (isso se chama projeção) e WHERE escolhe as linhas. Comparações usam =, <, >, <= e >=, e AND junta condições. BETWEEN a AND b inclui os dois limites. Datas no formato ano-mês-dia podem ser comparadas como texto, entre aspas simples.",
+      "en": "SELECT picks the columns (that's called projection) and WHERE picks the rows. Comparisons use =, <, >, <= and >=, and AND combines conditions. BETWEEN a AND b includes both ends. Dates in year-month-day format can be compared as text, in single quotes."
+    },
+    "exemplo": {
+      "sql": "SELECT item, valor FROM pedidos WHERE valor >= 25;",
+      "explicacao": {
+        "pt": "Só duas colunas saem (item e valor) e só as linhas com valor maior ou igual a 25. O pedido de valor exatamente 25 entra, porque >= inclui o próprio número.",
+        "en": "Only two columns come out (item and valor) and only rows with valor greater than or equal to 25. The order worth exactly 25 is included, because >= includes the number itself."
+      }
+    },
+    "confira": {
+      "pergunta": { "pt": "WHERE valor BETWEEN 10 AND 20 inclui um pedido de valor 20?", "en": "Does WHERE valor BETWEEN 10 AND 20 include an order worth 20?" },
+      "opcoes": [
+        { "texto": { "pt": "Sim, BETWEEN inclui os dois limites", "en": "Yes, BETWEEN includes both ends" }, "ok": true, "fb": { "pt": "Isso. BETWEEN 10 AND 20 é o mesmo que valor >= 10 AND valor <= 20.", "en": "Right. BETWEEN 10 AND 20 is the same as valor >= 10 AND valor <= 20." } },
+        { "texto": { "pt": "Não, só o que fica entre 10 e 20", "en": "No, only what's strictly between 10 and 20" }, "ok": false, "fb": { "pt": "No SQL, BETWEEN inclui os limites. Para deixar o 20 de fora, use valor < 20.", "en": "In SQL, BETWEEN includes the ends. To leave 20 out, use valor < 20." } }
+      ]
+    }
+  },
+  "tabelas": {
+    "pedidos": { "pt": "pedidos feitos ao armazém, com a data", "en": "orders placed at the storehouse, with their date" }
+  },
+  "esquema": "CREATE TABLE pedidos (id INTEGER PRIMARY KEY, habitante_id INTEGER, item TEXT, valor REAL, data TEXT);\nINSERT INTO pedidos VALUES\n (1, 1, 'lanterna', 30, '2026-02-10'),\n (2, 2, 'corda', 12, '2026-02-18'),\n (3, 4, 'pá', 25, '2026-02-27'),\n (4, 3, 'mapa', 18, '2026-03-01'),\n (5, 1, 'óleo', 8, '2026-03-04'),\n (6, 3, 'lanterna', 31, '2026-03-12'),\n (7, 5, 'picareta', 44, '2026-03-19'),\n (8, 2, 'cesto', 15, '2026-03-25'),\n (9, 4, 'vela', 6, '2026-03-31'),\n (10, 5, 'corda', 13, '2026-04-01'),\n (11, 1, 'pá', 26, '2026-04-09'),\n (12, 2, 'balde', 22, '2026-02-05');",
+  "etapas": [
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": { "pt": "Primeiro, uma visão geral sem detalhes: mostre só o item e o valor de todos os pedidos.", "en": "First, an overview without details: show only the item and value of every order." },
+      "gabarito": "SELECT item, valor FROM pedidos;",
+      "pistas": [
+        { "pt": "Quais colunas o pedido menciona?", "en": "Which columns does the request mention?" },
+        { "pt": "Troque o * pelos nomes das colunas, separados por vírgula.", "en": "Replace the * with the column names, separated by commas." },
+        { "pt": "SELECT item, valor FROM pedidos;  -- só as colunas pedidas, na ordem pedida", "en": "SELECT item, valor FROM pedidos;  -- only the requested columns, in the requested order" }
+      ],
+      "concluir": { "pt": "Doze linhas, duas colunas. Escolher as colunas é a projeção.", "en": "Twelve rows, two columns. Choosing the columns is projection." }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "flint",
+      "pergunta": { "pt": "Que datas entram em “março de 2026”?", "en": "Which dates belong to “March 2026”?" },
+      "opcoes": [
+        { "texto": { "pt": "De 2026-03-01 até 2026-03-31, incluindo os dois dias", "en": "From 2026-03-01 to 2026-03-31, including both days" }, "ok": true, "fb": { "pt": "Isso. O primeiro e o último dia também são de março. Muita consulta erra justamente nas pontas.", "en": "Right. The first and last days are March too. Many queries go wrong exactly at the edges." } },
+        { "texto": { "pt": "Depois de 2026-03-01 e antes de 2026-03-31", "en": "After 2026-03-01 and before 2026-03-31" }, "ok": false, "fb": { "pt": "Assim os dias 1 e 31 ficam de fora, e eles também são de março.", "en": "That leaves out the 1st and the 31st, and they're March too." } },
+        { "texto": { "pt": "De 2026-03-01 até 2026-04-01, incluindo os dois", "en": "From 2026-03-01 to 2026-04-01, including both" }, "ok": false, "fb": { "pt": "O dia 1º de abril já é abril. Há um pedido nessa data que entraria por engano.", "en": "April 1st is already April. There's an order on that date that would sneak in." } }
+      ],
+      "pistas": [
+        { "pt": "O dia 1º e o dia 31 são de março?", "en": "Are the 1st and the 31st in March?" },
+        { "pt": "Olhe os pedidos 4, 9 e 10 na tabela: estão bem nas bordas do mês.", "en": "Look at orders 4, 9 and 10 in the table: they sit right on the month's edges." },
+        { "pt": "Março vai do dia 1 ao dia 31, inclusive. 2026-04-01 já é abril.", "en": "March runs from the 1st to the 31st, inclusive. 2026-04-01 is already April." }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": { "pt": "Recupere o id, o item e o valor dos pedidos de março de 2026.", "en": "Retrieve the id, item and value of the orders from March 2026." },
+      "previsao": { "pergunta": { "pt": "Olhando a coluna data, quantos pedidos são de março?", "en": "Looking at the data column, how many orders are from March?" }, "resposta": 6 },
+      "gabarito": "SELECT id, item, valor FROM pedidos WHERE data BETWEEN '2026-03-01' AND '2026-03-31';",
+      "padroes": [
+        { "re": "data\\s*>\\s*'2026-03-01'", "fb": { "pt": "Com > '2026-03-01' o próprio dia 1º fica de fora. Use >= ou BETWEEN.", "en": "With > '2026-03-01' the 1st itself is left out. Use >= or BETWEEN." } },
+        { "re": "data\\s*<\\s*'2026-03-31'", "fb": { "pt": "Com < '2026-03-31' o dia 31 fica de fora. Use <= ou BETWEEN.", "en": "With < '2026-03-31' the 31st is left out. Use <= or BETWEEN." } },
+        { "re": "'2026-04-01'", "fb": { "pt": "Cuidado com 2026-04-01: há um pedido de abril nessa data.", "en": "Careful with 2026-04-01: there's an April order on that date." } }
+      ],
+      "pistas": [
+        { "pt": "Quais são o primeiro e o último dia que valem?", "en": "What are the first and last days that count?" },
+        { "pt": "Filtre a coluna data com BETWEEN e os dois limites entre aspas simples.", "en": "Filter the data column with BETWEEN and both ends in single quotes." },
+        { "pt": "SELECT id, item, valor FROM pedidos WHERE data BETWEEN '2026-03-01' AND '2026-03-31';  -- os dois limites entram", "en": "SELECT id, item, valor FROM pedidos WHERE data BETWEEN '2026-03-01' AND '2026-03-31';  -- both ends are included" }
+      ],
+      "concluir": { "pt": "Seis pedidos, do mapa do dia 1º à vela do dia 31.", "en": "Six orders, from the map on the 1st to the candle on the 31st." }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "mole",
+      "ordem": true,
+      "pedido": { "pt": "Para a leitura na assembleia, mostre o item e o valor dos pedidos de março, do maior valor para o menor.", "en": "For reading at the assembly, show the item and value of the March orders, from highest value to lowest." },
+      "gabarito": "SELECT item, valor FROM pedidos WHERE data BETWEEN '2026-03-01' AND '2026-03-31' ORDER BY valor DESC;",
+      "padroes": [
+        { "re": "ORDER\\s+BY\\s+valor\\s*(ASC)?\\s*;?\\s*$", "fb": { "pt": "ORDER BY sozinho ordena do menor para o maior. Para o maior primeiro, use DESC.", "en": "ORDER BY on its own sorts from smallest to largest. For the largest first, use DESC." } }
+      ],
+      "pistas": [
+        { "pt": "Que parte da consulta decide a ordem das linhas?", "en": "Which part of the query decides the order of the rows?" },
+        { "pt": "ORDER BY vem depois do WHERE. DESC quer dizer decrescente.", "en": "ORDER BY comes after WHERE. DESC means descending." },
+        { "pt": "SELECT item, valor FROM pedidos WHERE data BETWEEN '2026-03-01' AND '2026-03-31' ORDER BY valor DESC;", "en": "SELECT item, valor FROM pedidos WHERE data BETWEEN '2026-03-01' AND '2026-03-31' ORDER BY valor DESC;" }
+      ],
+      "concluir": { "pt": "Picareta no topo, vela no fim. Sem ORDER BY, o banco não promete ordem nenhuma.", "en": "Pickaxe at the top, candle at the bottom. Without ORDER BY, the database promises no order at all." }
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "luma",
+    "ordem": true,
+    "pedido": { "pt": "Agora fevereiro: mostre a data, o item e o valor dos pedidos de fevereiro de 2026 acima de 20, do mais antigo para o mais recente.", "en": "Now February: show the date, item and value of the February 2026 orders above 20, from oldest to newest." },
+    "previsao": { "pergunta": { "pt": "Quantas linhas você espera?", "en": "How many rows do you expect?" }, "resposta": 3 },
+    "gabarito": "SELECT data, item, valor FROM pedidos WHERE data BETWEEN '2026-02-01' AND '2026-02-28' AND valor > 20 ORDER BY data;",
+    "pistas": [
+      { "pt": "São duas condições ao mesmo tempo e uma ordem.", "en": "Two conditions at once, plus an order." },
+      { "pt": "Junte as condições com AND. Fevereiro de 2026 tem 28 dias. Do mais antigo primeiro é ordem crescente de data.", "en": "Combine the conditions with AND. February 2026 has 28 days. Oldest first is ascending date order." },
+      { "pt": "SELECT data, item, valor FROM pedidos WHERE data BETWEEN '2026-02-01' AND '2026-02-28' AND valor > 20 ORDER BY data;", "en": "SELECT data, item, valor FROM pedidos WHERE data BETWEEN '2026-02-01' AND '2026-02-28' AND valor > 20 ORDER BY data;" }
+    ],
+    "concluir": { "pt": "Balde, lanterna e pá. O pedido de corda (12) ficou de fora pelo valor.", "en": "Bucket, lantern and spade. The rope order (12) stayed out because of its value." }
+  }
+}

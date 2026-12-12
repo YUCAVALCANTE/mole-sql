@@ -1,0 +1,129 @@
+{
+  "id": "mapa-perdido",
+  "laboratorio": "relacoes",
+  "mundo": "04 Relations",
+  "titulo": { "pt": "O mapa perdido", "en": "The lost map" },
+  "quem": "luma",
+  "abertura": {
+    "pt": "Clientes e pedidos foram catalogados em câmaras separadas, e o mapa que ligava as duas se perdeu. A assembleia precisa saber quem comprou e quanto gastou, sem contar nada duas vezes.",
+    "en": "Customers and orders were catalogued in separate chambers, and the map linking them was lost. The assembly needs to know who bought and how much they spent, without counting anything twice."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "JOIN reconecta duas tabelas pela chave: cada pedido encontra o seu cliente com ON pedidos.cliente_id = clientes.id. O resultado tem uma linha para cada par que combina, então um cliente com três pedidos aparece três vezes. O INNER JOIN (ou só JOIN) guarda só os pares que combinam; o LEFT JOIN guarda todas as linhas da tabela da esquerda, mesmo sem par, e preenche o resto com NULL.",
+      "en": "JOIN reconnects two tables through the key: each order finds its customer with ON pedidos.cliente_id = clientes.id. The result has one row per matching pair, so a customer with three orders appears three times. INNER JOIN (or just JOIN) keeps only matching pairs; LEFT JOIN keeps every row from the left table, even without a match, filling the rest with NULL."
+    },
+    "exemplo": {
+      "sql": "SELECT p.id, c.nome FROM pedidos p JOIN clientes c ON c.id = p.cliente_id;",
+      "explicacao": {
+        "pt": "p e c são apelidos curtos para as tabelas. Cada pedido aparece uma vez, com o nome do seu cliente. Tito aparece três vezes porque fez três pedidos: o JOIN segue o lado “muitos” da relação.",
+        "en": "p and c are short aliases for the tables. Each order appears once, with its customer's name. Tito appears three times because he placed three orders: the JOIN follows the “many” side of the relationship."
+      }
+    },
+    "confira": {
+      "pergunta": { "pt": "Um cliente sem nenhum pedido aparece num INNER JOIN de clientes com pedidos?", "en": "Does a customer with no orders show up in an INNER JOIN of customers and orders?" },
+      "opcoes": [
+        { "texto": { "pt": "Sim, com o pedido em NULL", "en": "Yes, with the order as NULL" }, "ok": false, "fb": { "pt": "Isso é o LEFT JOIN. O INNER só guarda pares que combinam.", "en": "That's LEFT JOIN. INNER only keeps matching pairs." } },
+        { "texto": { "pt": "Não, ele fica de fora", "en": "No, they're left out" }, "ok": true, "fb": { "pt": "Isso. Sem par, sem linha. Para ele aparecer, é preciso LEFT JOIN a partir de clientes.", "en": "Right. No match, no row. To show them, you need a LEFT JOIN starting from customers." } }
+      ]
+    }
+  },
+  "tabelas": {
+    "clientes": { "pt": "quem compra no armazém", "en": "who buys at the storehouse" },
+    "pedidos": { "pt": "cada pedido, com o cliente e o valor registrado", "en": "each order, with its customer and recorded value" },
+    "itens": { "pt": "o que entrou em cada pedido, com quantidade e preço unitário", "en": "what went into each order, with quantity and unit price" }
+  },
+  "esquema": "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, setor TEXT);\nINSERT INTO clientes VALUES (1, 'Tito', 'Norte'), (2, 'Bia', 'Sul'), (3, 'Nara', 'Norte'), (4, 'Odo', 'Leste'), (5, 'Ivo', 'Oeste'), (6, 'Lia', 'Sul');\nCREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER REFERENCES clientes(id), valor REAL);\nINSERT INTO pedidos VALUES (1, 1, 30), (2, 1, 12), (3, 3, 25), (4, 2, 18), (5, 1, 8), (6, 3, 31), (7, 4, 15);",
+  "etapas": [
+    {
+      "tipo": "escolha",
+      "quem": "mole",
+      "pergunta": { "pt": "Antes de juntar: se cada pedido encontrar o seu cliente, quantas linhas o JOIN vai trazer?", "en": "Before joining: if each order finds its customer, how many rows will the JOIN bring?" },
+      "opcoes": [
+        { "texto": { "pt": "6, uma por cliente", "en": "6, one per customer" }, "ok": false, "fb": { "pt": "Clientes sem pedido não formam par, e Tito, com três pedidos, aparece três vezes.", "en": "Customers with no orders form no pair, and Tito, with three orders, appears three times." } },
+        { "texto": { "pt": "7, uma por pedido", "en": "7, one per order" }, "ok": true, "fb": { "pt": "Isso. Cada pedido tem exatamente um cliente, então há um par por pedido.", "en": "Right. Each order has exactly one customer, so there's one pair per order." } },
+        { "texto": { "pt": "42, todas as combinações", "en": "42, every combination" }, "ok": false, "fb": { "pt": "Seis vezes sete é o que sai quando esquecemos o ON: cada cliente com cada pedido, sem critério.", "en": "Six times seven is what you get when you forget the ON: every customer with every order, no criterion." } }
+      ],
+      "pistas": [
+        { "pt": "Quantos clientes cada pedido tem?", "en": "How many customers does each order have?" },
+        { "pt": "Conte as linhas de pedidos. Cada uma vai encontrar um único cliente.", "en": "Count the rows in pedidos. Each one will find a single customer." },
+        { "pt": "São 7 pedidos, cada um com 1 cliente: 7 pares. Clientes sem pedido (Ivo e Lia) não formam par.", "en": "There are 7 orders, each with 1 customer: 7 pairs. Customers with no orders (Ivo and Lia) form no pair." }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": { "pt": "Liste o nome do cliente e o valor de cada pedido.", "en": "List the customer's name and the value of each order." },
+      "previsao": { "pergunta": { "pt": "Quantas linhas você espera?", "en": "How many rows do you expect?" }, "resposta": 7 },
+      "gabarito": "SELECT c.nome, p.valor FROM clientes c JOIN pedidos p ON p.cliente_id = c.id;",
+      "padroes": [
+        { "re": "\\bJOIN\\b(?![\\s\\S]*\\b(ON|USING)\\b)", "fb": { "pt": "Sem ON, o banco combina cada cliente com cada pedido. Diga qual coluna liga as duas tabelas.", "en": "Without ON, the database pairs every customer with every order. Say which column links the two tables." } },
+        { "re": "FROM\\s+\\w+(\\s+\\w+)?\\s*,\\s*\\w+(?![\\s\\S]*\\bWHERE\\b)", "fb": { "pt": "Duas tabelas separadas por vírgula, sem condição, formam todas as combinações. Use JOIN … ON.", "en": "Two comma-separated tables with no condition make every combination. Use JOIN … ON." } }
+      ],
+      "pistas": [
+        { "pt": "Que coluna de pedidos aponta para clientes?", "en": "Which column in pedidos points to clientes?" },
+        { "pt": "FROM clientes c JOIN pedidos p ON p.cliente_id = c.id. Depois escolha as colunas com c. e p.", "en": "FROM clientes c JOIN pedidos p ON p.cliente_id = c.id. Then pick the columns with c. and p." },
+        { "pt": "SELECT c.nome, p.valor FROM clientes c JOIN pedidos p ON p.cliente_id = c.id;  -- um par por pedido", "en": "SELECT c.nome, p.valor FROM clientes c JOIN pedidos p ON p.cliente_id = c.id;  -- one pair per order" }
+      ],
+      "concluir": { "pt": "Sete linhas, e Tito aparece três vezes. A junção não “duplicou” nada: são três pedidos dele.", "en": "Seven rows, and Tito appears three times. The join didn't “duplicate” anything: those are his three orders." }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "flint",
+      "pergunta": { "pt": "A assembleia quer ver também quem nunca comprou. Que junção resolve?", "en": "The assembly also wants to see who never bought anything. Which join does it?" },
+      "opcoes": [
+        { "texto": { "pt": "INNER JOIN de clientes com pedidos", "en": "INNER JOIN of clientes with pedidos" }, "ok": false, "fb": { "pt": "O INNER deixa de fora quem não tem par: Ivo e Lia sumiriam.", "en": "INNER leaves out whoever has no match: Ivo and Lia would vanish." } },
+        { "texto": { "pt": "LEFT JOIN começando por clientes", "en": "LEFT JOIN starting from clientes" }, "ok": true, "fb": { "pt": "Isso. Todo cliente fica, e quem não comprou aparece com o pedido em NULL.", "en": "Right. Every customer stays, and those who didn't buy appear with the order as NULL." } },
+        { "texto": { "pt": "LEFT JOIN começando por pedidos", "en": "LEFT JOIN starting from pedidos" }, "ok": false, "fb": { "pt": "Assim todos os pedidos ficam, mas clientes sem pedido continuam de fora. A tabela da esquerda é a que não pode perder ninguém.", "en": "That keeps every order, but customers without orders are still left out. The left table is the one that can't lose anyone." } }
+      ],
+      "pistas": [
+        { "pt": "Qual tabela não pode perder nenhuma linha?", "en": "Which table can't lose a single row?" },
+        { "pt": "No LEFT JOIN, a tabela escrita primeiro (à esquerda) é mantida inteira.", "en": "In a LEFT JOIN, the table written first (on the left) is kept whole." },
+        { "pt": "FROM clientes LEFT JOIN pedidos: todos os clientes, com NULL onde não há pedido.", "en": "FROM clientes LEFT JOIN pedidos: every customer, with NULL where there's no order." }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": { "pt": "Liste todos os clientes com o valor de cada pedido, incluindo quem não comprou nada.", "en": "List every customer with the value of each order, including those who bought nothing." },
+      "previsao": { "pergunta": { "pt": "Quantas linhas agora?", "en": "How many rows now?" }, "resposta": 9 },
+      "gabarito": "SELECT c.nome, p.valor FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id;",
+      "pistas": [
+        { "pt": "É a consulta anterior com outro tipo de junção.", "en": "It's the previous query with another kind of join." },
+        { "pt": "Troque JOIN por LEFT JOIN, mantendo clientes à esquerda.", "en": "Swap JOIN for LEFT JOIN, keeping clientes on the left." },
+        { "pt": "SELECT c.nome, p.valor FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id;  -- 7 pares + Ivo e Lia sem par", "en": "SELECT c.nome, p.valor FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id;  -- 7 pairs + Ivo and Lia unmatched" }
+      ],
+      "concluir": { "pt": "Nove linhas: os sete pares mais Ivo e Lia com valor NULL. Esse NULL quer dizer “sem correspondência”, não “valor desconhecido”.", "en": "Nine rows: the seven pairs plus Ivo and Lia with a NULL value. That NULL means “no match”, not “unknown value”." }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "mole",
+      "pedido": { "pt": "Agora o total: quanto cada cliente gastou? Mostre o nome e a soma dos pedidos, só de quem comprou.", "en": "Now the total: how much did each customer spend? Show the name and the sum of orders, only for those who bought." },
+      "previsao": { "pergunta": { "pt": "Quantas linhas, uma por quem comprou?", "en": "How many rows, one per buyer?" }, "resposta": 4 },
+      "gabarito": "SELECT c.nome, SUM(p.valor) FROM clientes c JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id;",
+      "pistas": [
+        { "pt": "Depois de juntar, as linhas de cada cliente precisam virar uma só. Que palavra agrupa?", "en": "After joining, each customer's rows need to become one. Which word groups?" },
+        { "pt": "GROUP BY c.id junta as linhas de cada cliente, e SUM(p.valor) soma os valores do grupo.", "en": "GROUP BY c.id gathers each customer's rows, and SUM(p.valor) adds up the group's values." },
+        { "pt": "SELECT c.nome, SUM(p.valor) FROM clientes c JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id;  -- agrupa pelo id, não pelo nome", "en": "SELECT c.nome, SUM(p.valor) FROM clientes c JOIN pedidos p ON p.cliente_id = c.id GROUP BY c.id;  -- group by id, not by name" }
+      ],
+      "concluir": { "pt": "Tito 50, Bia 18, Nara 56 e Odo 15. Somando, dá 139, o mesmo total de todos os pedidos: nada foi contado duas vezes.", "en": "Tito 50, Bia 18, Nara 56 and Odo 15. Together that's 139, the same total as all orders: nothing was counted twice." }
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "flint",
+    "esquema": "CREATE TABLE itens (pedido_id INTEGER REFERENCES pedidos(id), produto TEXT, qtd INTEGER, preco_unit REAL);\nINSERT INTO itens VALUES (1, 'lanterna', 1, 30), (2, 'corda', 2, 7), (3, 'pá', 1, 25), (4, 'vela', 3, 6), (5, 'óleo', 1, 8), (6, 'lanterna', 1, 30), (6, 'pavio', 1, 2), (7, 'cesto', 1, 15);",
+    "pedido": { "pt": "Flint descobriu que a coluna valor de pedidos está desatualizada. A nova câmara itens tem o que realmente entrou em cada pedido. Recalcule quanto cada cliente gastou a partir dos itens (quantidade × preço unitário). Mostre nome e total.", "en": "Flint found that the valor column in pedidos is out of date. The new itens chamber has what really went into each order. Recalculate how much each customer spent from the items (quantity × unit price). Show name and total." },
+    "previsao": { "pergunta": { "pt": "Quantas linhas você espera?", "en": "How many rows do you expect?" }, "resposta": 4 },
+    "gabarito": "SELECT c.nome, SUM(i.qtd * i.preco_unit) FROM clientes c JOIN pedidos p ON p.cliente_id = c.id JOIN itens i ON i.pedido_id = p.id GROUP BY c.id;",
+    "padroes": [
+      { "re": "SUM\\s*\\(\\s*(\\w+\\.)?valor\\s*\\)", "fb": { "pt": "valor está desatualizado e, depois de juntar com itens, ele se repete em cada item do pedido (o pedido 6 tem dois). Some qtd * preco_unit.", "en": "valor is out of date and, after joining with itens, it repeats for each item in the order (order 6 has two). Sum qtd * preco_unit." } }
+    ],
+    "pistas": [
+      { "pt": "O caminho é cliente → pedido → item. Quantas junções são?", "en": "The path is customer → order → item. How many joins is that?" },
+      { "pt": "Junte clientes com pedidos e pedidos com itens. O total de cada linha de item é i.qtd * i.preco_unit; agrupe por cliente.", "en": "Join clientes with pedidos and pedidos with itens. Each item line's total is i.qtd * i.preco_unit; group by customer." },
+      { "pt": "SELECT c.nome, SUM(i.qtd * i.preco_unit) FROM clientes c JOIN pedidos p ON p.cliente_id = c.id JOIN itens i ON i.pedido_id = p.id GROUP BY c.id;", "en": "SELECT c.nome, SUM(i.qtd * i.preco_unit) FROM clientes c JOIN pedidos p ON p.cliente_id = c.id JOIN itens i ON i.pedido_id = p.id GROUP BY c.id;" }
+    ],
+    "concluir": { "pt": "Tito 52 e Nara 57: os itens contam outra história que a coluna valor. E somar valor depois de juntar com itens teria contado o pedido 6 duas vezes.", "en": "Tito 52 and Nara 57: the items tell a different story from the valor column. And summing valor after joining with itens would have counted order 6 twice." }
+  }
+}

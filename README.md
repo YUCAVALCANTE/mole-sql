@@ -8,7 +8,7 @@ Jogo gratuito e open source da [Code Fauna](https://yucavalcante.com/code-fauna/
 
 ## Situação
 
-Em desenvolvimento. O site apresenta a ementa (10 mundos em 4 atos) e o jogo está em [`/jogar/`](https://yucavalcante.com/mole-sql/jogar/). O MVP do GDD tem três laboratórios: tabelas e chaves (jogável), filtros e ordenação, e JOINs com cardinalidade.
+Em desenvolvimento. O site apresenta a ementa (10 mundos em 4 atos) e o jogo está em [`/jogar/`](https://yucavalcante.com/mole-sql/jogar/). O MVP do GDD está jogável: três laboratórios e seis missões (tabelas e chaves; filtros e ordenação; JOINs e cardinalidade).
 
 ## Como o jogo funciona
 
