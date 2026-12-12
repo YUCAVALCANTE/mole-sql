@@ -57,6 +57,12 @@ Modo tabela equivalente ao mapa, navegação por teclado com foco visível, text
 
 GitHub Pages, branch `main`, pasta raiz, em `https://yucavalcante.com/mole-sql/`.
 
-## Licença
+## Licenças
 
-Ainda não definida.
+O Mole.sql é gratuito e open source, e quer continuar assim ([decisão 0009 da Code Fauna](https://github.com/YUCAVALCANTE/code-fauna/blob/main/decisoes/0009-licencas-da-colecao.md)):
+
+- **Código** (página, scripts e testes): [AGPL-3.0](LICENSE). Quem copiar ou modificar, mesmo só hospedando num site, precisa manter o código aberto sob a mesma licença.
+- **Conteúdo** (ementa, missões, textos, personagens e arte): [CC BY-NC-SA 4.0](LICENSE-CONTEUDO). Pode usar em aulas e projetos sem fins lucrativos, citando a fonte; não pode vender.
+- **Nomes e logos**: não são abertos. Veja a [política de marca](https://github.com/YUCAVALCANTE/code-fauna/blob/main/MARCA.md).
+
+As fontes Inter Tight e JetBrains Mono são carregadas do Google Fonts sob a SIL Open Font License.
