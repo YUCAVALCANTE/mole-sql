@@ -263,3 +263,50 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
   .retrato { width: 44px; height: 44px; }
   .lab { padding: 18px 16px; border-radius: 28px 28px 14px 14px; }
 }
+
+/* ---------- revisão do dia e meta semanal ---------- */
+.revisao-cartao { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px 28px; align-items: start; margin: 18px 0 6px; padding: 20px 24px; border-radius: var(--raio); background: linear-gradient(135deg, rgba(113,133,106,.2), rgba(81,67,51,.35)); border: 1px solid rgba(113,133,106,.5); }
+.revisao-cartao h2 { margin: 0 0 6px; font-size: 1.25rem; }
+.revisao-cartao p { margin: 0 0 12px; }
+.meta-semana { display: grid; gap: 8px; align-content: start; padding-left: 22px; border-left: 1px solid var(--linha); }
+.meta-semana label { font-weight: 700; font-size: .92rem; }
+.meta-semana select { font: inherit; font-size: .95rem; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(244,237,224,.35); background: var(--tinta-2); color: var(--texto); max-width: 260px; }
+.meta-txt { font-size: .9rem; color: var(--suave); }
+.meta-pontos { display: flex; gap: 6px; }
+.meta-pontos:empty { display: none; }
+.meta-pontos i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--musgo); }
+.meta-pontos i.on { background: var(--musgo); }
+html.alto-contraste .revisao-cartao { background: #000; border-color: #fff; }
+
+.revisao .lead { max-width: 70ch; color: var(--suave); }
+.revisao h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 8px; }
+.rev-palco { margin-top: 18px; }
+.rev-escolha { max-width: 760px; }
+.rev-prog { font: 600 .82rem var(--mono); letter-spacing: .04em; color: var(--ambar-claro); margin: 0 0 12px; }
+
+/* ---------- conquistas ---------- */
+.conquistas { margin-top: 30px; }
+.conq-cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.conq-cab h2 { margin: 0; font-size: 1.35rem; }
+.conq-cab p { margin: 0; }
+.conq-lista { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.conq { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: var(--raio); border: 1px dashed var(--linha); color: var(--suave); }
+.conq.ganha { border: 1px solid rgba(199,155,88,.45); background: rgba(199,155,88,.08); color: var(--texto); }
+.conq b { display: block; color: var(--texto); }
+.conq p { margin: 2px 0 0; font-size: .9rem; }
+.selo-svg { width: 52px; height: 52px; flex: none; }
+.conq-prog { display: flex; align-items: center; gap: 10px; font: 600 .78rem var(--mono); color: var(--ambar-claro); }
+.barra { flex: 1; max-width: 140px; height: 6px; border-radius: 3px; background: rgba(244,237,224,.12); overflow: hidden; }
+.barra i { display: block; height: 100%; background: var(--ambar); }
+.conq-nova { display: grid; gap: 10px; margin: 16px 0; }
+.conq-nova-item { display: flex; gap: 14px; align-items: center; padding: 14px 18px; border-radius: var(--raio); background: linear-gradient(135deg, rgba(199,155,88,.25), rgba(113,133,106,.18)); border: 1px solid rgba(199,155,88,.6); animation: surgir .5s ease-out both; }
+.conq-nova-item .kicker { margin: 0; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--ambar-claro); }
+.conq-nova-item b { font-size: 1.1rem; }
+.conq-nova-item p { margin: 0; }
+html.sem-movimento .conq-nova-item { animation: none; }
+html.alto-contraste .conq, html.alto-contraste .conq-nova-item { background: #000; border-color: #fff; }
+
+@media (max-width: 760px) {
+  .revisao-cartao { grid-template-columns: 1fr; padding: 18px; }
+  .meta-semana { padding-left: 0; border-left: 0; border-top: 1px solid var(--linha); padding-top: 14px; }
+}

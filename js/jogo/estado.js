@@ -5,7 +5,7 @@ const VERSAO = 1;
 const novo = () => ({
   v: VERSAO,
   ajustes: { idioma: null, textoMaior: false, contraste: false, animacoes: null, metricas: true },
-  missoes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, antesVisto: false,
+  missoes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], antesVisto: false,
 });
 
 let E = novo(), disponivel = true, aoSalvar = () => {};
@@ -34,8 +34,8 @@ export const hoje = () => Math.floor((Date.now() - new Date().getTimezoneOffset(
 
 // Só o que vai para a nuvem (ajustes ficam no aparelho)
 export function progresso() {
-  const { missoes, licoes, dias, meta, revisao, antesVisto } = E;
-  return { v: VERSAO, missoes, licoes, dias, meta, revisao, antesVisto };
+  const { missoes, licoes, dias, meta, revisao, revisoes, antesVisto } = E;
+  return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto };
 }
 
 // Junta o progresso da conta com o deste aparelho sem perder nada dos dois lados.
@@ -60,6 +60,7 @@ export function juntarProgresso(nuvem) {
     const l = E.revisao[id];
     if (!l || r.t > l.t) E.revisao[id] = r;
   }
+  E.revisoes = [...new Set([...(nuvem.revisoes || []), ...(E.revisoes || [])])].sort((a, b) => a - b).slice(-400);
   E.antesVisto = E.antesVisto || nuvem.antesVisto;
   salvar();
 }
@@ -101,3 +102,26 @@ export function concluirMissao(id) {
 export function marcarLicao(id) { E.licoes[id] = true; salvar(); }
 export function marcarAntes() { E.antesVisto = true; salvar(); }
 export function ajustar(chave, valor) { E.ajustes[chave] = valor; salvar(); }
+
+// ---------- revisão espaçada e meta semanal ----------
+// Caixas de Leitner: acertar de primeira empurra a pergunta para a próxima caixa; errar volta para a primeira.
+export function responderRevisao(item, acertou) {
+  const r = E.revisao[item];
+  const b = acertou ? Math.min((r?.b ?? 0) + 1, 5) : 0;
+  E.revisao[item] = { b, t: hoje() };
+  salvar();
+}
+export function concluirRevisao() {
+  const d = hoje();
+  if (!E.revisoes) E.revisoes = [];
+  if (!E.revisoes.includes(d)) E.revisoes.push(d);
+  registrarAtividade();
+  salvar();
+}
+export function definirMeta(n) { E.meta = { ...(E.meta || {}), porSemana: n }; salvar(); }
+// Dias com atividade na semana atual (de segunda a domingo). O dia 0 (1/1/1970) foi uma quinta-feira.
+export function inicioDaSemana(d = hoje()) { return d - ((d + 3) % 7); }
+export function diasNaSemana(d = hoje()) {
+  const ini = inicioDaSemana(d);
+  return E.dias.filter(x => x >= ini && x <= d).length;
+}

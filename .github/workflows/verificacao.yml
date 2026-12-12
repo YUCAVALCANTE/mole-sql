@@ -42,3 +42,4 @@ jobs:
           python3 -m http.server 8765 &
           sleep 2
           node testes/e2e/missoes.cjs
+          node testes/e2e/revisao.cjs
