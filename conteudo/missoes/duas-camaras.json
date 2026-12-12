@@ -1,4 +1,5 @@
 {
+  "seo": {"slug": "chave-primaria-e-estrangeira", "titulo": {"pt": "Chave primária e chave estrangeira em SQL: aula grátis", "en": "Primary and foreign keys in SQL: free lesson"}, "descricao": {"pt": "Entenda chave primária, chave estrangeira, registros órfãos e UNIQUE, e crie uma tabela com CREATE TABLE, com exercícios corrigidos na hora.", "en": "Understand primary keys, foreign keys, orphan records and UNIQUE, and create a table with CREATE TABLE, with instantly checked exercises."}},
   "id": "duas-camaras",
   "laboratorio": "chaves",
   "mundo": "02 Chambers",

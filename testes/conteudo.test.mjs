@@ -71,3 +71,17 @@ for (const id of ids) {
     });
   }
 }
+
+test('SEO: cada missão tem slug único, título e descrição no tamanho certo', () => {
+  const slugs = new Set();
+  for (const id of ids) {
+    const s = ler(`missoes/${id}.json`).seo;
+    assert.ok(s, `${id}: falta o campo seo`);
+    assert.match(s.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${id}: slug inválido`);
+    assert.ok(!slugs.has(s.slug), `${id}: slug repetido`); slugs.add(s.slug);
+    for (const l of ['pt', 'en']) {
+      assert.ok(s.titulo[l].length <= 60, `${id}: título ${l} passa de 60 caracteres`);
+      assert.ok(s.descricao[l].length >= 80 && s.descricao[l].length <= 160, `${id}: descrição ${l} fora de 80 a 160 caracteres`);
+    }
+  }
+});

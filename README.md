@@ -41,6 +41,8 @@ js/jogo/conta.js          conta opcional (Supabase), sincronização e emissão 
 js/jogo/certificado.js    tela do certificado, com código e QR quando emitido pela conta
 js/jogo/metricas.js       métricas anônimas e opcionais
 supabase/esquema.sql      tabela progresso_sql e cadastro do certificado MSQ
+aulas/<slug>/             uma página estática por missão (SEO), gerada pelo script abaixo
+ferramentas/gerar-paginas.mjs  gera as aulas, o JSON-LD Course da página inicial e o sitemap; rode após mudar o conteúdo
 js/jogo/i18n.js, ui.js    textos PT/EN e peças de tela
 js/vendor/sqljs/          sql.js 1.17.0 (worker e wasm)
 conteudo/                 laboratórios e missões em JSON (PT e EN)

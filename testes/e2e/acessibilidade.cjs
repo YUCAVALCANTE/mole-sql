@@ -1,0 +1,49 @@
+// Acessibilidade automática (axe-core, regras WCAG 2.1 A e AA) nas telas principais, claras e com alto contraste.
+// Falha com violação "serious" ou "critical". Não substitui o teste com leitor de tela e com pessoas.
+// Uso: npm i --no-save axe-core playwright; servidor em 8765; node testes/e2e/acessibilidade.cjs
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const BASE = process.env.BASE || 'http://localhost:8765';
+const raiz = path.join(__dirname, '..', '..');
+const ids = JSON.parse(fs.readFileSync(path.join(raiz, 'conteudo/laboratorios.json'), 'utf8')).laboratorios.flatMap(l => l.missoes);
+const slug = JSON.parse(fs.readFileSync(path.join(raiz, `conteudo/missoes/${ids[0]}.json`), 'utf8')).seo.slug;
+
+const hoje = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+const feito = Object.fromEntries(ids.map(id => [id, { etapas: { 0: { pista: 0, demo: false, em: 1 } }, transf: { pista: 0, demo: false, em: 1 }, concluida: true, concluidaEm: Date.now() - 3 * 86400000, passo: 0, previsoes: {}, erros: [] }]));
+const estado = (extra = {}) => JSON.stringify({ v: 1, ajustes: { idioma: 'pt', ...extra }, missoes: feito, licoes: {}, dias: [hoje - 1], meta: { porSemana: 3 }, revisao: {}, revisoes: [], antesVisto: true });
+
+const telas = [
+  { nome: 'página inicial', url: '/', espera: '#ementa' },
+  { nome: 'aula', url: `/aulas/${slug}/`, espera: 'h1' },
+  { nome: 'antes de começar', url: '/jogar/#/antes', espera: '.antes' },
+  { nome: 'mapa', url: '/jogar/#/mapa', espera: '.conquistas', st: estado() },
+  { nome: 'mapa com alto contraste', url: '/jogar/#/mapa', espera: '.conquistas', st: estado({ contraste: true }) },
+  { nome: 'lição', url: `/jogar/#/licao/${ids[0]}`, espera: '.licao' },
+  { nome: 'missão', url: `/jogar/#/missao/${ids[2]}`, espera: '.painel-camaras .camara-tab', st: estado() },
+  { nome: 'revisão', url: '/jogar/#/revisao', espera: '[data-item]', st: estado() },
+  { nome: 'certificado', url: '/jogar/#/certificado', espera: '.certificado', st: estado() },
+];
+
+(async () => {
+  const b = await chromium.launch();
+  let graves = 0;
+  for (const tela of telas) {
+    const ctx = await b.newContext({ locale: 'pt-BR', reducedMotion: 'reduce', bypassCSP: true });
+    const p = await ctx.newPage();
+    if (tela.st) await p.addInitScript(s => localStorage.setItem('mole-sql:v1', s), tela.st);
+    await p.goto(BASE + tela.url);
+    await p.waitForSelector(tela.espera);
+    await p.waitForTimeout(700);
+    await p.addScriptTag({ content: AXE });
+    const r = await p.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } }));
+    const v = r.violations.filter(x => x.impact === 'serious' || x.impact === 'critical');
+    graves += v.length;
+    console.log(`${v.length ? 'FALHA' : 'ok   '} ${tela.nome}${v.length ? '' : ` (${r.passes.length} regras ok)`}`);
+    v.forEach(x => console.log(`      ${x.impact} ${x.id}: ${x.help}\n        ${x.nodes.slice(0, 4).map(n => n.target.join(' ') + ' :: ' + (n.any[0]?.message || '')).join('\n        ')}`));
+    await ctx.close();
+  }
+  await b.close();
+  if (graves) { console.error(`${graves} violação(ões) grave(s)`); process.exit(1); }
+})().catch(e => { console.error(e); process.exit(1); });

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mole.sql · Dig deeper. Find answers.</title>
-<meta name="description" content="Mole.sql, jogo gratuito e open source da Code Fauna para aprender bancos de dados e SQL. Conheça a ementa: 10 mundos, do primeiro SELECT à busca vetorial.">
+<title>Curso de SQL grátis e jogando, do zero · Mole.sql</title>
+<meta name="description" content="Curso de SQL grátis e do zero, jogando: aprenda SELECT, filtros, ORDER BY e JOINs com um banco de dados de verdade no navegador, sem instalar nada.">
 <meta name="theme-color" content="#2a2119">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://yucavalcante.com/mole-sql/">
@@ -12,8 +12,8 @@
 <link rel="alternate" hreflang="en" href="https://yucavalcante.com/mole-sql/?lang=en">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Code Fauna">
-<meta property="og:title" content="Mole.sql · Dig deeper. Find answers.">
-<meta property="og:description" content="Aprenda bancos de dados e SQL ao lado de Mole, numa comunidade subterrânea que guarda registros em câmaras conectadas.">
+<meta property="og:title" content="Curso de SQL grátis e jogando, do zero · Mole.sql">
+<meta property="og:description" content="Aprenda SQL do zero ao lado de Mole: três laboratórios e seis missões, do primeiro SELECT aos JOINs, com SQL de verdade no navegador.">
 <meta property="og:url" content="https://yucavalcante.com/mole-sql/">
 <meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -26,20 +26,73 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/fontes.css">
-<link rel="stylesheet" href="css/estilo.css?v=1">
+<link rel="stylesheet" href="css/estilo.css?v=2">
+<!-- seo:ld -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Course",
-  "name": "Mole.sql",
-  "description": "Jogo educacional gratuito para aprender bancos de dados e SQL, em 10 mundos.",
-  "inLanguage": ["pt-BR", "en"],
-  "isAccessibleForFree": true,
+  "name": "Curso de SQL grátis e jogando · Mole.sql",
+  "description": "Aprenda SQL e bancos de dados do zero jogando: três laboratórios e seis missões, do primeiro SELECT aos JOINs, com um banco de dados de verdade no navegador.",
   "url": "https://yucavalcante.com/mole-sql/",
-  "provider": { "@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/" },
-  "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT0H" }
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Iniciante",
+  "teaches": [
+    "SQL",
+    "bancos de dados relacionais",
+    "SELECT",
+    "WHERE",
+    "ORDER BY",
+    "JOIN",
+    "GROUP BY",
+    "chaves primárias e estrangeiras"
+  ],
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Yury Cavalcante",
+    "url": "https://yucavalcante.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": 0,
+    "priceCurrency": "BRL",
+    "category": "Free"
+  },
+  "hasCourseInstance": {
+    "@type": "CourseInstance",
+    "courseMode": "Online",
+    "courseWorkload": "PT2H"
+  },
+  "syllabusSections": [
+    {
+      "@type": "Syllabus",
+      "name": "Laboratório 1: Tabelas e chaves",
+      "description": "SELECT e NULL em SQL; Chave primária e chave estrangeira em SQL"
+    },
+    {
+      "@type": "Syllabus",
+      "name": "Laboratório 2: Filtros e ordenação",
+      "description": "WHERE, BETWEEN e ORDER BY em SQL; AND, OR, LIKE e LIMIT em SQL"
+    },
+    {
+      "@type": "Syllabus",
+      "name": "Laboratório 3: JOINs e cardinalidade",
+      "description": "JOIN, LEFT JOIN e GROUP BY em SQL; Relação muitos para muitos (N:N) em SQL"
+    }
+  ]
 }
 </script>
+<!-- /seo:ld -->
 </head>
 <body>
 <a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
@@ -121,7 +174,7 @@
   <section class="heroi envelope" aria-labelledby="titulo">
     <div class="heroi-texto">
       <p class="sobretitulo"><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Bancos de dados e SQL" data-en="Databases and SQL">Bancos de dados e SQL</span></p>
-      <h1 id="titulo">Mole<span class="ponto">.</span><span class="ext">sql</span></h1>
+      <h1 id="titulo"><span class="h1-busca" data-pt="Curso de SQL grátis, jogando, do zero" data-en="Free SQL course, learn by playing">Curso de SQL grátis, jogando, do zero</span>Mole<span class="ponto">.</span><span class="ext">sql</span></h1>
       <p class="slogan" lang="en">Dig deeper. Find answers.</p>
       <p class="chamada" data-pt="Uma comunidade subterrânea conserva registros em câmaras conectadas. Ao lado de Mole, você recupera informações perdidas, organiza acervos e cria relações confiáveis entre registros. Cada pergunta bem feita revela uma parte do conhecimento da comunidade." data-en="An underground community keeps its records in connected chambers. Alongside Mole, you recover lost information, organise collections and build trustworthy relationships between records. Every well-asked question uncovers a piece of the community's knowledge.">Uma comunidade subterrânea conserva registros em câmaras conectadas. Ao lado de Mole, você recupera informações perdidas, organiza acervos e cria relações confiáveis entre registros. Cada pergunta bem feita revela uma parte do conhecimento da comunidade.</p>
       <div class="acoes">
@@ -494,10 +547,13 @@
   <section id="status" class="envelope secao" aria-labelledby="t-status">
     <h2 id="t-status"><small data-pt="Situação" data-en="Status">Situação</small><span data-pt="O primeiro túnel já está aberto" data-en="The first tunnel is open">O primeiro túnel já está aberto</span></h2>
     <p class="intro" data-pt="O primeiro protótipo tem três laboratórios, com acervos pequenos e resultados previsíveis, rodando SQL de verdade direto no navegador, sem instalar nada e sem precisar de conta. Os três já podem ser jogados: seis missões, do primeiro SELECT às junções." data-en="The first prototype has three labs with small collections and predictable results, running real SQL right in the browser, with nothing to install and no account needed. All three are playable now: six missions, from the first SELECT to joins.">O primeiro protótipo tem três laboratórios, com acervos pequenos e resultados previsíveis, rodando SQL de verdade direto no navegador, sem instalar nada e sem precisar de conta. Os três já podem ser jogados: seis missões, do primeiro SELECT às junções.</p>
-    <ol class="labs">
-      <li><b data-pt="Tabelas e chaves" data-en="Tables and keys">Tabelas e chaves</b></li>
-      <li><b data-pt="Filtros e ordenação" data-en="Filters and sorting">Filtros e ordenação</b></li>
-      <li><b data-pt="JOINs e cardinalidade" data-en="JOINs and cardinality">JOINs e cardinalidade</b></li>
+    <h3 class="aulas-titulo" data-pt="Aulas grátis de SQL, uma por missão" data-en="Free SQL lessons, one per mission">Aulas grátis de SQL, uma por missão</h3>
+    <ol class="labs aulas">
+<!-- seo:aulas -->
+      <li><b data-pt="Tabelas e chaves" data-en="Tables and keys">Tabelas e chaves</b><span class="aulas-lab"><a href="aulas/select-e-null/" data-pt="SELECT e NULL em SQL" data-en="SELECT and NULL in SQL">SELECT e NULL em SQL</a><a href="aulas/chave-primaria-e-estrangeira/" data-pt="Chave primária e chave estrangeira em SQL" data-en="Primary and foreign keys in SQL">Chave primária e chave estrangeira em SQL</a></span></li>
+      <li><b data-pt="Filtros e ordenação" data-en="Filters and sorting">Filtros e ordenação</b><span class="aulas-lab"><a href="aulas/where-between-order-by/" data-pt="WHERE, BETWEEN e ORDER BY em SQL" data-en="WHERE, BETWEEN and ORDER BY in SQL">WHERE, BETWEEN e ORDER BY em SQL</a><a href="aulas/and-or-like-limit/" data-pt="AND, OR, LIKE e LIMIT em SQL" data-en="AND, OR, LIKE and LIMIT in SQL">AND, OR, LIKE e LIMIT em SQL</a></span></li>
+      <li><b data-pt="JOINs e cardinalidade" data-en="JOINs and cardinality">JOINs e cardinalidade</b><span class="aulas-lab"><a href="aulas/join-left-join-group-by/" data-pt="JOIN, LEFT JOIN e GROUP BY em SQL" data-en="JOIN, LEFT JOIN and GROUP BY in SQL">JOIN, LEFT JOIN e GROUP BY em SQL</a><a href="aulas/relacao-muitos-para-muitos/" data-pt="Relação muitos para muitos (N:N) em SQL" data-en="Many-to-many (N:N) relationships in SQL">Relação muitos para muitos (N:N) em SQL</a></span></li>
+<!-- /seo:aulas -->
     </ol>
     <p><a class="botao primario" href="jogar/" data-pt="Jogar agora" data-en="Play now">Jogar agora</a></p>
     <p class="nota" data-pt="Ementa conceitual, baseada no GDD v1.0. Pode mudar depois dos testes com estudantes." data-en="Conceptual syllabus based on GDD v1.0. It may change after testing with learners.">Ementa conceitual, baseada no GDD v1.0. Pode mudar depois dos testes com estudantes.</p>
@@ -512,7 +568,7 @@
   </footer>
 </div>
 
-<script src="js/i18n.js?v=1"></script>
-<script src="js/site.js?v=1"></script>
+<script src="js/i18n.js?v=2"></script>
+<script src="js/site.js?v=2"></script>
 </body>
 </html>

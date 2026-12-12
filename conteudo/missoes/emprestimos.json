@@ -1,4 +1,5 @@
 {
+  "seo": {"slug": "relacao-muitos-para-muitos", "titulo": {"pt": "Relação muitos para muitos (N:N) em SQL: aula grátis", "en": "Many-to-many (N:N) relationships in SQL: free lesson"}, "descricao": {"pt": "Entenda a tabela de ligação de uma relação N:N, faça duas junções seguidas e encontre quem não tem par com LEFT JOIN e IS NULL.", "en": "Understand the link table in an N:N relationship, chain two joins and find unmatched rows with LEFT JOIN and IS NULL."}},
   "id": "emprestimos",
   "laboratorio": "relacoes",
   "mundo": "04 Relations",

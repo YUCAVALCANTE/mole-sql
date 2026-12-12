@@ -30,7 +30,8 @@ img, svg { display: block; }
 .topo { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--sup-fundo) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--sup-linha); }
 .topo-linha { display: flex; align-items: center; gap: 20px; min-height: 64px; }
 .marca { display: flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 800; font-size: 1.15rem; letter-spacing: -.01em; }
-.marca b { color: var(--argila); font-weight: 800; }
+.marca b { color: #7d5d3b; font-weight: 800; }
+@media (prefers-color-scheme: dark) { .marca b { color: var(--ambar-claro); } }
 .marca-icone { width: 40px; height: 30px; }
 .menu { display: flex; gap: 4px; margin-left: auto; }
 .menu a { text-decoration: none; font-weight: 500; font-size: .95rem; padding: 8px 12px; border-radius: 999px; color: var(--sup-suave); transition: background .2s, color .2s; }
@@ -56,7 +57,7 @@ h1 .ext { color: var(--argila); }
 .botao.primario::after { content: "↓"; display: inline-block; animation: descer 1.6s ease-in-out infinite; }
 .botao.primario:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--terra); }
 @media (prefers-color-scheme: dark) { .botao.primario { background: var(--ambar); color: var(--tinta); box-shadow: 0 6px 0 #7d5f42; } }
-.selo { font-size: .8rem; font-weight: 700; color: var(--musgo); border: 1.5px solid var(--musgo); border-radius: 999px; padding: 5px 12px; display: inline-flex; align-items: center; gap: 8px; }
+.selo { font-size: .8rem; font-weight: 700; color: #4f6249; border: 1.5px solid var(--musgo); border-radius: 999px; padding: 5px 12px; display: inline-flex; align-items: center; gap: 8px; }
 .selo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--musgo); animation: pulsar 1.8s ease-in-out infinite; }
 @media (prefers-color-scheme: dark) { .selo { color: #a9bd9f; border-color: #a9bd9f; } .selo::before { background: #a9bd9f; } }
 .fatos { list-style: none; padding: 0; margin: 30px 0 0; display: flex; gap: 26px; flex-wrap: wrap; }
@@ -298,3 +299,11 @@ html.sem-movimento { scroll-behavior: auto; }
 .secao .botao.primario { background: var(--ambar); color: var(--tinta); box-shadow: 0 6px 0 #7d5f42; }
 .secao .botao.primario::after { content: "→"; animation: none; }
 .acoes .botao.primario[href="jogar/"]::after { content: "▶"; animation: none; font-size: .8em; }
+
+/* SEO: a busca principal fica visível, como chapéu do título */
+.h1-busca { display: block; font-size: clamp(.95rem, 1.6vw, 1.15rem); line-height: 1.3; letter-spacing: .02em; font-weight: 700; color: var(--sup-suave); margin: 0 0 12px; }
+.aulas-titulo { font-size: 1.05rem; margin: 6px 0 12px; }
+.labs.aulas { flex-direction: column; align-items: stretch; }
+.labs.aulas li { border-radius: 20px; flex-wrap: wrap; }
+.aulas-lab { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-left: auto; }
+.aulas-lab a { font-size: .95rem; text-underline-offset: 3px; }

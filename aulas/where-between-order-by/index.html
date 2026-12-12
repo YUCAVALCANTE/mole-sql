@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/missoes/pedidos-de-marco.json. Não edite à mão. -->
+<title>WHERE, BETWEEN e ORDER BY em SQL: aula grátis · Mole.sql</title>
+<meta name="description" content="Filtre linhas com WHERE, intervalos de datas com BETWEEN e ordene com ORDER BY, prevendo o resultado antes de rodar cada consulta.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/where-between-order-by/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="WHERE, BETWEEN e ORDER BY em SQL: aula grátis · Mole.sql">
+<meta property="og:description" content="Filtre linhas com WHERE, intervalos de datas com BETWEEN e ordene com ORDER BY, prevendo o resultado antes de rodar cada consulta.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/where-between-order-by/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "WHERE, BETWEEN e ORDER BY em SQL: aula grátis",
+  "description": "Filtre linhas com WHERE, intervalos de datas com BETWEEN e ordene com ORDER BY, prevendo o resultado antes de rodar cada consulta.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/where-between-order-by/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Iniciante",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "WHERE, BETWEEN e ORDER BY",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <span data-pt="Laboratório 2" data-en="Lab 2">Laboratório 2</span>: <span data-pt="Filtros e ordenação" data-en="Filters and sorting">Filtros e ordenação</span></nav>
+  <h1 data-pt="WHERE, BETWEEN e ORDER BY em SQL: aula grátis" data-en="WHERE, BETWEEN and ORDER BY in SQL: free lesson">WHERE, BETWEEN e ORDER BY em SQL: aula grátis</h1>
+  <p class="lead" data-pt="Filtre linhas com WHERE, intervalos de datas com BETWEEN e ordene com ORDER BY, prevendo o resultado antes de rodar cada consulta." data-en="Filter rows with WHERE, date ranges with BETWEEN and sort with ORDER BY, predicting the result before running each query.">Filtre linhas com WHERE, intervalos de datas com BETWEEN e ordene com ORDER BY, prevendo o resultado antes de rodar cada consulta.</p>
+  <p class="cta"><a class="botao" href="../../jogar/#/licao/pedidos-de-marco">▶ <span data-pt="Jogar a missão “Os pedidos de março”" data-en="Play the mission “The March orders”">Jogar a missão “Os pedidos de março”</span></a></p>
+  <p class="nota"><span data-pt="Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador." data-en="Free, nothing to install and no account: the database runs in your browser.">Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador.</span></p>
+
+  <section aria-labelledby="t-ideia">
+    <h2 id="t-ideia"><span data-pt="A ideia" data-en="The idea">A ideia</span></h2>
+    <p><span data-pt="SELECT escolhe as colunas (isso se chama projeção) e WHERE escolhe as linhas. Comparações usam =, &lt;, &gt;, &lt;= e &gt;=, e AND junta condições. BETWEEN a AND b inclui os dois limites. Datas no formato ano-mês-dia podem ser comparadas como texto, entre aspas simples." data-en="SELECT picks the columns (that&#39;s called projection) and WHERE picks the rows. Comparisons use =, &lt;, &gt;, &lt;= and &gt;=, and AND combines conditions. BETWEEN a AND b includes both ends. Dates in year-month-day format can be compared as text, in single quotes.">SELECT escolhe as colunas (isso se chama projeção) e WHERE escolhe as linhas. Comparações usam =, &lt;, &gt;, &lt;= e &gt;=, e AND junta condições. BETWEEN a AND b inclui os dois limites. Datas no formato ano-mês-dia podem ser comparadas como texto, entre aspas simples.</span></p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre><code>SELECT item, valor FROM pedidos WHERE valor &gt;= 25;</code></pre>
+    <p><span data-pt="Só duas colunas saem (item e valor) e só as linhas com valor maior ou igual a 25. O pedido de valor exatamente 25 entra, porque &gt;= inclui o próprio número." data-en="Only two columns come out (item and valor) and only rows with valor greater than or equal to 25. The order worth exactly 25 is included, because &gt;= includes the number itself.">Só duas colunas saem (item e valor) e só as linhas com valor maior ou igual a 25. O pedido de valor exatamente 25 entra, porque &gt;= inclui o próprio número.</span></p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica na missão" data-en="What you practise in the mission">O que você pratica na missão</span></h2>
+    <p><span data-pt="A assembleia vai fechar as contas de março. Luma precisa dos pedidos daquele mês, nem um dia a mais, nem um a menos, e na ordem certa para a leitura." data-en="The assembly is closing March&#39;s accounts. Luma needs that month&#39;s orders, not a day more, not a day less, and in the right order for reading.">A assembleia vai fechar as contas de março. Luma precisa dos pedidos daquele mês, nem um dia a mais, nem um a menos, e na ordem certa para a leitura.</span></p>
+    <ol class="etapas">
+        <li><b data-pt="Etapa 1" data-en="Step 1">Etapa 1</b> <span data-pt="Primeiro, uma visão geral sem detalhes: mostre só o item e o valor de todos os pedidos." data-en="First, an overview without details: show only the item and value of every order.">Primeiro, uma visão geral sem detalhes: mostre só o item e o valor de todos os pedidos.</span></li>
+        <li><b data-pt="Etapa 2" data-en="Step 2">Etapa 2</b> <span data-pt="Que datas entram em “março de 2026”?" data-en="Which dates belong to “March 2026”?">Que datas entram em “março de 2026”?</span></li>
+        <li><b data-pt="Etapa 3" data-en="Step 3">Etapa 3</b> <span data-pt="Recupere o id, o item e o valor dos pedidos de março de 2026." data-en="Retrieve the id, item and value of the orders from March 2026.">Recupere o id, o item e o valor dos pedidos de março de 2026.</span></li>
+        <li><b data-pt="Etapa 4" data-en="Step 4">Etapa 4</b> <span data-pt="Para a leitura na assembleia, mostre o item e o valor dos pedidos de março, do maior valor para o menor." data-en="For reading at the assembly, show the item and value of the March orders, from highest value to lowest.">Para a leitura na assembleia, mostre o item e o valor dos pedidos de março, do maior valor para o menor.</span></li>
+        <li><b data-pt="Transferência" data-en="Transfer">Transferência</b> <span data-pt="Agora fevereiro: mostre a data, o item e o valor dos pedidos de fevereiro de 2026 acima de 20, do mais antigo para o mais recente." data-en="Now February: show the date, item and value of the February 2026 orders above 20, from oldest to newest.">Agora fevereiro: mostre a data, o item e o valor dos pedidos de fevereiro de 2026 acima de 20, do mais antigo para o mais recente.</span></li>
+    </ol>
+    <p><span data-pt="Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português." data-en="Every query is checked by its result: any solution that returns the right rows counts. Before running, you predict how many rows will come back; hints come in three steps and every error is explained.">Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas da missão" data-en="Tables in this mission">Tabelas da missão</span></h2>
+    <ul>
+        <li><code>pedidos</code>: <span data-pt="pedidos feitos ao armazém, com a data" data-en="orders placed at the storehouse, with their date">pedidos feitos ao armazém, com a data</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../jogar/#/licao/pedidos-de-marco">▶ <span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../chave-primaria-e-estrangeira/">← <span data-pt="Chave primária e chave estrangeira em SQL: aula grátis" data-en="Primary and foreign keys in SQL: free lesson">Chave primária e chave estrangeira em SQL: aula grátis</span></a>
+    <a href="../and-or-like-limit/"><span data-pt="AND, OR, LIKE e LIMIT em SQL: aula grátis com exercícios" data-en="AND, OR, LIKE and LIMIT in SQL: free lesson with exercises">AND, OR, LIKE e LIMIT em SQL: aula grátis com exercícios</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p></div>
+</footer>
+<script src="../../js/aula.js?v=1"></script>
+</body>
+</html>

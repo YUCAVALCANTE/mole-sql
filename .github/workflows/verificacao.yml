@@ -18,6 +18,8 @@ jobs:
           node-version: 22
       - name: Textos bilíngues, ementa e arquivos
         run: node testes/verificar.mjs
+      - name: Páginas de aula, dados estruturados e sitemap em dia com o conteúdo
+        run: node ferramentas/gerar-paginas.mjs --verificar
       - name: Sintaxe do JavaScript
         run: for f in js/*.js js/jogo/*.js; do node --check "$f"; done
       - name: Regras de correção e conteúdo das missões (com o SQLite de verdade)
@@ -35,7 +37,7 @@ jobs:
           node-version: 22
       - name: Playwright
         run: |
-          npm i --no-save playwright
+          npm i --no-save playwright axe-core@4
           npx playwright install --with-deps chromium
       - name: Jogar as missões
         run: |
@@ -45,3 +47,4 @@ jobs:
           node testes/e2e/revisao.cjs
           node testes/e2e/conta.cjs
           node testes/e2e/metricas.cjs
+          node testes/e2e/acessibilidade.cjs

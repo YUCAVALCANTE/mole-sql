@@ -1,4 +1,5 @@
 {
+  "seo": {"slug": "join-left-join-group-by", "titulo": {"pt": "JOIN, LEFT JOIN e GROUP BY em SQL: aula grátis", "en": "JOIN, LEFT JOIN and GROUP BY in SQL: free lesson"}, "descricao": {"pt": "Junte tabelas com JOIN e LEFT JOIN, preveja quantas linhas a junção traz (cardinalidade) e some por grupo com GROUP BY e SUM.", "en": "Join tables with JOIN and LEFT JOIN, predict how many rows a join returns (cardinality) and total by group with GROUP BY and SUM."}},
   "id": "mapa-perdido",
   "laboratorio": "relacoes",
   "mundo": "04 Relations",

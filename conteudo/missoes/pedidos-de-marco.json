@@ -1,4 +1,5 @@
 {
+  "seo": {"slug": "where-between-order-by", "titulo": {"pt": "WHERE, BETWEEN e ORDER BY em SQL: aula grátis", "en": "WHERE, BETWEEN and ORDER BY in SQL: free lesson"}, "descricao": {"pt": "Filtre linhas com WHERE, intervalos de datas com BETWEEN e ordene com ORDER BY, prevendo o resultado antes de rodar cada consulta.", "en": "Filter rows with WHERE, date ranges with BETWEEN and sort with ORDER BY, predicting the result before running each query."}},
   "id": "pedidos-de-marco",
   "laboratorio": "filtros",
   "mundo": "03 Search",
