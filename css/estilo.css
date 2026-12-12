@@ -29,6 +29,8 @@ img, svg { display: block; }
 .superficie { background: var(--sup-fundo); position: relative; }
 .topo { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--sup-fundo) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--sup-linha); }
 .topo-linha { display: flex; align-items: center; gap: 20px; min-height: 64px; }
+.voltar-cf { font-weight: 700; font-size: .85rem; line-height: 1; text-decoration: none; white-space: nowrap; color: var(--sup-suave); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--sup-linha); transition: color .2s, border-color .2s; }
+.voltar-cf:hover { color: var(--sup-texto); border-color: var(--ambar); }
 .marca { display: flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 800; font-size: 1.15rem; letter-spacing: -.01em; }
 .marca b { color: #7d5d3b; font-weight: 800; }
 @media (prefers-color-scheme: dark) { .marca b { color: var(--ambar-claro); } }
@@ -284,6 +286,8 @@ html.sem-movimento { scroll-behavior: auto; }
   .envelope { padding: 0 18px; }
   .secao { padding: 64px 18px; }
   .atos { grid-template-columns: 1fr; }
+  .topo-linha { gap: 10px; }
+  .voltar-cf .vt { display: none; }
   .botao-icone { font-size: 0; padding: 7px 10px; }
   .botao-icone::before { content: "❚❚"; font-size: .75rem; }
   .botao-icone[aria-pressed="true"]::before { content: "▶"; }

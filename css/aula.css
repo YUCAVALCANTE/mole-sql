@@ -17,6 +17,10 @@ a { color: inherit; text-underline-offset: 3px; }
 .pular:focus { left: 10px; }
 .topo { background: var(--tinta); color: var(--papel); }
 .topo-linha { display: flex; align-items: center; justify-content: space-between; padding: 12px 22px; }
+.topo-linha { gap: 14px; }
+.topo-linha .marca { margin-right: auto; }
+.voltar-cf { font-weight: 700; font-size: .85rem; line-height: 1; text-decoration: none; white-space: nowrap; color: var(--papel); opacity: .85; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, .25); }
+.voltar-cf:hover { opacity: 1; border-color: var(--ambar); }
 .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 1.1rem; }
 .marca b { color: var(--ambar); }
 .idioma { display: flex; border: 1px solid rgba(244,237,224,.3); border-radius: 999px; padding: 3px; }

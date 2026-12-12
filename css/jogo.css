@@ -39,6 +39,8 @@ h1 { font-size: clamp(1.8rem, 4.4vw, 2.6rem); margin: 0 0 10px; outline: none; }
 .topo { position: sticky; top: 0; z-index: 20; background: rgba(33,26,20,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--linha); }
 html.alto-contraste .topo { background: #000; }
 .topo-linha { display: flex; align-items: center; gap: 16px; min-height: 60px; }
+.voltar-cf { font-weight: 700; font-size: .85rem; line-height: 1; text-decoration: none; white-space: nowrap; color: var(--suave); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--linha); }
+.voltar-cf:hover { color: var(--texto); border-color: var(--ambar); }
 .marca { display: flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 800; font-size: 1.1rem; }
 .marca b { color: var(--ambar); font-weight: 800; }
 .marca-icone { width: 40px; height: 30px; }
@@ -255,6 +257,8 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
 @media (max-width: 700px) {
   .menu { display: none; }
   .controles { margin-left: auto; }
+  .voltar-cf .vt { display: none; }
+  .topo-linha { gap: 8px; }
   .botao-icone { font-size: 0; padding: 7px 10px; }
   .botao-icone::first-letter { font-size: .95rem; }
   .antes-heroi { flex-direction: column; align-items: flex-start; }
@@ -262,6 +266,11 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
   .envelope, .missao { padding-left: 16px; padding-right: 16px; }
   .retrato { width: 44px; height: 44px; }
   .lab { padding: 18px 16px; border-radius: 28px 28px 14px 14px; }
+}
+@media (max-width: 420px) {
+  .topo .envelope { padding-left: 12px; padding-right: 12px; }
+  .voltar-cf { padding: 8px 9px; }
+  .controles { gap: 6px; }
 }
 
 /* ---------- revisão do dia e meta semanal ---------- */
