@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/missoes/catalogo.json. Não edite à mão. -->
+<title>SELECT e NULL em SQL: aula grátis com exercícios · Mole.sql</title>
+<meta name="description" content="Aprenda a ler uma tabela, usar SELECT e entender NULL (diferente de zero) com IS NULL, praticando num banco de dados de verdade no navegador.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/select-e-null/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="SELECT e NULL em SQL: aula grátis com exercícios · Mole.sql">
+<meta property="og:description" content="Aprenda a ler uma tabela, usar SELECT e entender NULL (diferente de zero) com IS NULL, praticando num banco de dados de verdade no navegador.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/select-e-null/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "SELECT e NULL em SQL: aula grátis com exercícios",
+  "description": "Aprenda a ler uma tabela, usar SELECT e entender NULL (diferente de zero) com IS NULL, praticando num banco de dados de verdade no navegador.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/select-e-null/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Iniciante",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "SELECT e NULL",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <span data-pt="Laboratório 1" data-en="Lab 1">Laboratório 1</span>: <span data-pt="Tabelas e chaves" data-en="Tables and keys">Tabelas e chaves</span></nav>
+  <h1 data-pt="SELECT e NULL em SQL: aula grátis com exercícios" data-en="SELECT and NULL in SQL: free lesson with exercises">SELECT e NULL em SQL: aula grátis com exercícios</h1>
+  <p class="lead" data-pt="Aprenda a ler uma tabela, usar SELECT e entender NULL (diferente de zero) com IS NULL, praticando num banco de dados de verdade no navegador." data-en="Learn to read a table, use SELECT and understand NULL (not the same as zero) with IS NULL, practising on a real database in the browser.">Aprenda a ler uma tabela, usar SELECT e entender NULL (diferente de zero) com IS NULL, praticando num banco de dados de verdade no navegador.</p>
+  <p class="cta"><a class="botao" href="../../jogar/#/licao/catalogo">▶ <span data-pt="Jogar a missão “O catálogo de amostras”" data-en="Play the mission “The sample catalogue”">Jogar a missão “O catálogo de amostras”</span></a></p>
+  <p class="nota"><span data-pt="Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador." data-en="Free, nothing to install and no account: the database runs in your browser.">Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador.</span></p>
+
+  <section aria-labelledby="t-ideia">
+    <h2 id="t-ideia"><span data-pt="A ideia" data-en="The idea">A ideia</span></h2>
+    <p><span data-pt="Uma tabela é uma câmara de registros. Cada linha é um registro e cada coluna guarda um tipo de informação: texto, número ou data. Quando uma informação não existe, a célula fica NULL. NULL não é zero nem texto vazio: é ausência." data-en="A table is a chamber of records. Each row is a record and each column holds one kind of information: text, number or date. When a piece of information doesn&#39;t exist, the cell is NULL. NULL is not zero or empty text: it means absence.">Uma tabela é uma câmara de registros. Cada linha é um registro e cada coluna guarda um tipo de informação: texto, número ou data. Quando uma informação não existe, a célula fica NULL. NULL não é zero nem texto vazio: é ausência.</span></p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre><code>SELECT nome, peso FROM amostras;</code></pre>
+    <p><span data-pt="SELECT escolhe as colunas e FROM diz de qual tabela. O ponto e vírgula fecha o pedido. O resultado traz uma linha por amostra, e onde o peso nunca foi medido aparece NULL." data-en="SELECT picks the columns and FROM says which table. The semicolon closes the request. The result has one row per sample, and wherever the weight was never measured you see NULL.">SELECT escolhe as colunas e FROM diz de qual tabela. O ponto e vírgula fecha o pedido. O resultado traz uma linha por amostra, e onde o peso nunca foi medido aparece NULL.</span></p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica na missão" data-en="What you practise in the mission">O que você pratica na missão</span></h2>
+    <p><span data-pt="A primeira câmara foi reaberta. Lá dentro, Luma encontrou um catálogo de amostras coletadas pela comunidade, mas ninguém sabe ao certo o que está registrado e o que falta." data-en="The first chamber has been reopened. Inside, Luma found a catalogue of samples collected by the community, but nobody is sure what is recorded and what is missing.">A primeira câmara foi reaberta. Lá dentro, Luma encontrou um catálogo de amostras coletadas pela comunidade, mas ninguém sabe ao certo o que está registrado e o que falta.</span></p>
+    <ol class="etapas">
+        <li><b data-pt="Etapa 1" data-en="Step 1">Etapa 1</b> <span data-pt="Na coluna coletada_em aparece &#39;2026-03-02&#39;. Que tipo de informação ela guarda?" data-en="The coletada_em (collected on) column shows &#39;2026-03-02&#39;. What kind of information does it hold?">Na coluna coletada_em aparece &#39;2026-03-02&#39;. Que tipo de informação ela guarda?</span></li>
+        <li><b data-pt="Etapa 2" data-en="Step 2">Etapa 2</b> <span data-pt="Abra a câmara inteira: liste todas as colunas de todas as amostras." data-en="Open the whole chamber: list every column of every sample.">Abra a câmara inteira: liste todas as colunas de todas as amostras.</span></li>
+        <li><b data-pt="Etapa 3" data-en="Step 3">Etapa 3</b> <span data-pt="A Pena de coruja tem peso 0 e o Musgo verde tem peso NULL. Qual é a diferença?" data-en="The owl feather (Pena de coruja) weighs 0 and the green moss (Musgo verde) has weight NULL. What&#39;s the difference?">A Pena de coruja tem peso 0 e o Musgo verde tem peso NULL. Qual é a diferença?</span></li>
+        <li><b data-pt="Etapa 4" data-en="Step 4">Etapa 4</b> <span data-pt="Luma quer saber quais amostras ainda não foram pesadas. Mostre só o nome delas." data-en="Luma wants to know which samples haven&#39;t been weighed yet. Show only their names.">Luma quer saber quais amostras ainda não foram pesadas. Mostre só o nome delas.</span></li>
+        <li><b data-pt="Transferência" data-en="Transfer">Transferência</b> <span data-pt="Agora outro buraco no catálogo: quais amostras não têm data de coleta? Mostre o nome e o tipo." data-en="Now another gap in the catalogue: which samples have no collection date? Show the name and type.">Agora outro buraco no catálogo: quais amostras não têm data de coleta? Mostre o nome e o tipo.</span></li>
+    </ol>
+    <p><span data-pt="Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português." data-en="Every query is checked by its result: any solution that returns the right rows counts. Before running, you predict how many rows will come back; hints come in three steps and every error is explained.">Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas da missão" data-en="Tables in this mission">Tabelas da missão</span></h2>
+    <ul>
+        <li><code>amostras</code>: <span data-pt="amostras coletadas pela comunidade" data-en="samples collected by the community">amostras coletadas pela comunidade</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../jogar/#/licao/catalogo">▶ <span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <span></span>
+    <a href="../chave-primaria-e-estrangeira/"><span data-pt="Chave primária e chave estrangeira em SQL: aula grátis" data-en="Primary and foreign keys in SQL: free lesson">Chave primária e chave estrangeira em SQL: aula grátis</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p></div>
+</footer>
+<script src="../../js/aula.js?v=1"></script>
+</body>
+</html>

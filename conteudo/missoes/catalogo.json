@@ -1,4 +1,5 @@
 {
+  "seo": {"slug": "select-e-null", "titulo": {"pt": "SELECT e NULL em SQL: aula grátis com exercícios", "en": "SELECT and NULL in SQL: free lesson with exercises"}, "descricao": {"pt": "Aprenda a ler uma tabela, usar SELECT e entender NULL (diferente de zero) com IS NULL, praticando num banco de dados de verdade no navegador.", "en": "Learn to read a table, use SELECT and understand NULL (not the same as zero) with IS NULL, practising on a real database in the browser."}},
   "id": "catalogo",
   "laboratorio": "chaves",
   "mundo": "01 Archive",

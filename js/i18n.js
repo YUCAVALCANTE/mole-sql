@@ -2,15 +2,15 @@
 window.MOLE_I18N = {
   pt: {
     lang: 'pt-BR',
-    titulo: 'Mole.sql · Dig deeper. Find answers.',
-    descricao: 'Mole.sql, jogo gratuito e open source da Code Fauna para aprender bancos de dados e SQL. Conheça a ementa: 10 mundos, do primeiro SELECT à busca vetorial.',
+    titulo: 'Curso de SQL grátis e jogando, do zero · Mole.sql',
+    descricao: 'Curso de SQL grátis e do zero, jogando: aprenda SELECT, filtros, ORDER BY e JOINs com um banco de dados de verdade no navegador, sem instalar nada.',
     profundidade: 'm',
     resultado: ['tipos e NULL', 'chaves', 'SELECT · WHERE', 'JOIN']
   },
   en: {
     lang: 'en',
-    titulo: 'Mole.sql · Dig deeper. Find answers.',
-    descricao: 'Mole.sql, a free and open source Code Fauna game for learning databases and SQL. Explore the syllabus: 10 worlds, from your first SELECT to vector search.',
+    titulo: 'Free SQL course from scratch, learn by playing · Mole.sql',
+    descricao: 'A free SQL course from scratch, as a game: learn SELECT, filters, ORDER BY and JOINs with a real database in your browser, nothing to install.',
     profundidade: 'm',
     resultado: ['types and NULL', 'keys', 'SELECT · WHERE', 'JOIN']
   }

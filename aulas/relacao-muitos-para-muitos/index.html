@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/missoes/emprestimos.json. Não edite à mão. -->
+<title>Relação muitos para muitos (N:N) em SQL: aula grátis · Mole.sql</title>
+<meta name="description" content="Entenda a tabela de ligação de uma relação N:N, faça duas junções seguidas e encontre quem não tem par com LEFT JOIN e IS NULL.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/relacao-muitos-para-muitos/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Relação muitos para muitos (N:N) em SQL: aula grátis · Mole.sql">
+<meta property="og:description" content="Entenda a tabela de ligação de uma relação N:N, faça duas junções seguidas e encontre quem não tem par com LEFT JOIN e IS NULL.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/relacao-muitos-para-muitos/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Relação muitos para muitos (N:N) em SQL: aula grátis",
+  "description": "Entenda a tabela de ligação de uma relação N:N, faça duas junções seguidas e encontre quem não tem par com LEFT JOIN e IS NULL.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/relacao-muitos-para-muitos/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Iniciante",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Relação muitos para muitos (N:N)",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <span data-pt="Laboratório 3" data-en="Lab 3">Laboratório 3</span>: <span data-pt="JOINs e cardinalidade" data-en="JOINs and cardinality">JOINs e cardinalidade</span></nav>
+  <h1 data-pt="Relação muitos para muitos (N:N) em SQL: aula grátis" data-en="Many-to-many (N:N) relationships in SQL: free lesson">Relação muitos para muitos (N:N) em SQL: aula grátis</h1>
+  <p class="lead" data-pt="Entenda a tabela de ligação de uma relação N:N, faça duas junções seguidas e encontre quem não tem par com LEFT JOIN e IS NULL." data-en="Understand the link table in an N:N relationship, chain two joins and find unmatched rows with LEFT JOIN and IS NULL.">Entenda a tabela de ligação de uma relação N:N, faça duas junções seguidas e encontre quem não tem par com LEFT JOIN e IS NULL.</p>
+  <p class="cta"><a class="botao" href="../../jogar/#/licao/emprestimos">▶ <span data-pt="Jogar a missão “Ferramentas emprestadas”" data-en="Play the mission “Borrowed tools”">Jogar a missão “Ferramentas emprestadas”</span></a></p>
+  <p class="nota"><span data-pt="Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador." data-en="Free, nothing to install and no account: the database runs in your browser.">Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador.</span></p>
+
+  <section aria-labelledby="t-ideia">
+    <h2 id="t-ideia"><span data-pt="A ideia" data-en="The idea">A ideia</span></h2>
+    <p><span data-pt="Quando os dois lados podem ter vários do outro (um habitante pega várias ferramentas e uma ferramenta passa por vários habitantes), a relação é N:N e ganha uma câmara própria, aqui emprestimos, com as duas chaves. Para atravessá-la são duas junções. Para achar quem não tem correspondência, faça LEFT JOIN e procure as linhas em que o lado direito ficou NULL." data-en="When both sides can have many of the other (a resident takes several tools and a tool passes through several residents), the relationship is N:N and gets its own chamber, here emprestimos, holding both keys. Crossing it takes two joins. To find what has no match, do a LEFT JOIN and look for rows where the right side came out NULL.">Quando os dois lados podem ter vários do outro (um habitante pega várias ferramentas e uma ferramenta passa por vários habitantes), a relação é N:N e ganha uma câmara própria, aqui emprestimos, com as duas chaves. Para atravessá-la são duas junções. Para achar quem não tem correspondência, faça LEFT JOIN e procure as linhas em que o lado direito ficou NULL.</span></p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre><code>SELECT h.nome, e.dia FROM habitantes h JOIN emprestimos e ON e.habitante_id = h.id;</code></pre>
+    <p><span data-pt="Cada empréstimo encontra o seu habitante. Para saber também o nome da ferramenta, falta uma segunda junção, de emprestimos com ferramentas." data-en="Each loan finds its resident. To also get the tool&#39;s name, a second join is needed, from emprestimos to ferramentas.">Cada empréstimo encontra o seu habitante. Para saber também o nome da ferramenta, falta uma segunda junção, de emprestimos com ferramentas.</span></p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica na missão" data-en="What you practise in the mission">O que você pratica na missão</span></h2>
+    <p><span data-pt="As ferramentas da comunidade passam de mão em mão. Flint quer saber quem pegou o quê e, principalmente, o que ficou parado na prateleira." data-en="The community&#39;s tools pass from hand to hand. Flint wants to know who took what and, above all, what sat untouched on the shelf.">As ferramentas da comunidade passam de mão em mão. Flint quer saber quem pegou o quê e, principalmente, o que ficou parado na prateleira.</span></p>
+    <ol class="etapas">
+        <li><b data-pt="Etapa 1" data-en="Step 1">Etapa 1</b> <span data-pt="Um habitante pega várias ferramentas e uma ferramenta passa por vários habitantes. Que relação é essa?" data-en="A resident takes several tools and a tool passes through several residents. What relationship is that?">Um habitante pega várias ferramentas e uma ferramenta passa por vários habitantes. Que relação é essa?</span></li>
+        <li><b data-pt="Etapa 2" data-en="Step 2">Etapa 2</b> <span data-pt="Liste quem pegou o quê: o nome do habitante e o nome da ferramenta de cada empréstimo." data-en="List who took what: the resident&#39;s name and the tool&#39;s name for each loan.">Liste quem pegou o quê: o nome do habitante e o nome da ferramenta de cada empréstimo.</span></li>
+        <li><b data-pt="Etapa 3" data-en="Step 3">Etapa 3</b> <span data-pt="Depois de um LEFT JOIN de ferramentas com emprestimos, o que identifica uma ferramenta que nunca saiu?" data-en="After a LEFT JOIN of ferramentas with emprestimos, what identifies a tool that never left?">Depois de um LEFT JOIN de ferramentas com emprestimos, o que identifica uma ferramenta que nunca saiu?</span></li>
+        <li><b data-pt="Etapa 4" data-en="Step 4">Etapa 4</b> <span data-pt="Quais ferramentas nunca foram emprestadas? Mostre o nome." data-en="Which tools were never borrowed? Show the name.">Quais ferramentas nunca foram emprestadas? Mostre o nome.</span></li>
+        <li><b data-pt="Transferência" data-en="Transfer">Transferência</b> <span data-pt="E do outro lado: quem nunca pegou nada emprestado? Mostre o nome." data-en="And from the other side: who never borrowed anything? Show the name.">E do outro lado: quem nunca pegou nada emprestado? Mostre o nome.</span></li>
+    </ol>
+    <p><span data-pt="Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português." data-en="Every query is checked by its result: any solution that returns the right rows counts. Before running, you predict how many rows will come back; hints come in three steps and every error is explained.">Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas da missão" data-en="Tables in this mission">Tabelas da missão</span></h2>
+    <ul>
+        <li><code>habitantes</code>: <span data-pt="quem vive na comunidade" data-en="who lives in the community">quem vive na comunidade</span></li>
+        <li><code>ferramentas</code>: <span data-pt="as ferramentas do depósito comum" data-en="the tools in the shared storeroom">as ferramentas do depósito comum</span></li>
+        <li><code>emprestimos</code>: <span data-pt="quem pegou qual ferramenta, e em que dia" data-en="who took which tool, and on what day">quem pegou qual ferramenta, e em que dia</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../jogar/#/licao/emprestimos">▶ <span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../join-left-join-group-by/">← <span data-pt="JOIN, LEFT JOIN e GROUP BY em SQL: aula grátis" data-en="JOIN, LEFT JOIN and GROUP BY in SQL: free lesson">JOIN, LEFT JOIN e GROUP BY em SQL: aula grátis</span></a>
+    <a href="../../#ementa"><span data-pt="Ver a ementa completa →" data-en="See the full syllabus →">Ver a ementa completa →</span></a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p></div>
+</footer>
+<script src="../../js/aula.js?v=1"></script>
+</body>
+</html>

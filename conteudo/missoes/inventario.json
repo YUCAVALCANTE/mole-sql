@@ -1,4 +1,5 @@
 {
+  "seo": {"slug": "and-or-like-limit", "titulo": {"pt": "AND, OR, LIKE e LIMIT em SQL: aula grátis com exercícios", "en": "AND, OR, LIKE and LIMIT in SQL: free lesson with exercises"}, "descricao": {"pt": "Combine condições com AND e OR sem cair na precedência, busque texto com LIKE e pegue os primeiros resultados com ORDER BY e LIMIT.", "en": "Combine conditions with AND and OR without tripping on precedence, search text with LIKE and take the top results with ORDER BY and LIMIT."}},
   "id": "inventario",
   "laboratorio": "filtros",
   "mundo": "03 Search",
