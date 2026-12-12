@@ -87,8 +87,9 @@ h1 .ext { color: var(--argila); }
 .terminal-legenda { padding: 12px 20px 16px; font-size: .85rem; color: #d7c7ad; }
 
 /* cena */
-.cena { position: relative; margin-top: -40px; width: 100%; height: clamp(260px, 43.34vw, 600px); overflow: hidden; }
+.cena { position: relative; margin-top: 8px; width: 100%; height: clamp(260px, 43.34vw, 600px); overflow: hidden; }
 .cena svg { width: 100%; height: 100%; }
+@media (max-width: 700px) { .cena { height: 360px; } }
 .cena .rotulo { font: 600 15px var(--mono); fill: var(--ambar-claro); }
 .cena .relacao { animation: fluir 1.6s linear infinite; }
 .cena .no { animation: pulsar 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -125,9 +126,9 @@ h2 small { display: block; font-size: .8rem; letter-spacing: .16em; text-transfo
 
 /* profundímetro */
 .profundimetro { position: sticky; top: 50vh; height: 0; z-index: 5; pointer-events: none; }
-.profundimetro-trilho { position: absolute; left: max(10px, calc(50% - 600px)); top: -110px; width: 6px; height: 220px; border-radius: 3px; background: rgba(244,237,224,.1); overflow: hidden; }
+.profundimetro-trilho { position: absolute; left: max(10px, calc(50% - 600px)); top: 24px; width: 6px; height: 220px; border-radius: 3px; background: rgba(244,237,224,.1); overflow: hidden; }
 .profundimetro-nivel { position: absolute; inset: 0 0 auto 0; height: 0; background: linear-gradient(var(--musgo), var(--ambar)); border-radius: 3px; transition: height .15s linear; }
-.profundimetro-valor { position: absolute; left: max(22px, calc(50% - 588px)); top: -10px; font: 600 .75rem var(--mono); color: var(--ambar); writing-mode: vertical-rl; transform: rotate(180deg); }
+.profundimetro-valor { position: absolute; left: max(22px, calc(50% - 588px)); top: 120px; font: 600 .75rem var(--mono); color: var(--ambar); writing-mode: vertical-rl; transform: rotate(180deg); }
 @media (max-width: 1260px) { .profundimetro { display: none; } }
 
 /* atos */
