@@ -43,3 +43,5 @@ jobs:
           sleep 2
           node testes/e2e/missoes.cjs
           node testes/e2e/revisao.cjs
+          node testes/e2e/conta.cjs
+          node testes/e2e/metricas.cjs

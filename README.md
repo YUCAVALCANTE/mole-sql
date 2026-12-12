@@ -19,7 +19,10 @@ Em desenvolvimento. O site apresenta a ementa (10 mundos em 4 atos) e o jogo est
 - **Revisão espaçada:** as perguntas e os pedidos de consulta das missões concluídas voltam no mapa a partir do dia seguinte, em caixas de Leitner (1, 3, 7, 16 e 35 dias). Acertar de memória espaça a pergunta; usar o exemplo ou errar a traz de volta logo. Até 5 perguntas por dia; sem nada vencido, dá para treinar livre sem mexer nos intervalos.
 - **Meta semanal opcional:** quantos dias por semana a pessoa quer jogar (1, 2, 3 ou 5), contados de segunda a domingo. Ninguém cobra.
 - **Conquistas:** uma por laboratório, mais prever bem as linhas (10 previsões certas), transferir sem pista (3 vezes) e revisar em 3 dias diferentes. Marcam competências; não liberam nada.
-- **Progresso** no `localStorage`, com retomada da etapa em que a pessoa parou. Nenhum dado sai do navegador.
+- **Progresso** no `localStorage`, com retomada da etapa em que a pessoa parou.
+- **Conta opcional da Code Fauna** (Google, GitHub ou Microsoft, pelo Supabase com PKCE): a mesma dos outros jogos. Salva o progresso na tabela `progresso_sql` (esquema em [`supabase/esquema.sql`](supabase/esquema.sql)) e permite baixar os dados ou apagar a conta. A biblioteca do Supabase só carrega quando a pessoa abre "Entrar" ou já tem sessão: quem não entra não faz nenhuma requisição de conta.
+- **Certificado** ao concluir as seis missões. Com a conta, sai com código `CF-MSQ-…` e QR code, emitido pelo banco depois de conferir o progresso (base comum do hub, `docs/certificados.md`), e qualquer pessoa confere em yucavalcante.com/code-fauna/validar/. Sem conta, pode ser impresso, mas sem código.
+- **Métricas anônimas e opcionais** (tabela `eventos`, jogo `sql`): início, etapas certas ou erradas e o tipo de erro, para melhorar as missões. Sem nome, conta, IP ou identificador, e nunca o SQL digitado. Desligadas no localhost, com "Não rastrear" ou Global Privacy Control, ou pelo ajuste "Métricas anônimas".
 
 ## Estrutura do jogo
 
@@ -34,6 +37,10 @@ js/jogo/logica.js         regras puras: comparar resultados, erros do SQLite exp
 js/jogo/estado.js         progresso e ajustes no navegador
 js/jogo/revisao.js        revisão espaçada (caixas de Leitner) e meta semanal opcional
 js/jogo/conquistas.js     conquistas: marcos de competência, sem liberar nada
+js/jogo/conta.js          conta opcional (Supabase), sincronização e emissão do certificado
+js/jogo/certificado.js    tela do certificado, com código e QR quando emitido pela conta
+js/jogo/metricas.js       métricas anônimas e opcionais
+supabase/esquema.sql      tabela progresso_sql e cadastro do certificado MSQ
 js/jogo/i18n.js, ui.js    textos PT/EN e peças de tela
 js/vendor/sqljs/          sql.js 1.17.0 (worker e wasm)
 conteudo/                 laboratórios e missões em JSON (PT e EN)
@@ -100,4 +107,4 @@ O Mole.sql é gratuito e open source, e quer continuar assim ([decisão 0009 da 
 - **Conteúdo** (ementa, missões, textos, personagens e arte): [CC BY-NC-SA 4.0](LICENSE-CONTEUDO). Pode usar em aulas e projetos sem fins lucrativos, citando a fonte; não pode vender.
 - **Nomes e logos**: não são abertos. Veja a [política de marca](https://github.com/YUCAVALCANTE/code-fauna/blob/main/MARCA.md).
 
-Terceiros: sql.js (MIT, `js/vendor/sqljs/LICENSE-sql.js.txt`); fontes Inter Tight e JetBrains Mono (SIL Open Font License, `fontes/`).
+Terceiros: sql.js (MIT, `js/vendor/sqljs/LICENSE-sql.js.txt`); supabase-js (MIT, `js/vendor/LICENSE-supabase-js.txt`); fontes Inter Tight e JetBrains Mono (SIL Open Font License, `fontes/`).
