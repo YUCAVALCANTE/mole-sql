@@ -33,6 +33,8 @@ const FOTOS = process.env.FOTOS;
     await p.waitForSelector('.painel-camaras .camara-tab');
     const etapas = [...def.etapas, def.transferencia];
     for (const [i, et] of etapas.entries()) {
+      // espera a etapa nova entrar na tela, para não mexer na anterior
+      await p.waitForSelector(`.passos li:nth-child(${i + 1})[aria-current="step"]`);
       if (et.tipo === 'escolha') {
         const erradaIdx = et.opcoes.findIndex(o => !o.ok);
         await p.locator('.opcao').nth(erradaIdx).click();
@@ -40,7 +42,7 @@ const FOTOS = process.env.FOTOS;
         await p.locator('.opcao').nth(et.opcoes.findIndex(o => o.ok)).click();
       } else {
         if (et.previsao) {
-          await p.fill('.previsao input', String(et.previsao.resposta));
+          await p.fill(`#prev-${i}`, String(et.previsao.resposta));
           await p.click('text=Registrar previsão');
         }
         // primeiro uma consulta errada, para ver o retorno explicado
@@ -59,7 +61,7 @@ const FOTOS = process.env.FOTOS;
     console.log(`ok: ${id}`);
   }
   await p.goto(`${BASE}/jogar/#/mapa`);
-  await p.waitForSelector('.missao-link.concluida');
+  await p.waitForSelector('.missao-link.concluida'); await p.waitForTimeout(800);
   await foto('05-mapa');
   if (erros.length) { console.error('erros no console:\n' + erros.join('\n')); process.exit(1); }
   await b.close();

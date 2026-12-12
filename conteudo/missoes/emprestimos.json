@@ -1,0 +1,111 @@
+{
+  "id": "emprestimos",
+  "laboratorio": "relacoes",
+  "mundo": "04 Relations",
+  "titulo": { "pt": "Ferramentas emprestadas", "en": "Borrowed tools" },
+  "quem": "flint",
+  "abertura": {
+    "pt": "As ferramentas da comunidade passam de mão em mão. Flint quer saber quem pegou o quê e, principalmente, o que ficou parado na prateleira.",
+    "en": "The community's tools pass from hand to hand. Flint wants to know who took what and, above all, what sat untouched on the shelf."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "Quando os dois lados podem ter vários do outro (um habitante pega várias ferramentas e uma ferramenta passa por vários habitantes), a relação é N:N e ganha uma câmara própria, aqui emprestimos, com as duas chaves. Para atravessá-la são duas junções. Para achar quem não tem correspondência, faça LEFT JOIN e procure as linhas em que o lado direito ficou NULL.",
+      "en": "When both sides can have many of the other (a resident takes several tools and a tool passes through several residents), the relationship is N:N and gets its own chamber, here emprestimos, holding both keys. Crossing it takes two joins. To find what has no match, do a LEFT JOIN and look for rows where the right side came out NULL."
+    },
+    "exemplo": {
+      "sql": "SELECT h.nome, e.dia FROM habitantes h JOIN emprestimos e ON e.habitante_id = h.id;",
+      "explicacao": {
+        "pt": "Cada empréstimo encontra o seu habitante. Para saber também o nome da ferramenta, falta uma segunda junção, de emprestimos com ferramentas.",
+        "en": "Each loan finds its resident. To also get the tool's name, a second join is needed, from emprestimos to ferramentas."
+      }
+    },
+    "confira": {
+      "pergunta": { "pt": "Num LEFT JOIN de ferramentas com emprestimos, como aparece uma ferramenta que nunca saiu?", "en": "In a LEFT JOIN of ferramentas with emprestimos, how does a tool that never left appear?" },
+      "opcoes": [
+        { "texto": { "pt": "Não aparece", "en": "It doesn't appear" }, "ok": false, "fb": { "pt": "Isso aconteceria num INNER JOIN. O LEFT mantém todas as ferramentas.", "en": "That would happen in an INNER JOIN. LEFT keeps every tool." } },
+        { "texto": { "pt": "Aparece uma vez, com as colunas de emprestimos em NULL", "en": "It appears once, with the emprestimos columns as NULL" }, "ok": true, "fb": { "pt": "Isso. É esse NULL que denuncia a falta de correspondência.", "en": "Right. That NULL is what reveals the missing match." } }
+      ]
+    }
+  },
+  "tabelas": {
+    "habitantes": { "pt": "quem vive na comunidade", "en": "who lives in the community" },
+    "ferramentas": { "pt": "as ferramentas do depósito comum", "en": "the tools in the shared storeroom" },
+    "emprestimos": { "pt": "quem pegou qual ferramenta, e em que dia", "en": "who took which tool, and on what day" }
+  },
+  "esquema": "CREATE TABLE habitantes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL);\nINSERT INTO habitantes VALUES (1, 'Tito'), (2, 'Bia'), (3, 'Nara'), (4, 'Odo'), (5, 'Ivo');\nCREATE TABLE ferramentas (id INTEGER PRIMARY KEY, nome TEXT NOT NULL);\nINSERT INTO ferramentas VALUES (1, 'pá'), (2, 'picareta'), (3, 'balde'), (4, 'lanterna'), (5, 'corda');\nCREATE TABLE emprestimos (habitante_id INTEGER REFERENCES habitantes(id), ferramenta_id INTEGER REFERENCES ferramentas(id), dia TEXT);\nINSERT INTO emprestimos VALUES (1, 1, '2026-03-02'), (1, 4, '2026-03-03'), (2, 1, '2026-03-05'), (3, 2, '2026-03-05'), (3, 4, '2026-03-08'), (2, 4, '2026-03-09');",
+  "etapas": [
+    {
+      "tipo": "escolha",
+      "quem": "mole",
+      "pergunta": { "pt": "Um habitante pega várias ferramentas e uma ferramenta passa por vários habitantes. Que relação é essa?", "en": "A resident takes several tools and a tool passes through several residents. What relationship is that?" },
+      "opcoes": [
+        { "texto": { "pt": "1:1, um para um", "en": "1:1, one to one" }, "ok": false, "fb": { "pt": "Tito pegou duas ferramentas, e a lanterna passou por três pessoas. Não é um para um.", "en": "Tito took two tools, and the lantern passed through three people. Not one to one." } },
+        { "texto": { "pt": "1:N, um para muitos", "en": "1:N, one to many" }, "ok": false, "fb": { "pt": "Seria 1:N se cada ferramenta só pudesse ir para uma pessoa. Aqui os dois lados têm vários.", "en": "It would be 1:N if each tool could only go to one person. Here both sides have many." } },
+        { "texto": { "pt": "N:N, muitos para muitos, com a câmara emprestimos no meio", "en": "N:N, many to many, with the emprestimos chamber in between" }, "ok": true, "fb": { "pt": "Isso. Uma relação N:N não cabe numa coluna só: ela vira uma tabela com as duas chaves.", "en": "Right. An N:N relationship doesn't fit in a single column: it becomes a table holding both keys." } }
+      ],
+      "pistas": [
+        { "pt": "Quantas ferramentas um habitante pode pegar? E quantas pessoas uma ferramenta pode atender?", "en": "How many tools can a resident take? And how many people can a tool serve?" },
+        { "pt": "Olhe a lanterna (ferramenta 4) em emprestimos, e o Tito (habitante 1).", "en": "Look at the lantern (tool 4) in emprestimos, and Tito (resident 1)." },
+        { "pt": "Os dois lados têm vários: N:N. Por isso existe a tabela emprestimos.", "en": "Both sides have many: N:N. That's why the emprestimos table exists." }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "flint",
+      "pedido": { "pt": "Liste quem pegou o quê: o nome do habitante e o nome da ferramenta de cada empréstimo.", "en": "List who took what: the resident's name and the tool's name for each loan." },
+      "previsao": { "pergunta": { "pt": "Quantas linhas você espera?", "en": "How many rows do you expect?" }, "resposta": 6 },
+      "gabarito": "SELECT h.nome, f.nome FROM emprestimos e JOIN habitantes h ON h.id = e.habitante_id JOIN ferramentas f ON f.id = e.ferramenta_id;",
+      "pistas": [
+        { "pt": "A câmara emprestimos está no meio. Com quantas tabelas ela precisa se ligar?", "en": "The emprestimos chamber is in the middle. How many tables does it need to link to?" },
+        { "pt": "Comece por emprestimos e faça duas junções: uma com habitantes e outra com ferramentas.", "en": "Start from emprestimos and do two joins: one with habitantes and one with ferramentas." },
+        { "pt": "SELECT h.nome, f.nome FROM emprestimos e JOIN habitantes h ON h.id = e.habitante_id JOIN ferramentas f ON f.id = e.ferramenta_id;", "en": "SELECT h.nome, f.nome FROM emprestimos e JOIN habitantes h ON h.id = e.habitante_id JOIN ferramentas f ON f.id = e.ferramenta_id;" }
+      ],
+      "concluir": { "pt": "Seis linhas, uma por empréstimo. As duas colunas se chamam nome, e o h. e o f. dizem de onde cada uma vem.", "en": "Six rows, one per loan. Both columns are called nome, and h. and f. say where each comes from." }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "luma",
+      "pergunta": { "pt": "Depois de um LEFT JOIN de ferramentas com emprestimos, o que identifica uma ferramenta que nunca saiu?", "en": "After a LEFT JOIN of ferramentas with emprestimos, what identifies a tool that never left?" },
+      "opcoes": [
+        { "texto": { "pt": "A coluna de emprestimos vem NULL", "en": "The emprestimos column comes out NULL" }, "ok": true, "fb": { "pt": "Isso: WHERE e.ferramenta_id IS NULL. É ausência de correspondência, não um dado vazio cadastrado.", "en": "Right: WHERE e.ferramenta_id IS NULL. It's a missing match, not an empty value someone recorded." } },
+        { "texto": { "pt": "O nome da ferramenta vem NULL", "en": "The tool's name comes out NULL" }, "ok": false, "fb": { "pt": "As ferramentas estão à esquerda e ficam inteiras: o nome sempre aparece. O que falta é o lado do empréstimo.", "en": "The tools are on the left and stay whole: the name always appears. What's missing is the loan side." } },
+        { "texto": { "pt": "O dia vem como texto vazio ''", "en": "The day comes out as empty text ''" }, "ok": false, "fb": { "pt": "O LEFT JOIN preenche com NULL, não com texto vazio.", "en": "LEFT JOIN fills in NULL, not empty text." } }
+      ],
+      "pistas": [
+        { "pt": "No LEFT JOIN, que lado é preenchido quando não há par?", "en": "In a LEFT JOIN, which side gets filled in when there's no match?" },
+        { "pt": "O lado direito (emprestimos) vira NULL. Volte à lição.", "en": "The right side (emprestimos) becomes NULL. Go back to the lesson." },
+        { "pt": "Ferramenta sem empréstimo: e.ferramenta_id IS NULL depois do LEFT JOIN.", "en": "Tool with no loan: e.ferramenta_id IS NULL after the LEFT JOIN." }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "flint",
+      "pedido": { "pt": "Quais ferramentas nunca foram emprestadas? Mostre o nome.", "en": "Which tools were never borrowed? Show the name." },
+      "previsao": { "pergunta": { "pt": "Olhando as tabelas, quantas são?", "en": "Looking at the tables, how many are there?" }, "resposta": 2 },
+      "gabarito": "SELECT f.nome FROM ferramentas f LEFT JOIN emprestimos e ON e.ferramenta_id = f.id WHERE e.ferramenta_id IS NULL;",
+      "padroes": [
+        { "re": "=\\s*NULL", "fb": { "pt": "= NULL nunca é verdadeiro. Use IS NULL.", "en": "= NULL is never true. Use IS NULL." } }
+      ],
+      "pistas": [
+        { "pt": "Que tabela não pode perder nenhuma linha, e qual lado vai ficar NULL?", "en": "Which table can't lose a row, and which side will be NULL?" },
+        { "pt": "ferramentas LEFT JOIN emprestimos, e depois WHERE no lado de emprestimos com IS NULL.", "en": "ferramentas LEFT JOIN emprestimos, then WHERE on the emprestimos side with IS NULL." },
+        { "pt": "SELECT f.nome FROM ferramentas f LEFT JOIN emprestimos e ON e.ferramenta_id = f.id WHERE e.ferramenta_id IS NULL;", "en": "SELECT f.nome FROM ferramentas f LEFT JOIN emprestimos e ON e.ferramenta_id = f.id WHERE e.ferramenta_id IS NULL;" }
+      ],
+      "concluir": { "pt": "Balde e corda. Elas existem no cadastro, só nunca tiveram par em emprestimos.", "en": "Bucket and rope. They exist in the register, they just never had a match in emprestimos." }
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "luma",
+    "pedido": { "pt": "E do outro lado: quem nunca pegou nada emprestado? Mostre o nome.", "en": "And from the other side: who never borrowed anything? Show the name." },
+    "previsao": { "pergunta": { "pt": "Quantas linhas você espera?", "en": "How many rows do you expect?" }, "resposta": 2 },
+    "gabarito": "SELECT h.nome FROM habitantes h LEFT JOIN emprestimos e ON e.habitante_id = h.id WHERE e.habitante_id IS NULL;",
+    "pistas": [
+      { "pt": "É o mesmo raciocínio, partindo de outra tabela.", "en": "Same reasoning, starting from another table." },
+      { "pt": "habitantes à esquerda, emprestimos à direita, e procure o lado direito em NULL.", "en": "habitantes on the left, emprestimos on the right, and look for the right side being NULL." },
+      { "pt": "SELECT h.nome FROM habitantes h LEFT JOIN emprestimos e ON e.habitante_id = h.id WHERE e.habitante_id IS NULL;", "en": "SELECT h.nome FROM habitantes h LEFT JOIN emprestimos e ON e.habitante_id = h.id WHERE e.habitante_id IS NULL;" }
+    ],
+    "concluir": { "pt": "Odo e Ivo. Você usou a mesma ideia de “sem correspondência” nos dois lados da relação.", "en": "Odo and Ivo. You used the same “no match” idea on both sides of the relationship." }
+  }
+}
