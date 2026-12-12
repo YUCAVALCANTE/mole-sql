@@ -8,7 +8,34 @@ Jogo gratuito e open source da [Code Fauna](https://yucavalcante.com/code-fauna/
 
 ## Situação
 
-Em desenvolvimento. Por enquanto o site apresenta a ementa (10 mundos em 4 atos). O primeiro protótipo terá três laboratórios: tabelas e chaves, filtros e ordenação, e JOINs com cardinalidade, com SQL de verdade rodando no navegador.
+Em desenvolvimento. O site apresenta a ementa (10 mundos em 4 atos) e o jogo está em [`/jogar/`](https://yucavalcante.com/mole-sql/jogar/). O MVP do GDD tem três laboratórios: tabelas e chaves (jogável), filtros e ordenação, e JOINs com cardinalidade.
+
+## Como o jogo funciona
+
+- **SQL de verdade no navegador:** SQLite compilado para WebAssembly ([sql.js](https://github.com/sql-js/sql.js), MIT), rodando num Web Worker. Uma consulta pesada não trava a página: passou de 4 segundos, o worker é recriado com o banco da missão.
+- **Correção pelo resultado:** a consulta de quem joga é comparada com uma consulta de referência rodada num banco limpo. Vale qualquer solução que traga as mesmas linhas e colunas (apelidos com `AS` valem); a ordem só conta quando o pedido fala em ordenar.
+- **Missão:** pedido de um personagem, painel das câmaras (tabelas, colunas, chaves e dados), previsão antes de rodar, editor, resultado, retorno explicado e pistas em três degraus (pergunta, onde olhar, exemplo comentado). Toda missão termina com uma transferência: um pedido parecido, sem copiar.
+- **Antes de começar:** uma tela de boas-vindas para quem começa do zero e uma lição curta com exemplo resolvido antes de cada missão.
+- **Progresso** no `localStorage`, com retomada da etapa em que a pessoa parou. Nenhum dado sai do navegador.
+
+## Estrutura do jogo
+
+```
+jogar/index.html          página do jogo (CSP sem nada de fora)
+css/jogo.css              visual do jogo (alto contraste, texto maior, sem animação)
+css/fontes.css, fontes/   Inter Tight e JetBrains Mono servidas pelo próprio site (OFL)
+js/jogo/app.js            entrada e rotas: #/antes, #/mapa, #/licao/<id>, #/missao/<id>
+js/jogo/motor.js          lição e fluxo da missão
+js/jogo/banco.js          SQLite num Web Worker, com limite de tempo e inspeção das tabelas
+js/jogo/logica.js         regras puras: comparar resultados, erros do SQLite explicados, níveis
+js/jogo/estado.js         progresso e ajustes no navegador
+js/jogo/i18n.js, ui.js    textos PT/EN e peças de tela
+js/vendor/sqljs/          sql.js 1.17.0 (worker e wasm)
+conteudo/                 laboratórios e missões em JSON (PT e EN)
+testes/                   regras (node --test), conteúdo com SQLite real e ponta a ponta (Playwright)
+```
+
+Para criar uma missão, copie um arquivo de `conteudo/missoes/`, liste o id em `conteudo/laboratorios.json` e rode os testes: eles conferem as duas línguas, as três pistas, se a consulta de referência roda, se a previsão bate e se o exemplo comentado resolve a etapa.
 
 ## Ementa
 
@@ -45,8 +72,11 @@ testes/verificar.mjs  verificação usada no CI
 Não há build. Abra `index.html` no navegador ou sirva a pasta:
 
 ```sh
-python3 -m http.server 8000
+python3 -m http.server 8765        # e abra http://localhost:8765/jogar/
 node testes/verificar.mjs
+npm i --no-save sql.js@1.17.0 playwright
+node --test testes/logica.test.mjs testes/conteudo.test.mjs
+node testes/e2e/missoes.cjs        # com o servidor rodando
 ```
 
 ## Acessibilidade
@@ -65,4 +95,4 @@ O Mole.sql é gratuito e open source, e quer continuar assim ([decisão 0009 da 
 - **Conteúdo** (ementa, missões, textos, personagens e arte): [CC BY-NC-SA 4.0](LICENSE-CONTEUDO). Pode usar em aulas e projetos sem fins lucrativos, citando a fonte; não pode vender.
 - **Nomes e logos**: não são abertos. Veja a [política de marca](https://github.com/YUCAVALCANTE/code-fauna/blob/main/MARCA.md).
 
-As fontes Inter Tight e JetBrains Mono são carregadas do Google Fonts sob a SIL Open Font License.
+Terceiros: sql.js (MIT, `js/vendor/sqljs/LICENSE-sql.js.txt`); fontes Inter Tight e JetBrains Mono (SIL Open Font License, `fontes/`).

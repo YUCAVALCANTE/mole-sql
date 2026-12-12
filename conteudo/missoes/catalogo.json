@@ -1,0 +1,119 @@
+{
+  "id": "catalogo",
+  "laboratorio": "chaves",
+  "mundo": "01 Archive",
+  "titulo": { "pt": "O catálogo de amostras", "en": "The sample catalogue" },
+  "quem": "luma",
+  "abertura": {
+    "pt": "A primeira câmara foi reaberta. Lá dentro, Luma encontrou um catálogo de amostras coletadas pela comunidade, mas ninguém sabe ao certo o que está registrado e o que falta.",
+    "en": "The first chamber has been reopened. Inside, Luma found a catalogue of samples collected by the community, but nobody is sure what is recorded and what is missing."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "Uma tabela é uma câmara de registros. Cada linha é um registro e cada coluna guarda um tipo de informação: texto, número ou data. Quando uma informação não existe, a célula fica NULL. NULL não é zero nem texto vazio: é ausência.",
+      "en": "A table is a chamber of records. Each row is a record and each column holds one kind of information: text, number or date. When a piece of information doesn't exist, the cell is NULL. NULL is not zero or empty text: it means absence."
+    },
+    "exemplo": {
+      "sql": "SELECT nome, peso FROM amostras;",
+      "explicacao": {
+        "pt": "SELECT escolhe as colunas e FROM diz de qual tabela. O ponto e vírgula fecha o pedido. O resultado traz uma linha por amostra, e onde o peso nunca foi medido aparece NULL.",
+        "en": "SELECT picks the columns and FROM says which table. The semicolon closes the request. The result has one row per sample, and wherever the weight was never measured you see NULL."
+      }
+    },
+    "confira": {
+      "pergunta": { "pt": "O que aparece numa célula quando a medida nunca foi feita?", "en": "What shows up in a cell when the measurement was never taken?" },
+      "opcoes": [
+        { "texto": { "pt": "0", "en": "0" }, "ok": false, "fb": { "pt": "Zero é uma medida: a balança marcou zero. Sem medida, o valor é NULL.", "en": "Zero is a measurement: the scale read zero. With no measurement, the value is NULL." } },
+        { "texto": { "pt": "NULL", "en": "NULL" }, "ok": true, "fb": { "pt": "Isso. NULL quer dizer que a informação não existe.", "en": "Right. NULL means the information doesn't exist." } },
+        { "texto": { "pt": "Um texto vazio", "en": "Empty text" }, "ok": false, "fb": { "pt": "Texto vazio ainda é um valor (um texto sem letras). Ausência é NULL.", "en": "Empty text is still a value (text with no letters). Absence is NULL." } }
+      ]
+    }
+  },
+  "tabelas": {
+    "amostras": { "pt": "amostras coletadas pela comunidade", "en": "samples collected by the community" }
+  },
+  "esquema": "CREATE TABLE amostras (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, tipo TEXT, peso REAL, coletada_em TEXT);\nINSERT INTO amostras VALUES\n (1, 'Raiz de carvalho', 'raiz', 12.5, '2026-03-02'),\n (2, 'Seixo do rio', 'pedra', 4.1, '2026-03-02'),\n (3, 'Musgo verde', 'planta', NULL, '2026-03-05'),\n (4, 'Âmbar antigo', 'pedra', 3.2, NULL),\n (5, 'Pena de coruja', 'pena', 0, '2026-03-07'),\n (6, 'Cogumelo-de-prata', 'fungo', NULL, '2026-03-09'),\n (7, 'Semente de bordo', 'semente', 0.8, '2026-03-11'),\n (8, 'Fóssil de concha', 'pedra', 41, NULL);",
+  "etapas": [
+    {
+      "tipo": "escolha",
+      "quem": "luma",
+      "pergunta": { "pt": "Na coluna coletada_em aparece '2026-03-02'. Que tipo de informação ela guarda?", "en": "The coletada_em (collected on) column shows '2026-03-02'. What kind of information does it hold?" },
+      "opcoes": [
+        { "texto": { "pt": "Um texto qualquer", "en": "Any text" }, "ok": false, "fb": { "pt": "Está guardado como texto, mas tem um significado: é um dia do calendário. Pense no que dá para fazer com ele.", "en": "It's stored as text, but it has a meaning: a calendar day. Think about what you can do with it." } },
+        { "texto": { "pt": "Um número", "en": "A number" }, "ok": false, "fb": { "pt": "Tem algarismos, mas não faz sentido somar duas dessas. É outro tipo.", "en": "It has digits, but adding two of them makes no sense. It's another type." } },
+        { "texto": { "pt": "Uma data", "en": "A date" }, "ok": true, "fb": { "pt": "Isso. No SQLite a data fica guardada como texto no formato ano-mês-dia, e por isso dá para ordenar e comparar datas.", "en": "Right. In SQLite the date is stored as text in year-month-day format, which is why dates can be sorted and compared." } }
+      ],
+      "pistas": [
+        { "pt": "O que '2026-03-02' representa no mundo real?", "en": "What does '2026-03-02' stand for in the real world?" },
+        { "pt": "Olhe os três pedaços separados por hífen: ano, mês e dia.", "en": "Look at the three parts split by hyphens: year, month and day." },
+        { "pt": "É uma data: 2 de março de 2026. O formato ano-mês-dia deixa as datas em ordem quando ordenadas como texto.", "en": "It's a date: 2 March 2026. The year-month-day format keeps dates in order when sorted as text." }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "mole",
+      "pedido": { "pt": "Abra a câmara inteira: liste todas as colunas de todas as amostras.", "en": "Open the whole chamber: list every column of every sample." },
+      "gabarito": "SELECT * FROM amostras;",
+      "pistas": [
+        { "pt": "Que palavra pede dados ao banco, e qual diz de que tabela?", "en": "Which word asks the database for data, and which says from what table?" },
+        { "pt": "O asterisco * quer dizer \"todas as colunas\".", "en": "The asterisk * means \"all columns\"." },
+        { "pt": "SELECT * FROM amostras;  -- * = todas as colunas; FROM amostras = da tabela amostras", "en": "SELECT * FROM amostras;  -- * = all columns; FROM amostras = from the amostras table" }
+      ],
+      "concluir": { "pt": "Oito amostras, cinco colunas. Repare nas células NULL: são informações que ninguém registrou.", "en": "Eight samples, five columns. Notice the NULL cells: information nobody recorded." }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "flint",
+      "pergunta": { "pt": "A Pena de coruja tem peso 0 e o Musgo verde tem peso NULL. Qual é a diferença?", "en": "The owl feather (Pena de coruja) weighs 0 and the green moss (Musgo verde) has weight NULL. What's the difference?" },
+      "opcoes": [
+        { "texto": { "pt": "Nenhuma: os dois não pesam nada", "en": "None: both weigh nothing" }, "ok": false, "fb": { "pt": "A pena foi pesada e a balança marcou 0. O musgo nunca foi pesado. São situações diferentes.", "en": "The feather was weighed and the scale read 0. The moss was never weighed. Different situations." } },
+        { "texto": { "pt": "0 é uma medida; NULL é a falta de medida", "en": "0 is a measurement; NULL is a missing measurement" }, "ok": true, "fb": { "pt": "Exato. Se alguém calcular a média dos pesos, o 0 entra na conta e o NULL fica de fora.", "en": "Exactly. If someone averages the weights, the 0 counts and the NULL is left out." } },
+        { "texto": { "pt": "NULL é um erro do banco", "en": "NULL is a database error" }, "ok": false, "fb": { "pt": "NULL não é erro: é o jeito de dizer que a informação não existe.", "en": "NULL isn't an error: it's how you say the information doesn't exist." } }
+      ],
+      "pistas": [
+        { "pt": "Alguma das duas amostras chegou a subir na balança?", "en": "Did either sample actually go on the scale?" },
+        { "pt": "Volte à lição: NULL não é zero nem texto vazio.", "en": "Go back to the lesson: NULL is neither zero nor empty text." },
+        { "pt": "0 quer dizer \"medi e deu zero\". NULL quer dizer \"não medi\".", "en": "0 means \"I measured and got zero\". NULL means \"I didn't measure\"." }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": { "pt": "Luma quer saber quais amostras ainda não foram pesadas. Mostre só o nome delas.", "en": "Luma wants to know which samples haven't been weighed yet. Show only their names." },
+      "previsao": {
+        "pergunta": { "pt": "Antes de rodar: olhando a tabela, quantas amostras não têm peso?", "en": "Before running: looking at the table, how many samples have no weight?" },
+        "resposta": 2
+      },
+      "gabarito": "SELECT nome FROM amostras WHERE peso IS NULL;",
+      "padroes": [
+        { "re": "=\\s*NULL", "fb": { "pt": "Com = NULL a comparação nunca é verdadeira: NULL não é igual a nada, nem a outro NULL. Para achar ausências, use IS NULL.", "en": "With = NULL the comparison is never true: NULL isn't equal to anything, not even another NULL. To find absences, use IS NULL." } },
+        { "re": "peso\\s*(=|<=)\\s*0", "fb": { "pt": "Peso 0 é uma medida (a pena é muito leve). O pedido é pelas amostras sem medida.", "en": "Weight 0 is a measurement (the feather is very light). The request is for samples with no measurement." } }
+      ],
+      "pistas": [
+        { "pt": "Que palavra filtra as linhas de uma consulta?", "en": "Which word filters the rows of a query?" },
+        { "pt": "WHERE filtra. Para testar ausência, o SQL tem uma comparação especial com duas palavras.", "en": "WHERE filters. To test for absence, SQL has a special two-word comparison." },
+        { "pt": "SELECT nome FROM amostras WHERE peso IS NULL;  -- IS NULL acha as células vazias; = NULL nunca acha nada", "en": "SELECT nome FROM amostras WHERE peso IS NULL;  -- IS NULL finds the empty cells; = NULL never finds anything" }
+      ],
+      "concluir": { "pt": "Musgo verde e Cogumelo-de-prata. A Pena de coruja ficou de fora, porque ela foi pesada.", "en": "Green moss and silver mushroom. The owl feather stayed out, because it was weighed." }
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "luma",
+    "pedido": { "pt": "Agora outro buraco no catálogo: quais amostras não têm data de coleta? Mostre o nome e o tipo.", "en": "Now another gap in the catalogue: which samples have no collection date? Show the name and type." },
+    "previsao": {
+      "pergunta": { "pt": "Quantas linhas você espera?", "en": "How many rows do you expect?" },
+      "resposta": 2
+    },
+    "gabarito": "SELECT nome, tipo FROM amostras WHERE coletada_em IS NULL;",
+    "padroes": [
+      { "re": "=\\s*NULL", "fb": { "pt": "Lembre: = NULL nunca é verdadeiro. Use IS NULL.", "en": "Remember: = NULL is never true. Use IS NULL." } }
+    ],
+    "pistas": [
+      { "pt": "É o mesmo raciocínio da etapa anterior, em outra coluna.", "en": "Same reasoning as the previous step, in another column." },
+      { "pt": "A data de coleta fica em coletada_em. São duas colunas no resultado.", "en": "The collection date lives in coletada_em. There are two columns in the result." },
+      { "pt": "SELECT nome, tipo FROM amostras WHERE coletada_em IS NULL;", "en": "SELECT nome, tipo FROM amostras WHERE coletada_em IS NULL;" }
+    ],
+    "concluir": { "pt": "Âmbar antigo e Fóssil de concha. Você aplicou a ideia de NULL numa coluna nova, sem copiar a consulta anterior.", "en": "Ancient amber and shell fossil. You applied the NULL idea to a new column without copying the previous query." }
+  }
+}

@@ -18,3 +18,27 @@ jobs:
           node-version: 22
       - name: Textos bilíngues, ementa e arquivos
         run: node testes/verificar.mjs
+      - name: Sintaxe do JavaScript
+        run: for f in js/*.js js/jogo/*.js; do node --check "$f"; done
+      - name: Regras de correção e conteúdo das missões (com o SQLite de verdade)
+        run: |
+          npm i --no-save sql.js@1.17.0
+          node --test testes/logica.test.mjs testes/conteudo.test.mjs
+
+  # Um navegador joga todas as missões até o fim com as respostas do próprio conteúdo.
+  ponta-a-ponta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Jogar as missões
+        run: |
+          python3 -m http.server 8765 &
+          sleep 2
+          node testes/e2e/missoes.cjs
