@@ -51,6 +51,7 @@ function trocarIdioma(l) {
 function montarTopo() {
   const topo = document.getElementById('topo');
   limpar(topo).append(h('div', { class: 'envelope topo-linha' },
+    h('a', { class: 'voltar-cf', href: '/code-fauna/', 'aria-label': L('Voltar para a Code Fauna', 'Back to Code Fauna') }, h('span', { 'aria-hidden': 'true' }, '<'), h('span', { class: 'vt', 'aria-hidden': 'true' }, ' Code Fauna')),
     h('a', { class: 'marca', href: '../' }, svgUso('toupeira', '0 0 240 170', 'marca-icone'), h('span', {}, 'Mole', h('b', {}, '.sql'))),
     h('nav', { class: 'menu', 'aria-label': L('Jogo', 'Game') },
       h('a', { href: '#/mapa' }, L('Mapa', 'Map')), h('a', { href: '#/revisao' }, L('Revisão', 'Review')), h('a', { href: '#/antes' }, t('rever'))),
