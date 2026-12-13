@@ -39,6 +39,10 @@ jobs:
         run: |
           npm i --no-save playwright axe-core@4
           npx playwright install --with-deps chromium
+      - name: Contador comum da Code Fauna (cópia vazia para os testes locais)
+        # As páginas carregam /code-fauna/js/medicao.js, servido pelo hub em produção.
+        # Aqui o servidor local serve só este repositório, então criamos um arquivo vazio no mesmo caminho.
+        run: mkdir -p code-fauna/js && printf '// vazio nos testes\n' > code-fauna/js/medicao.js
       - name: Jogar as missões
         run: |
           python3 -m http.server 8765 &

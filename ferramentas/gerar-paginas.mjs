@@ -85,6 +85,7 @@ function paginaAula(id) {
 <script type="application/ld+json">
 ${JSON.stringify(ld, null, 2)}
 </script>
+<script src="/code-fauna/js/medicao.js" defer></script>
 </head>
 <body>
 <a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
