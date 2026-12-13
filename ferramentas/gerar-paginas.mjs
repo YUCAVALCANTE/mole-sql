@@ -108,7 +108,7 @@ ${JSON.stringify(ld, null, 2)}
   </section>
   <section aria-labelledby="t-exemplo">
     <h2 id="t-exemplo">${bi({ pt: 'Exemplo resolvido', en: 'Worked example' })}</h2>
-    <pre><code>${esc(m.licao.exemplo.sql)}</code></pre>
+    <pre tabindex="0"><code>${esc(m.licao.exemplo.sql)}</code></pre>
     <p>${bi(m.licao.exemplo.explicacao)}</p>
   </section>
   <section aria-labelledby="t-pratica">

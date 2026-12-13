@@ -44,3 +44,8 @@ li code { background: var(--cartao); border: 1px solid var(--linha); border-radi
 .vizinhas { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--linha); font-size: .95rem; }
 .rodape { border-top: 1px solid var(--linha); font-size: .9rem; color: var(--suave); padding: 14px 0 30px; }
 @media (prefers-reduced-motion: reduce) { .botao:hover { transform: none; } }
+
+/* Telas de 320 px (auditoria de acessibilidade de 13/12/2026, WCAG 1.4.10): o topo quebra linha em vez de passar da tela. */
+@media (max-width: 380px) { .topo-linha { flex-wrap: wrap; row-gap: 8px; padding-top: 8px; padding-bottom: 8px; } }
+.trilha a { display: inline-flex; align-items: center; min-height: 24px; }
+pre:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }

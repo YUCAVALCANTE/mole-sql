@@ -1,5 +1,6 @@
-// Acessibilidade automática (axe-core, regras WCAG 2.1 A e AA) nas telas principais, claras e com alto contraste.
-// Falha com violação "serious" ou "critical". Não substitui o teste com leitor de tela e com pessoas.
+// Acessibilidade automática (axe-core, regras WCAG 2.0 a 2.2 A/AA e boas práticas) nas telas principais, claras e com alto contraste,
+// no computador, num celular (390 px) e numa tela de 320 px. Confere também rolagem lateral (WCAG 1.4.10) e alvos de toque
+// menores que 24 px (WCAG 2.5.8; links no meio do texto são exceção). Falha com qualquer violação. Não substitui o teste com leitor de tela e com pessoas.
 // Uso: npm i --no-save axe-core playwright; servidor em 8765; node testes/e2e/acessibilidade.cjs
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -29,21 +30,26 @@ const telas = [
 (async () => {
   const b = await chromium.launch();
   let graves = 0;
-  for (const tela of telas) {
-    const ctx = await b.newContext({ locale: 'pt-BR', reducedMotion: 'reduce', bypassCSP: true });
+  const MODOS = [['computador', { viewport: { width: 1280, height: 900 } }], ['celular', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }], ['320 px', { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }]];
+  for (const [modo, opts] of MODOS) for (const tela of telas) {
+    const ctx = await b.newContext({ ...opts, locale: 'pt-BR', reducedMotion: 'reduce', bypassCSP: true });
     const p = await ctx.newPage();
     if (tela.st) await p.addInitScript(s => localStorage.setItem('mole-sql:v1', s), tela.st);
     await p.goto(BASE + tela.url);
     await p.waitForSelector(tela.espera);
     await p.waitForTimeout(700);
     await p.addScriptTag({ content: AXE });
-    const r = await p.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } }));
-    const v = r.violations.filter(x => x.impact === 'serious' || x.impact === 'critical');
+    const r = await p.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }));
+    const v = r.violations;
+    const sobra = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (sobra > 0) v.push({ impact: 'serious', id: 'rolagem-horizontal', help: `a página rola ${sobra}px para o lado`, nodes: [] });
+    const peq = await p.evaluate(() => [...document.querySelectorAll('button,a,summary,input,select,[role=button],[role=tab]')].filter(e => { const q = e.getBoundingClientRect(); return q.width > 0 && getComputedStyle(e).visibility !== 'hidden' && (q.width < 24 || q.height < 24) && !e.closest('p, li, td, dd, figcaption') && !(e.tagName === 'INPUT' && e.closest('label')); }).map(e => (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 30)));
+    if (peq.length) v.push({ impact: 'serious', id: 'alvo-menor-que-24px', help: peq.join(' | '), nodes: [] });
     graves += v.length;
-    console.log(`${v.length ? 'FALHA' : 'ok   '} ${tela.nome}${v.length ? '' : ` (${r.passes.length} regras ok)`}`);
+    console.log(`${v.length ? 'FALHA' : 'ok   '} [${modo}] ${tela.nome}${v.length ? '' : ` (${r.passes.length} regras ok)`}`);
     v.forEach(x => console.log(`      ${x.impact} ${x.id}: ${x.help}\n        ${x.nodes.slice(0, 4).map(n => n.target.join(' ') + ' :: ' + (n.any[0]?.message || '')).join('\n        ')}`));
     await ctx.close();
   }
   await b.close();
-  if (graves) { console.error(`${graves} violação(ões) grave(s)`); process.exit(1); }
+  if (graves) { console.error(`${graves} violação(ões)`); process.exit(1); }
 })().catch(e => { console.error(e); process.exit(1); });
