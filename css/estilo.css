@@ -311,3 +311,6 @@ html.sem-movimento { scroll-behavior: auto; }
 .labs.aulas li { border-radius: 20px; flex-wrap: wrap; }
 .aulas-lab { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-left: auto; }
 .aulas-lab a { font-size: .95rem; text-underline-offset: 3px; }
+
+/* Telas de 320 px (auditoria de acessibilidade de 13/12/2026, WCAG 1.4.10): o topo quebra linha em vez de passar da tela. */
+@media (max-width: 380px) { .topo-linha { flex-wrap: wrap; row-gap: 8px; padding-top: 8px; padding-bottom: 8px; } }

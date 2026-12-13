@@ -368,3 +368,6 @@ html.alto-contraste .conq, html.alto-contraste .conq-nova-item { background: #00
   #topo, .pular, .pagina-cert > :not(.certificado) { display: none !important; }
   .certificado { margin: 0; break-inside: avoid; }
 }
+
+/* Telas de 320 px (auditoria de acessibilidade de 13/12/2026, WCAG 1.4.10): o topo quebra linha em vez de passar da tela. */
+@media (max-width: 380px) { .topo-linha { flex-wrap: wrap; row-gap: 8px; padding-top: 8px; padding-bottom: 8px; } }
