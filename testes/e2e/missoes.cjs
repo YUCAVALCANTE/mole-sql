@@ -17,10 +17,11 @@ const FOTOS = process.env.FOTOS;
   p.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
   const foto = async n => { if (FOTOS) await p.screenshot({ path: path.join(FOTOS, n + '.png'), fullPage: true }); };
 
-  await p.goto(`${BASE}/jogar/`);
-  await p.waitForSelector('h1:has-text("Antes de começar")'); await p.waitForTimeout(500);
-  await foto('01-antes');
-  await p.click('text=Começar do zero');
+  await p.goto(`${BASE}/`);
+  await p.waitForSelector('h1:has-text("A toca do Mole")'); await p.waitForTimeout(500);
+  await foto('01-toca');
+  await p.click('text=Próxima fala');
+  await p.click('text=Começar a jornada');
   await p.waitForSelector('.licao');
   await p.click('text=Executar o exemplo');
   await p.waitForSelector('.exemplo-saida table');
@@ -28,7 +29,7 @@ const FOTOS = process.env.FOTOS;
 
   for (const [n, id] of ids.entries()) {
     const def = JSON.parse(fs.readFileSync(path.join(raiz, `conteudo/missoes/${id}.json`), 'utf8'));
-    await p.goto(`${BASE}/jogar/#/licao/${id}`);
+    await p.goto(`${BASE}/#/licao/${id}`);
     await p.click('text=Começar a missão');
     await p.waitForSelector('.painel-camaras .camara-tab');
     const etapas = [...def.etapas, def.transferencia];
@@ -57,12 +58,18 @@ const FOTOS = process.env.FOTOS;
       await p.click('button:has-text("Seguir")');
     }
     await p.waitForSelector('.resultado h2');
+    if (id === 'catalogo' && !(await p.locator('.resultado.fim-de-mundo').count())) throw new Error('faltou a comemoração da câmara 01 escavada');
     if (n === 0) await foto('04-resultado');
     console.log(`ok: ${id}`);
   }
-  await p.goto(`${BASE}/jogar/#/mapa`);
+  await p.goto(`${BASE}/#/mapa`);
   await p.waitForSelector('.missao-link.concluida'); await p.waitForTimeout(800);
+  if (await p.locator('.ficha.trancada').count()) throw new Error('missão trancada depois de concluir tudo');
+  if ((await p.locator('.camara.feita').count()) !== 4) throw new Error('as 4 câmaras com missões deviam estar escavadas');
   await foto('05-mapa');
+  await p.goto(`${BASE}/#/`);
+  await p.waitForSelector('.inicio-cartao .placar');
+  await foto('06-toca-de-volta');
   if (erros.length) { console.error('erros no console:\n' + erros.join('\n')); process.exit(1); }
   await b.close();
 })().catch(e => { console.error(e); process.exit(1); });

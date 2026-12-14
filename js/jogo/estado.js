@@ -4,8 +4,8 @@ const VERSAO = 1;
 
 const novo = () => ({
   v: VERSAO,
-  ajustes: { idioma: null, textoMaior: false, contraste: false, animacoes: null, metricas: true },
-  missoes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], antesVisto: false,
+  ajustes: { idioma: null, textoMaior: false, contraste: false, animacoes: null, metricas: true, som: true },
+  missoes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], antesVisto: false, liberado: 0,
 });
 
 let E = novo(), disponivel = true, aoSalvar = () => {};
@@ -34,8 +34,8 @@ export const hoje = () => Math.floor((Date.now() - new Date().getTimezoneOffset(
 
 // Só o que vai para a nuvem (ajustes ficam no aparelho)
 export function progresso() {
-  const { missoes, licoes, dias, meta, revisao, revisoes, antesVisto } = E;
-  return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto };
+  const { missoes, licoes, dias, meta, revisao, revisoes, antesVisto, liberado } = E;
+  return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto, liberado };
 }
 
 // Junta o progresso da conta com o deste aparelho sem perder nada dos dois lados.
@@ -62,6 +62,7 @@ export function juntarProgresso(nuvem) {
   }
   E.revisoes = [...new Set([...(nuvem.revisoes || []), ...(E.revisoes || [])])].sort((a, b) => a - b).slice(-400);
   E.antesVisto = E.antesVisto || nuvem.antesVisto;
+  E.liberado = Math.max(E.liberado || 0, nuvem.liberado || 0);
   salvar();
 }
 
@@ -101,6 +102,8 @@ export function concluirMissao(id) {
 }
 export function marcarLicao(id) { E.licoes[id] = true; salvar(); }
 export function marcarAntes() { E.antesVisto = true; salvar(); }
+// Teste "Já sei um pouco": libera as câmaras até n (nunca diminui).
+export function liberar(n) { E.liberado = Math.max(E.liberado || 0, n); E.antesVisto = true; salvar(); }
 export function ajustar(chave, valor) { E.ajustes[chave] = valor; salvar(); }
 
 // ---------- revisão espaçada e meta semanal ----------

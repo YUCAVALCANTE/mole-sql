@@ -2,7 +2,7 @@
 // Confere: os eventos saem com jogo = 'sql', sem o SQL digitado; com o ajuste desligado ou com "Não rastrear", nada sai.
 const { chromium } = require('playwright');
 const PORTA = new URL(process.env.BASE || 'http://localhost:8765').port || '8765';
-const JOGO = `http://127.0.0.2:${PORTA}/jogar/`;
+const JOGO = `http://127.0.0.2:${PORTA}/`;
 const SB = 'https://mssudkzjvzbbdnlwnxso.supabase.co';
 const falhas = [];
 const ok = (c, msg) => { console.log(c ? 'ok   ' : 'FALHA', msg); if (!c) falhas.push(msg); };

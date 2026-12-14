@@ -8,14 +8,18 @@ Jogo gratuito e open source da [Code Fauna](https://yucavalcante.com/code-fauna/
 
 ## Situação
 
-Em desenvolvimento. O site apresenta a ementa (10 mundos em 4 atos) e o jogo está em [`/jogar/`](https://yucavalcante.com/mole-sql/jogar/). O MVP do GDD está jogável: três laboratórios e seis missões (tabelas e chaves; filtros e ordenação; JOINs e cardinalidade).
+Em desenvolvimento. O endereço principal, [yucavalcante.com/mole-sql/](https://yucavalcante.com/mole-sql/), abre o jogo; a ementa (10 mundos em 4 atos) fica em [`/ementa/`](https://yucavalcante.com/mole-sql/ementa/) e o endereço antigo `/jogar/` redireciona para o jogo. O MVP do GDD está jogável: as câmaras 01 a 04, com seis missões (tabelas e chaves; filtros e ordenação; JOINs e cardinalidade).
 
 ## Como o jogo funciona
 
 - **SQL de verdade no navegador:** SQLite compilado para WebAssembly ([sql.js](https://github.com/sql-js/sql.js), MIT), rodando num Web Worker. Uma consulta pesada não trava a página: passou de 4 segundos, o worker é recriado com o banco da missão.
 - **Correção pelo resultado:** a consulta de quem joga é comparada com uma consulta de referência rodada num banco limpo. Vale qualquer solução que traga as mesmas linhas e colunas (apelidos com `AS` valem); a ordem só conta quando o pedido fala em ordenar.
 - **Missão:** pedido de um personagem, painel das câmaras (tabelas, colunas, chaves e dados), previsão antes de rodar, editor, resultado, retorno explicado e pistas em três degraus (pergunta, onde olhar, exemplo comentado). Toda missão termina com uma transferência: um pedido parecido, sem copiar.
-- **Antes de começar:** uma tela de boas-vindas para quem começa do zero e uma lição curta com exemplo resolvido antes de cada missão.
+- **A toca (tela inicial):** um corte de terra com a câmara do arquivo, onde Mole, Luma e Flint vivem: respiram, piscam, olham para o ponteiro e reagem quando alguém os cutuca. Na primeira visita, o Mole fala três frases curtas e o botão "Começar a jornada" leva direto à primeira lição; depois, a toca mostra XP, nível de escavador, sequência de dias e a próxima missão.
+- **Mapa da toca:** cada mundo do curso é uma câmara, cada vez mais funda (−2 m a −20 m), agrupada nos quatro atos do GDD. Um túnel liga a superfície às câmaras já abertas, o Mole aparece cavando na câmara atual, as missões são fichas e as câmaras 05 a 10 aparecem soterradas ("em breve"). As missões abrem em ordem.
+- **"Já sei um pouco":** oito perguntas (duas por câmara). Acertar as duas de uma câmara libera a câmara inteira, até o primeiro erro.
+- **Tela focada:** lição, missão, revisão e o teste acima tomam a tela inteira, com "< Code Fauna", ✕ para o mapa, barra de progresso, botão de som e o botão principal preso embaixo. Ao fechar a última missão de uma câmara, o Mole comemora e mostra o que a pessoa aprendeu.
+- **Sons:** curtos, sintetizados no navegador (Web Audio, nenhum arquivo baixado), só tocam depois do primeiro clique e desligam no botão de som ou nos ajustes.
 - **Revisão espaçada:** as perguntas e os pedidos de consulta das missões concluídas voltam no mapa a partir do dia seguinte, em caixas de Leitner (1, 3, 7, 16 e 35 dias). Acertar de memória espaça a pergunta; usar o exemplo ou errar a traz de volta logo. Até 5 perguntas por dia; sem nada vencido, dá para treinar livre sem mexer nos intervalos.
 - **Meta semanal opcional:** quantos dias por semana a pessoa quer jogar (1, 2, 3 ou 5), contados de segunda a domingo. Ninguém cobra.
 - **Conquistas:** uma por laboratório, mais prever bem as linhas (10 previsões certas), transferir sem pista (3 vezes) e revisar em 3 dias diferentes. Marcam competências; não liberam nada.
@@ -27,10 +31,15 @@ Em desenvolvimento. O site apresenta a ementa (10 mundos em 4 atos) e o jogo est
 ## Estrutura do jogo
 
 ```
-jogar/index.html          página do jogo (CSP sem nada de fora)
+index.html                o jogo (CSP sem nada de fora); jogar/ só redireciona para cá
 css/jogo.css              visual do jogo (alto contraste, texto maior, sem animação)
 css/fontes.css, fontes/   Inter Tight e JetBrains Mono servidas pelo próprio site (OFL)
-js/jogo/app.js            entrada e rotas: #/antes, #/mapa, #/revisao, #/licao/<id>, #/missao/<id>
+js/jogo/app.js            entrada e rotas: #/ (toca), #/mapa, #/diagnostico, #/revisao, #/certificado, #/licao/<id>, #/missao/<id>
+js/jogo/cena.js           a cena da toca e o túnel do mapa (SVG)
+js/jogo/mascote.js        Mole (toupeira), Luma (vaga-lume) e Flint (tatu) em SVG, com animações e reações
+js/jogo/jornada.js        XP, nível, sequência, travas das missões e próxima missão
+js/jogo/foco.js           cabeçalho da tela focada e botão de som
+js/jogo/som.js            sons (Web Audio)
 js/jogo/motor.js          lição e fluxo da missão
 js/jogo/banco.js          SQLite num Web Worker, com limite de tempo e inspeção das tabelas
 js/jogo/logica.js         regras puras: comparar resultados, erros do SQLite explicados, níveis
@@ -45,7 +54,7 @@ aulas/<slug>/             uma página estática por missão (SEO), gerada pelo s
 ferramentas/gerar-paginas.mjs  gera as aulas, o JSON-LD Course da página inicial e o sitemap; rode após mudar o conteúdo
 js/jogo/i18n.js, ui.js    textos PT/EN e peças de tela
 js/vendor/sqljs/          sql.js 1.17.0 (worker e wasm)
-conteudo/                 laboratórios e missões em JSON (PT e EN)
+conteudo/                 laboratórios, missões, câmaras (mundos.json) e o teste "Já sei um pouco" (diagnostico.json), em PT e EN
 testes/                   regras (node --test), conteúdo com SQLite real e ponta a ponta (Playwright)
 ```
 
@@ -71,7 +80,7 @@ A referência oficial é o GDD do Mole.sql, no repositório [code-fauna](https:/
 ## Estrutura
 
 ```
-index.html            página da ementa (textos PT/EN em data-pt / data-en)
+ementa/index.html     página da ementa (textos PT/EN em data-pt / data-en)
 404.html              página de erro
 css/estilo.css        visual: paleta do GDD, cena subterrânea e animações
 js/i18n.js            título, descrição e textos gerados por script
@@ -83,19 +92,20 @@ testes/verificar.mjs  verificação usada no CI
 
 ## Rodar localmente
 
-Não há build. Abra `index.html` no navegador ou sirva a pasta:
+Não há build. Sirva a pasta:
 
 ```sh
-python3 -m http.server 8765        # e abra http://localhost:8765/jogar/
+python3 -m http.server 8765        # e abra http://localhost:8765/
 node testes/verificar.mjs
 npm i --no-save sql.js@1.17.0 playwright
 node --test testes/logica.test.mjs testes/conteudo.test.mjs
-node testes/e2e/missoes.cjs        # com o servidor rodando
+node testes/e2e/toca.cjs           # com o servidor rodando
+node testes/e2e/missoes.cjs
 ```
 
 ## Acessibilidade
 
-Modo tabela equivalente ao mapa, navegação por teclado com foco visível, textos alternativos, botão para pausar animações e respeito a `prefers-reduced-motion`. Nenhuma informação depende só de cor.
+Teste automático com axe (WCAG 2.2 AA) em todas as telas, no computador, no celular e em 320 px, no CI; detalhes em [ACESSIBILIDADE.md](ACESSIBILIDADE.md) e a revisão de experiência em [AUDITORIA-UIUX.md](AUDITORIA-UIUX.md). Navegação por teclado com foco visível, animações que param com "reduzir movimento" ou no ajuste, sons desligáveis e nenhuma informação só por cor.
 
 ## Publicação
 
