@@ -1,6 +1,6 @@
 // Mole.sql: gera as páginas estáticas de SEO a partir do conteúdo das missões (padrão docs/seo-dos-jogos.md do hub).
 //  - aulas/<slug>/index.html: uma aula por missão, com a ideia, o exemplo resolvido, o que se pratica e o botão de jogar;
-//  - o bloco de dados estruturados Course e a lista de aulas da página inicial (entre marcadores seo:);
+//  - o bloco de dados estruturados Course e a lista de aulas da raiz (o jogo) e a lista de aulas da ementa (entre marcadores seo:);
 //  - sitemap.xml do jogo.
 // Uso: node ferramentas/gerar-paginas.mjs            (gera)
 //      node ferramentas/gerar-paginas.mjs --verificar (o CI falha se algo estiver desatualizado)
@@ -100,7 +100,7 @@ ${JSON.stringify(ld, null, 2)}
   <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › ${bi({ pt: `Laboratório ${lab.numero}`, en: `Lab ${lab.numero}` })}: ${bi(lab.nome)}</nav>
   <h1 data-pt="${esc(s.titulo.pt)}" data-en="${esc(s.titulo.en)}">${esc(s.titulo.pt)}</h1>
   <p class="lead" data-pt="${esc(s.descricao.pt)}" data-en="${esc(s.descricao.en)}">${esc(s.descricao.pt)}</p>
-  <p class="cta"><a class="botao" href="../../jogar/#/licao/${id}">▶ ${bi({ pt: `Jogar a missão “${m.titulo.pt}”`, en: `Play the mission “${m.titulo.en}”` })}</a></p>
+  <p class="cta"><a class="botao" href="../../#/licao/${id}">▶ ${bi({ pt: `Jogar a missão “${m.titulo.pt}”`, en: `Play the mission “${m.titulo.en}”` })}</a></p>
   <p class="nota">${bi({ pt: 'Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador.', en: 'Free, nothing to install and no account: the database runs in your browser.' })}</p>
 
   <section aria-labelledby="t-ideia">
@@ -126,10 +126,10 @@ ${etapas}
 ${tabelas}
     </ul>
   </section>
-  <p class="cta"><a class="botao" href="../../jogar/#/licao/${id}">▶ ${bi({ pt: 'Jogar agora', en: 'Play now' })}</a></p>
+  <p class="cta"><a class="botao" href="../../#/licao/${id}">▶ ${bi({ pt: 'Jogar agora', en: 'Play now' })}</a></p>
   <nav class="vizinhas" aria-label="${esc('Outras aulas')}">
     ${ant ? `<a href="../${ant.seo.slug}/">← ${bi(ant.seo.titulo)}</a>` : '<span></span>'}
-    ${prox ? `<a href="../${prox.seo.slug}/">${bi(prox.seo.titulo)} →</a>` : `<a href="../../#ementa">${bi({ pt: 'Ver a ementa completa →', en: 'See the full syllabus →' })}</a>`}
+    ${prox ? `<a href="../${prox.seo.slug}/">${bi(prox.seo.titulo)} →</a>` : `<a href="../../ementa/#ementa">${bi({ pt: 'Ver a ementa completa →', en: 'See the full syllabus →' })}</a>`}
   </nav>
 </main>
 <footer class="rodape">
@@ -159,24 +159,28 @@ function blocoLd() {
   };
   return `<script type="application/ld+json">\n${JSON.stringify(ld, null, 2)}\n</script>`;
 }
-function blocoAulas() {
-  return labs.map(l => `      <li>${bi(l.nome, 'b')}<span class="aulas-lab">${l.missoes.map(id => `<a href="aulas/${missoes[id].seo.slug}/" data-pt="${esc(missoes[id].seo.titulo.pt.split(': ')[0])}" data-en="${esc(missoes[id].seo.titulo.en.split(': ')[0])}">${esc(missoes[id].seo.titulo.pt.split(': ')[0])}</a>`).join('')}</span></li>`).join('\n');
+function blocoAulas(pre = '') {
+  return labs.map(l => `      <li>${bi(l.nome, 'b')}<span class="aulas-lab">${l.missoes.map(id => `<a href="${pre}aulas/${missoes[id].seo.slug}/" data-pt="${esc(missoes[id].seo.titulo.pt.split(': ')[0])}" data-en="${esc(missoes[id].seo.titulo.en.split(': ')[0])}">${esc(missoes[id].seo.titulo.pt.split(': ')[0])}</a>`).join('')}</span></li>`).join('\n');
 }
 
 function sitemap() {
   const urls = [
     `  <url>\n    <loc>${SITE}</loc>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${SITE}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${SITE}?lang=en"/>\n    <lastmod>${HOJE}</lastmod>\n  </url>`,
-    `  <url>\n    <loc>${SITE}jogar/</loc>\n    <lastmod>${HOJE}</lastmod>\n  </url>`,
+    `  <url>\n    <loc>${SITE}ementa/</loc>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${SITE}ementa/"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${SITE}ementa/?lang=en"/>\n    <lastmod>${HOJE}</lastmod>\n  </url>`,
     ...ordem.map(id => `  <url>\n    <loc>${SITE}aulas/${missoes[id].seo.slug}/</loc>\n    <lastmod>${HOJE}</lastmod>\n  </url>`),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
 for (const id of ordem) gravar(`aulas/${missoes[id].seo.slug}/index.html`, paginaAula(id));
+// Raiz = o jogo (dados estruturados do curso + lista estática de aulas); /ementa/ = a ementa com a lista de aulas.
 let inicio = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
 inicio = trocarEntre(inicio, 'ld', blocoLd());
 inicio = trocarEntre(inicio, 'aulas', blocoAulas());
 gravar('index.html', inicio);
+let ementa = fs.readFileSync(path.join(RAIZ, 'ementa/index.html'), 'utf8');
+ementa = trocarEntre(ementa, 'aulas', blocoAulas('../'));
+gravar('ementa/index.html', ementa);
 gravar('sitemap.xml', sitemap());
 
 if (verificar) {

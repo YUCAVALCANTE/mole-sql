@@ -30,9 +30,9 @@ const falha = msg => { throw new Error(msg); };
     missoes[id] = { etapas, transf: { pista: 0, demo: false, em: ha3 }, concluida: true, concluidaEm: ha3, passo: 0, previsoes, erros: [] };
   }
   const st = { v: 1, ajustes: { idioma: 'pt' }, missoes, licoes: {}, dias: [hoje - 3, hoje - 2], meta: { porSemana: 0 }, revisao: {}, revisoes: [hoje - 2, hoje - 1], antesVisto: true };
-  await p.goto(`${BASE}/jogar/`);
+  await p.goto(`${BASE}/`);
   await p.evaluate(s => localStorage.setItem('mole-sql:v1', s), JSON.stringify(st));
-  await p.goto(`${BASE}/jogar/#/mapa`); await p.reload();
+  await p.goto(`${BASE}/#/mapa`); await p.reload();
   await p.waitForSelector('.revisao-cartao');
   if (!(await p.textContent('.revisao-cartao')).includes('5 perguntas para hoje')) falha('cartão da revisão não mostra 5 perguntas');
   // 5 conquistas de 6 já valem com este progresso; falta a de revisão
@@ -76,7 +76,7 @@ const falha = msg => { throw new Error(msg); };
   if (Object.keys(salvo.revisao).length !== 5 || !Object.values(salvo.revisao).every(r => r.b === 1 && r.t === hoje)) falha('caixas de Leitner não foram gravadas');
   if (salvo.meta.porSemana !== 3 || !salvo.revisoes.includes(hoje)) falha('meta ou dia de revisão não gravados');
 
-  await p.goto(`${BASE}/jogar/#/mapa`); await p.reload();
+  await p.goto(`${BASE}/#/mapa`); await p.reload();
   await p.waitForSelector('.revisao-cartao');
   if ((await p.locator('.conq.ganha').count()) !== 6) falha('esperava 6 conquistas ganhas');
   console.log('ok: revisão, meta semanal e conquistas');

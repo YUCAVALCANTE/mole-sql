@@ -1,6 +1,6 @@
 // Ponta a ponta da conta opcional, das métricas e do certificado, com o Supabase simulado (nenhuma requisição real sai daqui).
 // 1) Quem não entra não faz nenhuma requisição para fora (e no localhost as métricas ficam desligadas).
-// 2) "Entrar" mostra só os provedores ligados e manda para o login com PKCE, voltando para /jogar/.
+// 2) "Entrar" mostra só os provedores ligados e manda para o login com PKCE, voltando para a raiz (o jogo).
 // 3) Com uma sessão guardada (como a de outro jogo), o progresso da nuvem é juntado ao local e enviado de volta.
 // 4) Com o curso completo, o certificado é emitido com código e QR (ajudante do hub simulado).
 // 5) Sair limpa o progresso deste navegador.
@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8765';
-const JOGO = `${BASE}/jogar/`;
+const JOGO = `${BASE}/`;
 const SB = 'https://mssudkzjvzbbdnlwnxso.supabase.co';
 const CHAVE = 'sb-mssudkzjvzbbdnlwnxso-auth-token';
 const raiz = path.join(__dirname, '..', '..');

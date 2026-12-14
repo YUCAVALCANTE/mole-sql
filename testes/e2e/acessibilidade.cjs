@@ -15,16 +15,22 @@ const hoje = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 
 const feito = Object.fromEntries(ids.map(id => [id, { etapas: { 0: { pista: 0, demo: false, em: 1 } }, transf: { pista: 0, demo: false, em: 1 }, concluida: true, concluidaEm: Date.now() - 3 * 86400000, passo: 0, previsoes: {}, erros: [] }]));
 const estado = (extra = {}) => JSON.stringify({ v: 1, ajustes: { idioma: 'pt', ...extra }, missoes: feito, licoes: {}, dias: [hoje - 1], meta: { porSemana: 3 }, revisao: {}, revisoes: [], antesVisto: true });
 
+// Só a primeira missão concluída: as outras ficam trancadas no mapa.
+const meio = () => JSON.stringify({ v: 1, ajustes: { idioma: 'pt' }, missoes: { [ids[0]]: feito[ids[0]] }, licoes: {}, dias: [hoje], meta: { porSemana: 0 }, revisao: {}, revisoes: [], antesVisto: true });
+
 const telas = [
-  { nome: 'página inicial', url: '/', espera: '#ementa' },
+  { nome: 'ementa', url: '/ementa/', espera: '#ementa' },
   { nome: 'aula', url: `/aulas/${slug}/`, espera: 'h1' },
-  { nome: 'antes de começar', url: '/jogar/#/antes', espera: '.antes' },
-  { nome: 'mapa', url: '/jogar/#/mapa', espera: '.conquistas', st: estado() },
-  { nome: 'mapa com alto contraste', url: '/jogar/#/mapa', espera: '.conquistas', st: estado({ contraste: true }) },
-  { nome: 'lição', url: `/jogar/#/licao/${ids[0]}`, espera: '.licao' },
-  { nome: 'missão', url: `/jogar/#/missao/${ids[2]}`, espera: '.painel-camaras .camara-tab', st: estado() },
-  { nome: 'revisão', url: '/jogar/#/revisao', espera: '[data-item]', st: estado() },
-  { nome: 'certificado', url: '/jogar/#/certificado', espera: '.certificado', st: estado() },
+  { nome: 'toca, primeira visita', url: '/', espera: '.inicio-cartao .balao-mole' },
+  { nome: 'toca, de volta', url: '/', espera: '.inicio-cartao .placar', st: estado() },
+  { nome: 'mapa', url: '/#/mapa', espera: '.conquistas', st: estado() },
+  { nome: 'mapa no meio do caminho', url: '/#/mapa', espera: '.ficha.trancada', st: meio() },
+  { nome: 'mapa com alto contraste', url: '/#/mapa', espera: '.conquistas', st: estado({ contraste: true }) },
+  { nome: 'já sei um pouco', url: '/#/diagnostico', espera: '.diagnostico .opcao' },
+  { nome: 'lição', url: `/#/licao/${ids[0]}`, espera: '.licao' },
+  { nome: 'missão', url: `/#/missao/${ids[2]}`, espera: '.painel-camaras .camara-tab', st: estado() },
+  { nome: 'revisão', url: '/#/revisao', espera: '[data-item]', st: estado() },
+  { nome: 'certificado', url: '/#/certificado', espera: '.certificado', st: estado() },
 ];
 
 (async () => {

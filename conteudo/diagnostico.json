@@ -1,0 +1,244 @@
+{
+  "mundos": {
+    "1": [
+      {
+        "pergunta": {
+          "pt": "Na tabela de amostras, o peso de uma pedra está NULL. O que isso quer dizer?",
+          "en": "In the samples table, a stone's weight is NULL. What does that mean?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "Que ela pesa 0",
+              "en": "That it weighs 0"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "Que o peso não foi registrado: é desconhecido",
+              "en": "That the weight was not recorded: it is unknown"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "Que o registro está apagado",
+              "en": "That the record is deleted"
+            },
+            "ok": false
+          }
+        ]
+      },
+      {
+        "pergunta": {
+          "pt": "Qual consulta traz as amostras sem peso?",
+          "en": "Which query returns the samples with no weight?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "SELECT * FROM amostras WHERE peso = NULL;",
+              "en": "SELECT * FROM amostras WHERE peso = NULL;"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "SELECT * FROM amostras WHERE peso = 0;",
+              "en": "SELECT * FROM amostras WHERE peso = 0;"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "SELECT * FROM amostras WHERE peso IS NULL;",
+              "en": "SELECT * FROM amostras WHERE peso IS NULL;"
+            },
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "pergunta": {
+          "pt": "Para que serve a chave primária de uma tabela?",
+          "en": "What is a table's primary key for?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "Identificar cada registro de forma única",
+              "en": "To identify each record uniquely"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "Ordenar a tabela em ordem alfabética",
+              "en": "To sort the table alphabetically"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "Guardar a senha do banco",
+              "en": "To store the database password"
+            },
+            "ok": false
+          }
+        ]
+      },
+      {
+        "pergunta": {
+          "pt": "Um pedido tem cliente_id = 9, mas não existe cliente 9. Como se chama esse pedido?",
+          "en": "An order has cliente_id = 9, but there is no customer 9. What is that order called?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "Duplicado",
+              "en": "Duplicate"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "Órfão: a chave estrangeira aponta para ninguém",
+              "en": "Orphan: the foreign key points to nobody"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "Nulo",
+              "en": "Null"
+            },
+            "ok": false
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "pergunta": {
+          "pt": "Qual consulta traz só nome e preço dos itens com estoque zero?",
+          "en": "Which query returns only name and price of items with zero stock?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "SELECT nome, preco FROM itens WHERE estoque = 0;",
+              "en": "SELECT nome, preco FROM itens WHERE estoque = 0;"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "SELECT * FROM itens ORDER BY estoque;",
+              "en": "SELECT * FROM itens ORDER BY estoque;"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "SELECT nome, preco WHERE estoque = 0 FROM itens;",
+              "en": "SELECT nome, preco WHERE estoque = 0 FROM itens;"
+            },
+            "ok": false
+          }
+        ]
+      },
+      {
+        "pergunta": {
+          "pt": "WHERE tipo = 'pedra' OR tipo = 'fungo' AND peso > 5. O que o banco faz primeiro?",
+          "en": "WHERE tipo = 'pedra' OR tipo = 'fungo' AND peso > 5. What does the database evaluate first?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "O OR, da esquerda para a direita",
+              "en": "The OR, left to right"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "O AND: ele vem antes do OR, então é bom usar parênteses",
+              "en": "The AND: it comes before OR, so parentheses help"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "Tanto faz, o resultado é o mesmo",
+              "en": "It doesn't matter, the result is the same"
+            },
+            "ok": false
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "pergunta": {
+          "pt": "3 clientes; um fez 2 pedidos, outro 1 e o terceiro nenhum. Quantas linhas traz o JOIN de clientes com pedidos?",
+          "en": "3 customers; one made 2 orders, another 1 and the third none. How many rows does the JOIN of customers and orders return?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "2, uma por cliente que comprou",
+              "en": "2, one per customer who bought"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "3, uma por par que combina (2 + 1)",
+              "en": "3, one per matching pair (2 + 1)"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "4, todos os clientes e mais um",
+              "en": "4, every customer plus one"
+            },
+            "ok": false
+          }
+        ]
+      },
+      {
+        "pergunta": {
+          "pt": "Você quer listar todos os clientes, inclusive quem nunca comprou. Qual junção usa?",
+          "en": "You want to list every customer, including those who never bought. Which join do you use?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "LEFT JOIN, com clientes à esquerda",
+              "en": "LEFT JOIN, with customers on the left"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "JOIN (INNER)",
+              "en": "JOIN (INNER)"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "Não dá para fazer com JOIN",
+              "en": "It can't be done with a JOIN"
+            },
+            "ok": false
+          }
+        ]
+      }
+    ]
+  }
+}

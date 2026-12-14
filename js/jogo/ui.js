@@ -1,5 +1,6 @@
 // Mole.sql: peças de tela.
 import { t, tx, L } from './i18n.js';
+import { retratoVivo } from './mascote.js';
 
 export function h(tag, attrs = {}, ...filhos) {
   const el = document.createElement(tag);
@@ -33,16 +34,8 @@ export function svgUso(simbolo, viewBox, classe) {
   return s;
 }
 
-// Retratos: Mole usa o símbolo desenhado na página; Luma e Flint, ícones no mesmo formato.
-export function retrato(quem, classe = '') {
-  const NS = 'http://www.w3.org/2000/svg';
-  const s = document.createElementNS(NS, 'svg');
-  s.setAttribute('viewBox', '0 0 120 120'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', `retrato ${classe}`);
-  const u = document.createElementNS(NS, 'use');
-  u.setAttribute('href', `#retrato-${quem}`);
-  s.append(u);
-  return s;
-}
+// Retratos: o personagem vivo (respira, pisca, reage) dentro de um medalhão de terra.
+export const retrato = (quem, classe = '') => retratoVivo(quem, classe);
 export const nomeQuem = q => t(q === 'luma' ? 'quemLuma' : q === 'flint' ? 'quemFlint' : 'quemMole');
 
 export function fala(quem, ...conteudo) {

@@ -10,6 +10,9 @@ import { compararResultados, traduzirErro, vazio } from './logica.js';
 import { esquemaCompleto, desenharCamaras, blocoPistas } from './motor.js';
 import { ev } from './metricas.js';
 import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
+import { cabecaFoco, atualizarBarra } from './foco.js';
+import { reagir } from './mascote.js';
+import { som } from './som.js';
 
 export const INTERV = [1, 1, 3, 7, 16, 35];
 const POR_SESSAO = 5;
@@ -116,8 +119,14 @@ export function telaRevisao(C, raiz) {
   const encerrarBancos = () => { banco?.encerrar(); ref?.encerrar(); banco = ref = null; };
 
   const palco = h('div', { class: 'rev-palco' });
-  limpar(raiz).append(h('article', { class: 'revisao envelope' },
-    h('a', { class: 'voltar', href: '#/mapa' }, '← ', t('voltarMapa')),
+  const cabFoco = cabecaFoco(0, { aoSair: () => encerrarBancos() });
+  // retorno com reação do personagem e som
+  const retornoSom = (tipo, ...resto) => {
+    reagir(palco.querySelector('.fala .personagem'), tipo === 'ok' ? 'feliz' : 'pensa');
+    som(tipo === 'ok' ? 'ok' : 'erro');
+    return retorno(tipo, ...resto);
+  };
+  limpar(raiz).append(cabFoco, h('article', { class: 'foco revisao envelope-estreito' },
     h('p', { class: 'sobre' }, treino ? L('Treino livre', 'Free practice') : L('Revisão espaçada', 'Spaced review')),
     h('h1', { tabindex: '-1' }, treino ? L('Treinar o que já foi visto', 'Practise what you have seen') : L('Revisão do dia', 'Daily review')),
     h('p', { class: 'lead' }, treino
@@ -138,6 +147,7 @@ export function telaRevisao(C, raiz) {
   }
 
   function mostrar() {
+    atualizarBarra(cabFoco, i / Math.max(total, 1));
     const it = fila[i];
     const ret = h('div', { class: 'retorno-area', 'aria-live': 'polite' });
     const seguir = h('button', { class: 'btn primario', type: 'button', hidden: true, onclick: proximo }, i + 1 < total ? L('Próxima pergunta', 'Next question') : L('Ver como foi', 'See how it went'));
@@ -151,13 +161,13 @@ export function telaRevisao(C, raiz) {
           b.classList.add('certa');
           grupo.querySelectorAll('button').forEach(x => x.setAttribute('aria-disabled', 'true'));
           registrar(it, primeira);
-          limpar(ret).append(retorno('ok', t('ok'), tx(o.fb)));
+          limpar(ret).append(retornoSom('ok', t('ok'), tx(o.fb)));
           seguir.hidden = false; seguir.focus();
         } else {
           if (primeira) registrar(it, false);
           primeira = false;
           b.classList.add('errada'); b.setAttribute('aria-disabled', 'true');
-          limpar(ret).append(retorno('nao', t('nao'), tx(o.fb)));
+          limpar(ret).append(retornoSom('nao', t('nao'), tx(o.fb)));
         }
       });
       limpar(palco).append(h('div', { class: 'rev-escolha', 'data-item': it.id }, cab, fala(it.quem, h('p', {}, tx(it.pergunta))), grupo, ret, h('div', { class: 'acoes' }, seguir)));
@@ -192,7 +202,7 @@ export function telaRevisao(C, raiz) {
         await recarregar();
         if (!r.ok) {
           limpar(evid).append(h('p', { class: 'erro-bruto' }, h('code', {}, r.erro)));
-          limpar(ret).append(retorno('nao', L('O banco recusou o comando', 'The database refused the command'), tx(traduzirErro(r.erro))));
+          limpar(ret).append(retornoSom('nao', L('O banco recusou o comando', 'The database refused the command'), tx(traduzirErro(r.erro))));
           return;
         }
         await r0.abrir(esquema);
@@ -202,7 +212,7 @@ export function telaRevisao(C, raiz) {
         const cmp = compararResultados(tem, quer, { ordem: !!et.ordem });
         if (cmp.ok) {
           registrar(it, !demo);
-          limpar(ret).append(retorno('ok', t('ok'), demo ? L('Resolvido com o exemplo: esta pergunta volta logo para você tentar sem ele.', 'Solved with the example: this question comes back soon so you can try without it.') : L('De memória. Esta pergunta só volta daqui a mais tempo.', 'From memory. This question will not come back for a while.')));
+          limpar(ret).append(retornoSom('ok', t('ok'), demo ? L('Resolvido com o exemplo: esta pergunta volta logo para você tentar sem ele.', 'Solved with the example: this question comes back soon so you can try without it.') : L('De memória. Esta pergunta só volta daqui a mais tempo.', 'From memory. This question will not come back for a while.')));
           seguir.hidden = false; seguir.focus();
           return;
         }
@@ -213,7 +223,7 @@ export function telaRevisao(C, raiz) {
         }[cmp.motivo]();
         limpar(ret).append(retorno(cmp.motivo === 'ordem' ? 'quase' : 'nao', cmp.motivo === 'ordem' ? t('quase') : t('nao'), msg));
       } catch {
-        limpar(ret).append(retorno('nao', t('nao'), t('erroBanco')));
+        limpar(ret).append(retornoSom('nao', t('nao'), t('erroBanco')));
       } finally { executar.disabled = false; }
     }
     executar.addEventListener('click', rodar);

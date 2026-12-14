@@ -3,30 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Curso de SQL grátis e jogando, do zero · Mole.sql</title>
-<meta name="description" content="Curso de SQL grátis e do zero, jogando: aprenda SELECT, filtros, ORDER BY e JOINs com um banco de dados de verdade no navegador, sem instalar nada.">
+<meta name="description" content="Curso de SQL grátis e do zero, jogando: cave a toca do Mole e aprenda SELECT, WHERE, ORDER BY e JOINs com um banco de dados de verdade no navegador. Sem instalar nada.">
 <meta name="theme-color" content="#2a2119">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://yucavalcante.com/mole-sql/">
 <link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/mole-sql/">
 <link rel="alternate" hreflang="en" href="https://yucavalcante.com/mole-sql/?lang=en">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Code Fauna">
-<meta property="og:title" content="Curso de SQL grátis e jogando, do zero · Mole.sql">
-<meta property="og:description" content="Aprenda SQL do zero ao lado de Mole: três laboratórios e seis missões, do primeiro SELECT aos JOINs, com SQL de verdade no navegador.">
-<meta property="og:url" content="https://yucavalcante.com/mole-sql/">
-<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:locale" content="pt_BR">
-<meta property="og:locale:alternate" content="en_US">
-<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="x-default" href="https://yucavalcante.com/mole-sql/">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="img/icone-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/">
+<meta property="og:title" content="Mole.sql · curso de SQL grátis, jogando">
+<meta property="og:description" content="Cave a toca do Mole e aprenda SQL do zero com um banco de dados de verdade no navegador.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
 <link rel="stylesheet" href="css/fontes.css">
-<link rel="stylesheet" href="css/estilo.css?v=2">
+<link rel="stylesheet" href="css/jogo.css?v=3">
+<link rel="modulepreload" href="js/jogo/app.js">
+<script src="/code-fauna/js/medicao.js" defer></script>
 <!-- seo:ld -->
 <script type="application/ld+json">
 {
@@ -93,22 +91,11 @@
 }
 </script>
 <!-- /seo:ld -->
-<script src="/code-fauna/js/medicao.js" defer></script>
 </head>
 <body>
-<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
-
+<a class="pular" href="#app">Pular para o conteúdo / Skip to content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <radialGradient id="g-lampada" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#ffe7b0" stop-opacity=".95"/>
-      <stop offset=".45" stop-color="#C79B58" stop-opacity=".45"/>
-      <stop offset="1" stop-color="#C79B58" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="g-feixe" x1="0" x2="1">
-      <stop offset="0" stop-color="#ffe2a6" stop-opacity=".55"/>
-      <stop offset="1" stop-color="#ffe2a6" stop-opacity="0"/>
-    </linearGradient>
     <symbol id="toupeira" viewBox="0 0 240 170">
       <g class="t-corpo">
       <path d="M30 118 q-14 3 -20 -6" fill="none" stroke="#d9907e" stroke-width="6" stroke-linecap="round"/>
@@ -146,432 +133,24 @@
     </symbol>
   </defs>
 </svg>
-
-<div class="superficie">
-  <header class="topo">
-    <div class="envelope topo-linha">
-      <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna" data-pt-aria="Voltar para a Code Fauna" data-en-aria="Back to Code Fauna"><span aria-hidden="true">&lt;</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
-      <a class="marca" href="./" aria-label="Mole.sql, início">
-        <svg class="marca-icone" aria-hidden="true"><use href="#toupeira"/></svg>
-        <span>Mole<b>.sql</b></span>
-      </a>
-      <nav class="menu" aria-label="Principal" data-pt-aria="Principal" data-en-aria="Main">
-        <a href="#jornada" data-pt="Jornada" data-en="Journey">Jornada</a>
-        <a href="#ementa" data-pt="Ementa" data-en="Syllabus">Ementa</a>
-        <a href="#missao" data-pt="Como funciona" data-en="How it works">Como funciona</a>
-        <a href="#personagens" data-pt="Personagens" data-en="Characters">Personagens</a>
-      </nav>
-      <div class="controles">
-        <button class="botao-icone" id="alternar-movimento" type="button" aria-pressed="false"
-          data-pt="Pausar animações" data-en="Pause animations">Pausar animações</button>
-        <div class="idioma" role="group" aria-label="Idioma / Language">
-          <button type="button" data-idioma="pt" aria-pressed="true">PT</button>
-          <button type="button" data-idioma="en" aria-pressed="false">EN</button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main id="conteudo">
-  <section class="heroi envelope" aria-labelledby="titulo">
-    <div class="heroi-texto">
-      <p class="sobretitulo"><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Bancos de dados e SQL" data-en="Databases and SQL">Bancos de dados e SQL</span></p>
-      <h1 id="titulo"><span class="h1-busca" data-pt="Curso de SQL grátis, jogando, do zero" data-en="Free SQL course, learn by playing">Curso de SQL grátis, jogando, do zero</span>Mole<span class="ponto">.</span><span class="ext">sql</span></h1>
-      <p class="slogan" lang="en">Dig deeper. Find answers.</p>
-      <p class="chamada" data-pt="Uma comunidade subterrânea conserva registros em câmaras conectadas. Ao lado de Mole, você recupera informações perdidas, organiza acervos e cria relações confiáveis entre registros. Cada pergunta bem feita revela uma parte do conhecimento da comunidade." data-en="An underground community keeps its records in connected chambers. Alongside Mole, you recover lost information, organise collections and build trustworthy relationships between records. Every well-asked question uncovers a piece of the community's knowledge.">Uma comunidade subterrânea conserva registros em câmaras conectadas. Ao lado de Mole, você recupera informações perdidas, organiza acervos e cria relações confiáveis entre registros. Cada pergunta bem feita revela uma parte do conhecimento da comunidade.</p>
-      <div class="acoes">
-        <a class="botao primario" href="jogar/" data-pt="Começar a jogar" data-en="Start playing">Começar a jogar</a>
-        <a class="botao secundario" href="#ementa" data-pt="Ver a ementa" data-en="See the syllabus">Ver a ementa</a>
-        <span class="selo" data-pt="Protótipo: 3 laboratórios jogáveis" data-en="Prototype: 3 playable labs">Protótipo: 3 laboratórios jogáveis</span>
-      </div>
-      <ul class="fatos">
-        <li><b>10</b> <span data-pt="mundos" data-en="worlds">mundos</span></li>
-        <li><b>4</b> <span data-pt="atos" data-en="acts">atos</span></li>
-        <li><b>PT · EN</b> <span data-pt="bilíngue" data-en="bilingual">bilíngue</span></li>
-        <li><b>0</b> <span data-pt="custo, sempre" data-en="cost, always">custo, sempre</span></li>
-      </ul>
-    </div>
-
-    <figure class="terminal" aria-labelledby="terminal-legenda">
-      <div class="terminal-barra" aria-hidden="true"><i></i><i></i><i></i><span>acervo.db</span></div>
-      <pre class="terminal-corpo"><code id="consulta" data-completo="SELECT mundo, competencia
-  FROM ementa
- ORDER BY profundidade;"></code><span class="cursor" aria-hidden="true"></span></pre>
-      <div class="terminal-resultado" id="resultado" aria-hidden="true">
-        <table>
-          <thead><tr><th>mundo</th><th>competencia</th></tr></thead>
-          <tbody>
-            <tr><td>Archive</td><td>tipos e NULL</td></tr>
-            <tr><td>Chambers</td><td>chaves</td></tr>
-            <tr><td>Search</td><td>SELECT · WHERE</td></tr>
-            <tr><td>Relations</td><td>JOIN</td></tr>
-            <tr><td colspan="2" class="mais">… <span data-pt="mais 6 linhas" data-en="6 more rows">mais 6 linhas</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <figcaption id="terminal-legenda" class="terminal-legenda" data-pt="10 linhas encontradas. A ementa está logo abaixo da terra." data-en="10 rows found. The syllabus lies just below the ground.">10 linhas encontradas. A ementa está logo abaixo da terra.</figcaption>
-    </figure>
-  </section>
-
-  <div class="cena" aria-hidden="true">
-    <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMin slice">
-      <path class="grama" d="M0 40 Q60 28 120 38 T240 36 T360 40 T480 34 T600 40 T720 35 T840 40 T960 34 T1080 40 T1200 36 V120 H0 Z" fill="#71856A"/>
-      <g class="tufos" stroke="#5c6e56" stroke-width="3" stroke-linecap="round">
-        <path d="M80 36 l-4 -16 M86 36 l2 -18 M92 37 l6 -14"/>
-        <path d="M410 36 l-3 -14 M416 36 l3 -17"/>
-        <path d="M700 34 l-5 -15 M706 34 l1 -19 M712 35 l6 -12"/>
-        <path d="M1100 38 l-3 -15 M1106 38 l4 -16"/>
-      </g>
-      <path d="M0 70 Q150 60 300 72 T600 70 T900 74 T1200 68 V520 H0 Z" fill="#A07B54"/>
-      <path d="M0 220 Q200 206 400 224 T800 218 T1200 226 V520 H0 Z" fill="#7d5f42"/>
-      <path d="M0 370 Q220 356 440 374 T880 366 T1200 376 V520 H0 Z" fill="#514333"/>
-      <path d="M0 470 Q300 456 600 472 T1200 466 V520 H0 Z" fill="#3a2f25"/>
-      <g fill="#8a6a4a" opacity=".7">
-        <ellipse cx="140" cy="140" rx="14" ry="8"/><ellipse cx="520" cy="110" rx="9" ry="6"/>
-        <ellipse cx="1060" cy="160" rx="16" ry="9"/><ellipse cx="760" cy="290" rx="12" ry="7" fill="#64492f"/>
-        <ellipse cx="70" cy="320" rx="10" ry="6" fill="#64492f"/><ellipse cx="1140" cy="430" rx="13" ry="7" fill="#43372b"/>
-      </g>
-      <g class="raizes" fill="none" stroke="#514333" stroke-width="3" stroke-linecap="round" opacity=".55">
-        <path d="M88 60 q8 40 -6 70 q-10 24 4 50"/>
-        <path d="M708 56 q-10 30 4 60 q12 26 -6 56"/>
-        <path d="M1104 60 q6 34 -8 58"/>
-      </g>
-      <!-- túnel principal -->
-      <path d="M940 46 Q1010 0 1080 46 Z" fill="#8a6a4a"/><ellipse cx="1010" cy="56" rx="40" ry="14" fill="#2a2119"/>
-      <path class="tunel" d="M1010 78 C1000 130 960 170 860 200 S640 250 560 300 S360 340 260 330" fill="none" stroke="#2a2119" stroke-width="64" stroke-linecap="round"/>
-      <path d="M560 300 C620 350 700 390 800 410" fill="none" stroke="#2a2119" stroke-width="56" stroke-linecap="round"/>
-      <!-- câmara das estantes -->
-      <ellipse cx="230" cy="330" rx="150" ry="80" fill="#2a2119"/>
-      <g class="estante">
-        <rect x="128" y="290" width="200" height="8" rx="2" fill="#6b5036"/>
-        <rect x="128" y="330" width="200" height="8" rx="2" fill="#6b5036"/>
-        <rect x="128" y="370" width="200" height="8" rx="2" fill="#6b5036"/>
-        <g class="registros" fill="#C79B58">
-          <rect x="136" y="270" width="14" height="20" rx="2"/><rect x="154" y="274" width="12" height="16" rx="2" fill="#A07B54"/>
-          <rect x="170" y="268" width="16" height="22" rx="2"/><rect x="190" y="272" width="12" height="18" rx="2" fill="#71856A"/>
-          <rect x="240" y="272" width="14" height="18" rx="2"/><rect x="258" y="268" width="14" height="22" rx="2" fill="#A07B54"/>
-          <rect x="138" y="310" width="12" height="20" rx="2" fill="#71856A"/><rect x="154" y="312" width="16" height="18" rx="2"/>
-          <rect x="210" y="308" width="14" height="22" rx="2" fill="#A07B54"/><rect x="228" y="312" width="12" height="18" rx="2"/>
-          <rect x="276" y="310" width="16" height="20" rx="2" fill="#71856A"/><rect x="296" y="312" width="12" height="18" rx="2"/>
-          <rect x="150" y="350" width="14" height="20" rx="2"/><rect x="196" y="352" width="16" height="18" rx="2" fill="#71856A"/>
-          <rect x="250" y="348" width="12" height="22" rx="2" fill="#A07B54"/><rect x="290" y="350" width="14" height="20" rx="2"/>
-        </g>
-      </g>
-      <!-- câmara do lampião -->
-      <ellipse cx="900" cy="420" rx="130" ry="62" fill="#2a2119"/>
-      <circle class="brilho" cx="930" cy="410" r="70" fill="url(#g-lampada)"/>
-      <g transform="translate(918 380)">
-        <path d="M12 0 v10" stroke="#8d6a3a" stroke-width="3"/>
-        <rect x="2" y="10" width="20" height="30" rx="5" fill="#8d6a3a"/>
-        <rect class="chama" x="6" y="14" width="12" height="22" rx="4" fill="#ffd98a"/>
-      </g>
-      <g fill="#6b5036">
-        <rect x="820" y="440" width="48" height="30" rx="3"/><rect x="826" y="432" width="36" height="10" rx="2" fill="#A07B54"/>
-        <rect x="960" y="446" width="40" height="24" rx="3"/>
-      </g>
-      <!-- bolsão onde a Mole está cavando -->
-      <ellipse cx="640" cy="292" rx="124" ry="62" fill="#2a2119"/>
-      <mask id="m-tunel" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="520">
-        <path d="M1010 78 C1000 130 960 170 860 200 S640 250 560 300 S360 340 260 330" fill="none" stroke="#fff" stroke-width="64" stroke-linecap="round"/>
-        <ellipse cx="640" cy="292" rx="124" ry="62" fill="#fff"/>
-      </mask>
-      <!-- relação entre chaves -->
-      <path class="relacao" d="M330 300 C460 230 600 370 800 404" fill="none" stroke="#C79B58" stroke-width="3" stroke-dasharray="10 10" stroke-linecap="round"/>
-      <circle class="no" cx="330" cy="300" r="7" fill="#C79B58"/>
-      <circle class="no" cx="800" cy="404" r="7" fill="#C79B58"/>
-      <text x="300" y="262" class="rotulo" fill="#e8c487" font-family="JetBrains Mono, monospace" font-weight="600" font-size="15">id</text>
-      <text x="760" y="386" class="rotulo" fill="#e8c487" font-family="JetBrains Mono, monospace" font-weight="600" font-size="15">habitante_id</text>
-      <!-- toupeira -->
-      <g class="toupeira-cena">
-        <ellipse class="brilho" cx="660" cy="290" rx="150" ry="70" fill="url(#g-lampada)" opacity=".35" mask="url(#m-tunel)"/>
-        <g mask="url(#m-tunel)"><polygon class="feixe" points="0,0 280,-90 280,20" fill="url(#g-feixe)" transform="translate(706 232)"/></g>
-        <use href="#toupeira" x="500" y="186" width="240" height="170"/>
-      </g>
-      <g class="poeira" fill="#d6b88a">
-        <circle cx="716" cy="312" r="3"/><circle cx="726" cy="302" r="2"/><circle cx="712" cy="322" r="2.5"/>
-        <circle cx="732" cy="316" r="2"/><circle cx="720" cy="330" r="1.8"/>
-      </g>
-      <g class="vagalumes" fill="#ffd98a">
-        <circle cx="420" cy="140" r="2.4"/><circle cx="640" cy="120" r="2"/><circle cx="980" cy="290" r="2.4"/>
-        <circle cx="120" cy="420" r="2"/><circle cx="1080" cy="380" r="2.2"/><circle cx="540" cy="440" r="2"/>
-      </g>
-    </svg>
-  </div>
-</div>
-
-<div class="subsolo">
-  <div class="profundimetro" aria-hidden="true">
-    <span class="profundimetro-trilho"><span class="profundimetro-nivel" id="nivel"></span></span>
-    <span class="profundimetro-valor" id="profundidade">0 m</span>
-  </div>
-
-  <section id="jornada" class="envelope secao" aria-labelledby="t-jornada">
-    <h2 id="t-jornada"><small data-pt="A jornada" data-en="The journey">A jornada</small><span data-pt="Quatro atos, do pó dos arquivos a um acervo confiável" data-en="Four acts, from dusty archives to a trustworthy collection">Quatro atos, do pó dos arquivos a um acervo confiável</span></h2>
-    <p class="intro" data-pt="O foco do Mole.sql é guardar e consultar informação. Não é preciso ter programado antes: saber o que é uma linha e uma coluna já ajuda, mas não é requisito." data-en="Mole.sql is about storing and querying information. No programming background is needed: knowing what a row and a column are helps, but isn't required.">O foco do Mole.sql é guardar e consultar informação. Não é preciso ter programado antes: saber o que é uma linha e uma coluna já ajuda, mas não é requisito.</p>
-    <ol class="atos">
-      <li class="ato ato-01">
-        <span class="ato-n">01</span>
-        <h3 data-pt="Redescoberta" data-en="Rediscovery">Redescoberta</h3>
-        <p data-pt="Reabrir as câmaras e reconhecer a estrutura dos registros." data-en="Reopen the chambers and recognise how the records are structured.">Reabrir as câmaras e reconhecer a estrutura dos registros.</p>
-        <p class="ato-mundos" lang="en">Archive · Chambers · Search</p>
-      </li>
-      <li class="ato ato-02">
-        <span class="ato-n">02</span>
-        <h3 data-pt="Reconexão" data-en="Reconnection">Reconexão</h3>
-        <p data-pt="Recuperar relações e responder a perguntas que envolvem vários acervos." data-en="Recover relationships and answer questions that span several collections.">Recuperar relações e responder a perguntas que envolvem vários acervos.</p>
-        <p class="ato-mundos" lang="en">Relations · Aggregate · Deep Query</p>
-      </li>
-      <li class="ato ato-03">
-        <span class="ato-n">03</span>
-        <h3 data-pt="Preservação" data-en="Preservation">Preservação</h3>
-        <p data-pt="Reconstruir regras de integridade, transações e desempenho." data-en="Rebuild integrity rules, transactions and performance.">Reconstruir regras de integridade, transações e desempenho.</p>
-        <p class="ato-mundos" lang="en">Blueprint · Integrity · Index</p>
-      </li>
-      <li class="ato ato-04">
-        <span class="ato-n">04</span>
-        <h3 data-pt="Expansão" data-en="Expansion">Expansão</h3>
-        <p data-pt="Entregar um acervo confiável e comparar outras formas de armazenamento." data-en="Deliver a trustworthy collection and compare other ways of storing data.">Entregar um acervo confiável e comparar outras formas de armazenamento.</p>
-        <p class="ato-mundos" lang="en">Beyond SQL</p>
-      </li>
-    </ol>
-  </section>
-
-  <section id="ementa" class="envelope secao" aria-labelledby="t-ementa">
-    <div class="ementa-cabeca">
-      <h2 id="t-ementa"><small data-pt="Ementa" data-en="Syllabus">Ementa</small><span data-pt="Dez câmaras, cada vez mais fundo" data-en="Ten chambers, each one deeper">Dez câmaras, cada vez mais fundo</span></h2>
-      <div class="vista" role="group" aria-label="Modo de visualização" data-pt-aria="Modo de visualização" data-en-aria="View mode">
-        <button type="button" data-vista="mapa" aria-pressed="true" data-pt="Mapa" data-en="Map">Mapa</button>
-        <button type="button" data-vista="tabela" aria-pressed="false" data-pt="Tabela" data-en="Table">Tabela</button>
-      </div>
-    </div>
-    <p class="intro" data-pt="Cada mundo começa com um diagnóstico opcional, segue com um exemplo guiado e termina numa tarefa autônoma com uma variante de transferência. A consulta de exemplo em cada câmara mostra o tipo de pergunta que você vai aprender a fazer." data-en="Each world opens with an optional diagnostic, moves on to a guided example and ends with an independent task plus a transfer variant. The sample query in each chamber shows the kind of question you'll learn to ask.">Cada mundo começa com um diagnóstico opcional, segue com um exemplo guiado e termina numa tarefa autônoma com uma variante de transferência. A consulta de exemplo em cada câmara mostra o tipo de pergunta que você vai aprender a fazer.</p>
-
-    <ol class="mapa" id="vista-mapa">
-      <li class="estrato" aria-hidden="true"><span><span data-pt="Ato" data-en="Act">Ato</span> 01 · <span data-pt="Redescoberta" data-en="Rediscovery">Redescoberta</span></span></li>
-      <li class="camara camara-esq" style="--i:0">
-        <article aria-labelledby="m01">
-          <header><span class="camara-n" aria-hidden="true">01</span><h3 id="m01" lang="en"><span class="visualmente-oculto" data-pt="Mundo 01: " data-en="World 01: ">Mundo 01: </span>Archive</h3></header>
-          <p class="competencia" data-pt="Dados, registros, tipos e valores ausentes" data-en="Data, records, types and missing values">Dados, registros, tipos e valores ausentes</p>
-          <dl>
-            <div><dt data-pt="Missão" data-en="Mission">Missão</dt><dd data-pt="Catalogar amostras do acervo e distinguir texto, número, data e NULL." data-en="Catalogue samples from the archive and tell text, number, date and NULL apart.">Catalogar amostras do acervo e distinguir texto, número, data e NULL.</dd></div>
-            <div><dt data-pt="Evidência de domínio" data-en="Evidence of mastery">Evidência de domínio</dt><dd data-pt="Classificar tipos e explicar por que NULL não equivale a zero." data-en="Classify types and explain why NULL is not the same as zero.">Classificar tipos e explicar por que NULL não equivale a zero.</dd></div>
-          </dl>
-          <pre class="sql" aria-label="SQL"><code>SELECT nome, coletado_em FROM amostras WHERE peso IS NULL;</code></pre>
-        </article>
-      </li>
-      <li class="camara camara-dir" style="--i:1">
-        <article aria-labelledby="m02">
-          <header><span class="camara-n" aria-hidden="true">02</span><h3 id="m02" lang="en"><span class="visualmente-oculto" data-pt="Mundo 02: " data-en="World 02: ">Mundo 02: </span>Chambers</h3></header>
-          <p class="competencia" data-pt="Tabelas, chaves primárias e estrangeiras" data-en="Tables, primary and foreign keys">Tabelas, chaves primárias e estrangeiras</p>
-          <dl>
-            <div><dt data-pt="Missão" data-en="Mission">Missão</dt><dd data-pt="Criar duas câmaras, de habitantes e de pedidos, e escolher os identificadores." data-en="Build two chambers, residents and orders, and choose their identifiers.">Criar duas câmaras, de habitantes e de pedidos, e escolher os identificadores.</dd></div>
-            <div><dt data-pt="Evidência de domínio" data-en="Evidence of mastery">Evidência de domínio</dt><dd data-pt="Encontrar registros órfãos e preservar a unicidade da chave." data-en="Find orphan records and keep the key unique.">Encontrar registros órfãos e preservar a unicidade da chave.</dd></div>
-          </dl>
-          <pre class="sql" aria-label="SQL"><code>CREATE TABLE pedidos (id INTEGER PRIMARY KEY, habitante_id REFERENCES habitantes);</code></pre>
-        </article>
-      </li>
-      <li class="camara camara-esq" style="--i:2">
-        <article aria-labelledby="m03">
-          <header><span class="camara-n" aria-hidden="true">03</span><h3 id="m03" lang="en"><span class="visualmente-oculto" data-pt="Mundo 03: " data-en="World 03: ">Mundo 03: </span>Search</h3></header>
-          <p class="competencia" data-pt="SELECT, WHERE, ORDER BY e projeção" data-en="SELECT, WHERE, ORDER BY and projection">SELECT, WHERE, ORDER BY e projeção</p>
-          <dl>
-            <div><dt data-pt="Missão" data-en="Mission">Missão</dt><dd data-pt="Recuperar os pedidos de um período e ordenar por valor." data-en="Retrieve the orders from a period and sort them by value.">Recuperar os pedidos de um período e ordenar por valor.</dd></div>
-            <div><dt data-pt="Evidência de domínio" data-en="Evidence of mastery">Evidência de domínio</dt><dd data-pt="Retornar só as colunas e linhas pedidas, incluindo os limites de datas." data-en="Return only the requested columns and rows, date boundaries included.">Retornar só as colunas e linhas pedidas, incluindo os limites de datas.</dd></div>
-          </dl>
-          <pre class="sql" aria-label="SQL"><code>SELECT id, valor FROM pedidos WHERE data BETWEEN &#x27;2026-03-01&#x27; AND &#x27;2026-03-31&#x27; ORDER BY valor DESC;</code></pre>
-        </article>
-      </li>
-      <li class="estrato" aria-hidden="true"><span><span data-pt="Ato" data-en="Act">Ato</span> 02 · <span data-pt="Reconexão" data-en="Reconnection">Reconexão</span></span></li>
-      <li class="camara camara-dir" style="--i:3">
-        <article aria-labelledby="m04">
-          <header><span class="camara-n" aria-hidden="true">04</span><h3 id="m04" lang="en"><span class="visualmente-oculto" data-pt="Mundo 04: " data-en="World 04: ">Mundo 04: </span>Relations</h3></header>
-          <p class="competencia" data-pt="JOINs, cardinalidade e correspondências" data-en="JOINs, cardinality and matches">JOINs, cardinalidade e correspondências</p>
-          <dl>
-            <div><dt data-pt="Missão" data-en="Mission">Missão</dt><dd data-pt="Conectar habitantes e pedidos e prever a quantidade de linhas." data-en="Connect residents and orders and predict how many rows come back.">Conectar habitantes e pedidos e prever a quantidade de linhas.</dd></div>
-            <div><dt data-pt="Evidência de domínio" data-en="Evidence of mastery">Evidência de domínio</dt><dd data-pt="Escolher INNER ou LEFT JOIN conforme a pergunta e explicar duplicações." data-en="Pick INNER or LEFT JOIN to fit the question and explain duplicates.">Escolher INNER ou LEFT JOIN conforme a pergunta e explicar duplicações.</dd></div>
-          </dl>
-          <pre class="sql" aria-label="SQL"><code>SELECT h.nome, p.valor FROM habitantes h LEFT JOIN pedidos p ON p.habitante_id = h.id;</code></pre>
-        </article>
-      </li>
-      <li class="camara camara-esq" style="--i:4">
-        <article aria-labelledby="m05">
-          <header><span class="camara-n" aria-hidden="true">05</span><h3 id="m05" lang="en"><span class="visualmente-oculto" data-pt="Mundo 05: " data-en="World 05: ">Mundo 05: </span>Aggregate</h3></header>
-          <p class="competencia" data-pt="GROUP BY, agregações e HAVING" data-en="GROUP BY, aggregates and HAVING">GROUP BY, agregações e HAVING</p>
-          <dl>
-            <div><dt data-pt="Missão" data-en="Mission">Missão</dt><dd data-pt="Construir um resumo do acervo por setor." data-en="Build a summary of the collection by sector.">Construir um resumo do acervo por setor.</dd></div>
-            <div><dt data-pt="Evidência de domínio" data-en="Evidence of mastery">Evidência de domínio</dt><dd data-pt="Separar filtro de linhas de filtro de grupos e reconciliar totais." data-en="Tell row filters from group filters and reconcile totals.">Separar filtro de linhas de filtro de grupos e reconciliar totais.</dd></div>
-          </dl>
-          <pre class="sql" aria-label="SQL"><code>SELECT setor, SUM(valor) FROM pedidos GROUP BY setor HAVING COUNT(*) &gt; 3;</code></pre>
-        </article>
-      </li>
-      <li class="camara camara-dir" style="--i:5">
-        <article aria-labelledby="m06">
-          <header><span class="camara-n" aria-hidden="true">06</span><h3 id="m06" lang="en"><span class="visualmente-oculto" data-pt="Mundo 06: " data-en="World 06: ">Mundo 06: </span>Deep Query</h3></header>
-          <p class="competencia" data-pt="Subqueries, CTEs e funções de janela" data-en="Subqueries, CTEs and window functions">Subqueries, CTEs e funções de janela</p>
-          <dl>
-            <div><dt data-pt="Missão" data-en="Mission">Missão</dt><dd data-pt="Identificar os três pedidos de maior valor por setor, com regra de empate." data-en="Find the three highest-value orders per sector, with a tie-break rule.">Identificar os três pedidos de maior valor por setor, com regra de empate.</dd></div>
-            <div><dt data-pt="Evidência de domínio" data-en="Evidence of mastery">Evidência de domínio</dt><dd data-pt="Explicar o particionamento e preservar a granularidade original." data-en="Explain the partitioning and keep the original granularity.">Explicar o particionamento e preservar a granularidade original.</dd></div>
-          </dl>
-          <pre class="sql" aria-label="SQL"><code>WITH r AS (SELECT *, RANK() OVER (PARTITION BY setor ORDER BY valor DESC) AS n FROM pedidos) SELECT * FROM r WHERE n &lt;= 3;</code></pre>
-        </article>
-      </li>
-      <li class="estrato" aria-hidden="true"><span><span data-pt="Ato" data-en="Act">Ato</span> 03 · <span data-pt="Preservação" data-en="Preservation">Preservação</span></span></li>
-      <li class="camara camara-esq" style="--i:6">
-        <article aria-labelledby="m07">
-          <header><span class="camara-n" aria-hidden="true">07</span><h3 id="m07" lang="en"><span class="visualmente-oculto" data-pt="Mundo 07: " data-en="World 07: ">Mundo 07: </span>Blueprint</h3></header>
-          <p class="competencia" data-pt="Modelagem e normalização" data-en="Modelling and normalisation">Modelagem e normalização</p>
-          <dl>
-            <div><dt data-pt="Missão" data-en="Mission">Missão</dt><dd data-pt="Reorganizar um arquivo que repete endereço e nome em cada pedido." data-en="Reorganise a file that repeats name and address on every order.">Reorganizar um arquivo que repete endereço e nome em cada pedido.</dd></div>
-            <div><dt data-pt="Evidência de domínio" data-en="Evidence of mastery">Evidência de domínio</dt><dd data-pt="Separar entidades, definir relacionamentos e justificar restrições." data-en="Split entities, define relationships and justify constraints.">Separar entidades, definir relacionamentos e justificar restrições.</dd></div>
-          </dl>
-          <pre class="sql" aria-label="SQL"><code>ALTER TABLE pedidos ADD CONSTRAINT fk_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id);</code></pre>
-        </article>
-      </li>
-      <li class="camara camara-dir" style="--i:7">
-        <article aria-labelledby="m08">
-          <header><span class="camara-n" aria-hidden="true">08</span><h3 id="m08" lang="en"><span class="visualmente-oculto" data-pt="Mundo 08: " data-en="World 08: ">Mundo 08: </span>Integrity</h3></header>
-          <p class="competencia" data-pt="Transações, ACID e concorrência" data-en="Transactions, ACID and concurrency">Transações, ACID e concorrência</p>
-          <dl>
-            <div><dt data-pt="Missão" data-en="Mission">Missão</dt><dd data-pt="Transferir itens entre depósitos, simulando uma interrupção." data-en="Move items between storerooms while simulating an interruption.">Transferir itens entre depósitos, simulando uma interrupção.</dd></div>
-            <div><dt data-pt="Evidência de domínio" data-en="Evidence of mastery">Evidência de domínio</dt><dd data-pt="Demonstrar que a operação completa ou é revertida, sem saldo incoerente." data-en="Show that the operation completes or rolls back, never leaving an inconsistent balance.">Demonstrar que a operação completa ou é revertida, sem saldo incoerente.</dd></div>
-          </dl>
-          <pre class="sql" aria-label="SQL"><code>BEGIN; UPDATE depositos SET qtd = qtd - 10 WHERE id = 1; ROLLBACK;</code></pre>
-        </article>
-      </li>
-      <li class="camara camara-esq" style="--i:8">
-        <article aria-labelledby="m09">
-          <header><span class="camara-n" aria-hidden="true">09</span><h3 id="m09" lang="en"><span class="visualmente-oculto" data-pt="Mundo 09: " data-en="World 09: ">Mundo 09: </span>Index</h3></header>
-          <p class="competencia" data-pt="Índices e planos de consulta" data-en="Indexes and query plans">Índices e planos de consulta</p>
-          <dl>
-            <div><dt data-pt="Missão" data-en="Mission">Missão</dt><dd data-pt="Comparar caminhos de busca em um acervo de tamanho variável." data-en="Compare search paths in a collection of varying size.">Comparar caminhos de busca em um acervo de tamanho variável.</dd></div>
-            <div><dt data-pt="Evidência de domínio" data-en="Evidence of mastery">Evidência de domínio</dt><dd data-pt="Justificar um índice a partir do filtro e reconhecer o custo de escrita." data-en="Justify an index from the filter and recognise its write cost.">Justificar um índice a partir do filtro e reconhecer o custo de escrita.</dd></div>
-          </dl>
-          <pre class="sql" aria-label="SQL"><code>CREATE INDEX idx_pedidos_data ON pedidos(data); EXPLAIN QUERY PLAN SELECT * FROM pedidos WHERE data &gt; &#x27;2026-01-01&#x27;;</code></pre>
-        </article>
-      </li>
-      <li class="estrato" aria-hidden="true"><span><span data-pt="Ato" data-en="Act">Ato</span> 04 · <span data-pt="Expansão" data-en="Expansion">Expansão</span></span></li>
-      <li class="camara camara-dir" style="--i:9">
-        <article aria-labelledby="m10">
-          <header><span class="camara-n" aria-hidden="true">10</span><h3 id="m10" lang="en"><span class="visualmente-oculto" data-pt="Mundo 10: " data-en="World 10: ">Mundo 10: </span>Beyond SQL</h3></header>
-          <p class="competencia" data-pt="Modelos não relacionais e busca vetorial" data-en="Non-relational models and vector search">Modelos não relacionais e busca vetorial</p>
-          <dl>
-            <div><dt data-pt="Missão" data-en="Mission">Missão</dt><dd data-pt="Comparar registros flexíveis, tabelas e busca de documentos semelhantes." data-en="Compare flexible records, tables and similar-document search.">Comparar registros flexíveis, tabelas e busca de documentos semelhantes.</dd></div>
-            <div><dt data-pt="Evidência de domínio" data-en="Evidence of mastery">Evidência de domínio</dt><dd data-pt="Explicar a escolha do modelo e distinguir similaridade de igualdade." data-en="Explain the choice of model and tell similarity from equality.">Explicar a escolha do modelo e distinguir similaridade de igualdade.</dd></div>
-          </dl>
-          <pre class="sql" aria-label="SQL"><code>-- documento, grafo ou vetor? escolha e justifique</code></pre>
-        </article>
-      </li>
-    </ol>
-
-    <div class="tabela-envoltorio" id="vista-tabela" hidden>
-      <table class="tabela-ementa">
-        <caption data-pt="Ementa do Mole.sql em formato de tabela" data-en="Mole.sql syllabus as a table">Ementa do Mole.sql em formato de tabela</caption>
-        <thead>
-          <tr>
-            <th scope="col">#</th>
-            <th scope="col" data-pt="Mundo" data-en="World">Mundo</th>
-            <th scope="col" data-pt="Competência" data-en="Skill">Competência</th>
-            <th scope="col" data-pt="Missão" data-en="Mission">Missão</th>
-            <th scope="col" data-pt="Evidência de domínio" data-en="Evidence of mastery">Evidência de domínio</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>01</td><th scope="row" lang="en">Archive</th><td data-pt="Dados, registros, tipos e valores ausentes" data-en="Data, records, types and missing values">Dados, registros, tipos e valores ausentes</td><td data-pt="Catalogar amostras do acervo e distinguir texto, número, data e NULL." data-en="Catalogue samples from the archive and tell text, number, date and NULL apart.">Catalogar amostras do acervo e distinguir texto, número, data e NULL.</td><td data-pt="Classificar tipos e explicar por que NULL não equivale a zero." data-en="Classify types and explain why NULL is not the same as zero.">Classificar tipos e explicar por que NULL não equivale a zero.</td></tr>
-          <tr><td>02</td><th scope="row" lang="en">Chambers</th><td data-pt="Tabelas, chaves primárias e estrangeiras" data-en="Tables, primary and foreign keys">Tabelas, chaves primárias e estrangeiras</td><td data-pt="Criar duas câmaras, de habitantes e de pedidos, e escolher os identificadores." data-en="Build two chambers, residents and orders, and choose their identifiers.">Criar duas câmaras, de habitantes e de pedidos, e escolher os identificadores.</td><td data-pt="Encontrar registros órfãos e preservar a unicidade da chave." data-en="Find orphan records and keep the key unique.">Encontrar registros órfãos e preservar a unicidade da chave.</td></tr>
-          <tr><td>03</td><th scope="row" lang="en">Search</th><td data-pt="SELECT, WHERE, ORDER BY e projeção" data-en="SELECT, WHERE, ORDER BY and projection">SELECT, WHERE, ORDER BY e projeção</td><td data-pt="Recuperar os pedidos de um período e ordenar por valor." data-en="Retrieve the orders from a period and sort them by value.">Recuperar os pedidos de um período e ordenar por valor.</td><td data-pt="Retornar só as colunas e linhas pedidas, incluindo os limites de datas." data-en="Return only the requested columns and rows, date boundaries included.">Retornar só as colunas e linhas pedidas, incluindo os limites de datas.</td></tr>
-          <tr><td>04</td><th scope="row" lang="en">Relations</th><td data-pt="JOINs, cardinalidade e correspondências" data-en="JOINs, cardinality and matches">JOINs, cardinalidade e correspondências</td><td data-pt="Conectar habitantes e pedidos e prever a quantidade de linhas." data-en="Connect residents and orders and predict how many rows come back.">Conectar habitantes e pedidos e prever a quantidade de linhas.</td><td data-pt="Escolher INNER ou LEFT JOIN conforme a pergunta e explicar duplicações." data-en="Pick INNER or LEFT JOIN to fit the question and explain duplicates.">Escolher INNER ou LEFT JOIN conforme a pergunta e explicar duplicações.</td></tr>
-          <tr><td>05</td><th scope="row" lang="en">Aggregate</th><td data-pt="GROUP BY, agregações e HAVING" data-en="GROUP BY, aggregates and HAVING">GROUP BY, agregações e HAVING</td><td data-pt="Construir um resumo do acervo por setor." data-en="Build a summary of the collection by sector.">Construir um resumo do acervo por setor.</td><td data-pt="Separar filtro de linhas de filtro de grupos e reconciliar totais." data-en="Tell row filters from group filters and reconcile totals.">Separar filtro de linhas de filtro de grupos e reconciliar totais.</td></tr>
-          <tr><td>06</td><th scope="row" lang="en">Deep Query</th><td data-pt="Subqueries, CTEs e funções de janela" data-en="Subqueries, CTEs and window functions">Subqueries, CTEs e funções de janela</td><td data-pt="Identificar os três pedidos de maior valor por setor, com regra de empate." data-en="Find the three highest-value orders per sector, with a tie-break rule.">Identificar os três pedidos de maior valor por setor, com regra de empate.</td><td data-pt="Explicar o particionamento e preservar a granularidade original." data-en="Explain the partitioning and keep the original granularity.">Explicar o particionamento e preservar a granularidade original.</td></tr>
-          <tr><td>07</td><th scope="row" lang="en">Blueprint</th><td data-pt="Modelagem e normalização" data-en="Modelling and normalisation">Modelagem e normalização</td><td data-pt="Reorganizar um arquivo que repete endereço e nome em cada pedido." data-en="Reorganise a file that repeats name and address on every order.">Reorganizar um arquivo que repete endereço e nome em cada pedido.</td><td data-pt="Separar entidades, definir relacionamentos e justificar restrições." data-en="Split entities, define relationships and justify constraints.">Separar entidades, definir relacionamentos e justificar restrições.</td></tr>
-          <tr><td>08</td><th scope="row" lang="en">Integrity</th><td data-pt="Transações, ACID e concorrência" data-en="Transactions, ACID and concurrency">Transações, ACID e concorrência</td><td data-pt="Transferir itens entre depósitos, simulando uma interrupção." data-en="Move items between storerooms while simulating an interruption.">Transferir itens entre depósitos, simulando uma interrupção.</td><td data-pt="Demonstrar que a operação completa ou é revertida, sem saldo incoerente." data-en="Show that the operation completes or rolls back, never leaving an inconsistent balance.">Demonstrar que a operação completa ou é revertida, sem saldo incoerente.</td></tr>
-          <tr><td>09</td><th scope="row" lang="en">Index</th><td data-pt="Índices e planos de consulta" data-en="Indexes and query plans">Índices e planos de consulta</td><td data-pt="Comparar caminhos de busca em um acervo de tamanho variável." data-en="Compare search paths in a collection of varying size.">Comparar caminhos de busca em um acervo de tamanho variável.</td><td data-pt="Justificar um índice a partir do filtro e reconhecer o custo de escrita." data-en="Justify an index from the filter and recognise its write cost.">Justificar um índice a partir do filtro e reconhecer o custo de escrita.</td></tr>
-          <tr><td>10</td><th scope="row" lang="en">Beyond SQL</th><td data-pt="Modelos não relacionais e busca vetorial" data-en="Non-relational models and vector search">Modelos não relacionais e busca vetorial</td><td data-pt="Comparar registros flexíveis, tabelas e busca de documentos semelhantes." data-en="Compare flexible records, tables and similar-document search.">Comparar registros flexíveis, tabelas e busca de documentos semelhantes.</td><td data-pt="Explicar a escolha do modelo e distinguir similaridade de igualdade." data-en="Explain the choice of model and tell similarity from equality.">Explicar a escolha do modelo e distinguir similaridade de igualdade.</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <aside class="projeto-final">
-      <h3 data-pt="Projeto final" data-en="Final project">Projeto final</h3>
-      <p data-pt="Projetar o acervo de uma comunidade: modelo relacional, dicionário de dados, consultas para três perguntas, verificações de integridade e uma comparação justificada com um modelo não relacional." data-en="Design a community's collection: a relational model, a data dictionary, queries for three questions, integrity checks and a reasoned comparison with a non-relational model.">Projetar o acervo de uma comunidade: modelo relacional, dicionário de dados, consultas para três perguntas, verificações de integridade e uma comparação justificada com um modelo não relacional.</p>
-    </aside>
-  </section>
-
-  <section id="missao" class="envelope secao" aria-labelledby="t-missao">
-    <h2 id="t-missao"><small data-pt="Como funciona" data-en="How it works">Como funciona</small><span data-pt="Prever antes de cavar" data-en="Predict before you dig">Prever antes de cavar</span></h2>
-    <p class="intro" data-pt="Toda missão segue o mesmo ciclo. Você registra uma previsão antes de ver o resultado real, e o feedback mostra em que etapa o raciocínio se desviou, não só uma nota." data-en="Every mission follows the same loop. You record a prediction before seeing the real result, and feedback shows where your reasoning drifted, not just a score.">Toda missão segue o mesmo ciclo. Você registra uma previsão antes de ver o resultado real, e o feedback mostra em que etapa o raciocínio se desviou, não só uma nota.</p>
-    <ol class="ciclo">
-      <li><span class="ciclo-n">1</span><b data-pt="Receber a pergunta" data-en="Get the question">Receber a pergunta</b><span data-pt="Luma traz um pedido do arquivo." data-en="Luma brings a request from the archive.">Luma traz um pedido do arquivo.</span></li>
-      <li><span class="ciclo-n">2</span><b data-pt="Inspecionar" data-en="Inspect">Inspecionar</b><span data-pt="Olhar tabelas, colunas e chaves." data-en="Look at tables, columns and keys.">Olhar tabelas, colunas e chaves.</span></li>
-      <li><span class="ciclo-n">3</span><b data-pt="Prever" data-en="Predict">Prever</b><span data-pt="Quantas linhas? Quais valores?" data-en="How many rows? Which values?">Quantas linhas? Quais valores?</span></li>
-      <li><span class="ciclo-n">4</span><b data-pt="Consultar" data-en="Query">Consultar</b><span data-pt="Montar com blocos ou escrever SQL de verdade." data-en="Build with blocks or write real SQL.">Montar com blocos ou escrever SQL de verdade.</span></li>
-      <li><span class="ciclo-n">5</span><b data-pt="Comparar" data-en="Compare">Comparar</b><span data-pt="Confrontar resultado e previsão e explicar a diferença." data-en="Hold the result up to your prediction and explain the gap.">Confrontar resultado e previsão e explicar a diferença.</span></li>
-    </ol>
-    <ul class="principios">
-      <li data-pt="Pistas graduais: primeiro uma pergunta, depois onde olhar, por fim um exemplo comentado." data-en="Graded hints: first a question, then where to look, finally an annotated example.">Pistas graduais: primeiro uma pergunta, depois onde olhar, por fim um exemplo comentado.</li>
-      <li data-pt="Refazer nunca custa progresso, e soluções alternativas válidas são aceitas." data-en="Retrying never costs progress, and valid alternative solutions are accepted.">Refazer nunca custa progresso, e soluções alternativas válidas são aceitas.</li>
-      <li data-pt="Modo tabela equivalente ao mapa, navegação por teclado e nada que dependa só de cor." data-en="A table mode equivalent to the map, keyboard navigation and nothing that relies on colour alone.">Modo tabela equivalente ao mapa, navegação por teclado e nada que dependa só de cor.</li>
-    </ul>
-  </section>
-
-  <section id="personagens" class="envelope secao" aria-labelledby="t-personagens">
-    <h2 id="t-personagens"><small data-pt="Personagens" data-en="Characters">Personagens</small><span data-pt="Quem vive nas câmaras" data-en="Who lives in the chambers">Quem vive nas câmaras</span></h2>
-    <div class="elenco">
-      <article class="personagem">
-        <svg class="retrato" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#4a3a2c" stroke="rgba(199,155,88,.35)" stroke-width="2"/><use href="#toupeira" x="4" y="26" width="112" height="80"/></svg>
-        <h3>Mole</h3>
-        <p class="papel" data-pt="Guia exploradora" data-en="Explorer guide">Guia exploradora</p>
-        <p data-pt="Faz perguntas sobre chaves e relações e cava junto com você." data-en="Asks about keys and relationships and digs alongside you.">Faz perguntas sobre chaves e relações e cava junto com você.</p>
-      </article>
-      <article class="personagem">
-        <svg class="retrato" viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="60" cy="60" r="56" fill="#4a3a2c" stroke="rgba(199,155,88,.35)" stroke-width="2"/>
-          <g class="pagina"><rect x="30" y="34" width="60" height="52" rx="6" fill="#F4EDE0"/>
-          <path d="M60 36 v48" stroke="#A07B54" stroke-width="3"/>
-          <path d="M38 48 h16 M38 58 h16 M38 68 h12 M66 48 h16 M66 58 h16 M66 68 h12" stroke="#A07B54" stroke-width="3" stroke-linecap="round"/></g>
-        </svg>
-        <h3>Luma</h3>
-        <p class="papel" data-pt="Arquivista" data-en="Archivist">Arquivista</p>
-        <p data-pt="Apresenta os pedidos de informação e confere se a resposta tem o significado certo." data-en="Brings the information requests and checks the answer means the right thing.">Apresenta os pedidos de informação e confere se a resposta tem o significado certo.</p>
-      </article>
-      <article class="personagem">
-        <svg class="retrato" viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="60" cy="60" r="56" fill="#4a3a2c" stroke="rgba(199,155,88,.35)" stroke-width="2"/>
-          <g class="chave"><circle cx="46" cy="60" r="16" fill="none" stroke="#C79B58" stroke-width="7"/>
-          <path d="M62 60 h32 M84 60 v12 M92 60 v9" stroke="#C79B58" stroke-width="7" stroke-linecap="round"/></g>
-        </svg>
-        <h3>Flint</h3>
-        <p class="papel" data-pt="Guardião das câmaras" data-en="Keeper of the chambers">Guardião das câmaras</p>
-        <p data-pt="Avisa sobre registros órfãos, duplicidades e operações inconsistentes." data-en="Warns about orphan records, duplicates and inconsistent operations.">Avisa sobre registros órfãos, duplicidades e operações inconsistentes.</p>
-      </article>
-    </div>
-  </section>
-
-  <section id="status" class="envelope secao" aria-labelledby="t-status">
-    <h2 id="t-status"><small data-pt="Situação" data-en="Status">Situação</small><span data-pt="O primeiro túnel já está aberto" data-en="The first tunnel is open">O primeiro túnel já está aberto</span></h2>
-    <p class="intro" data-pt="O primeiro protótipo tem três laboratórios, com acervos pequenos e resultados previsíveis, rodando SQL de verdade direto no navegador, sem instalar nada e sem precisar de conta. Os três já podem ser jogados: seis missões, do primeiro SELECT às junções." data-en="The first prototype has three labs with small collections and predictable results, running real SQL right in the browser, with nothing to install and no account needed. All three are playable now: six missions, from the first SELECT to joins.">O primeiro protótipo tem três laboratórios, com acervos pequenos e resultados previsíveis, rodando SQL de verdade direto no navegador, sem instalar nada e sem precisar de conta. Os três já podem ser jogados: seis missões, do primeiro SELECT às junções.</p>
-    <h3 class="aulas-titulo" data-pt="Aulas grátis de SQL, uma por missão" data-en="Free SQL lessons, one per mission">Aulas grátis de SQL, uma por missão</h3>
-    <ol class="labs aulas">
+<header id="topo" class="topo"></header>
+<main id="app" tabindex="-1">
+  <div class="envelope carregando">
+    <h1>Mole.sql: curso de SQL grátis, jogando</h1>
+    <p>Aprenda bancos de dados e SQL do zero, com um banco de verdade rodando no navegador. Abrindo as câmaras…</p>
+    <h2>Aulas grátis de SQL</h2>
+    <ol class="aulas-estaticas">
 <!-- seo:aulas -->
       <li><b data-pt="Tabelas e chaves" data-en="Tables and keys">Tabelas e chaves</b><span class="aulas-lab"><a href="aulas/select-e-null/" data-pt="SELECT e NULL em SQL" data-en="SELECT and NULL in SQL">SELECT e NULL em SQL</a><a href="aulas/chave-primaria-e-estrangeira/" data-pt="Chave primária e chave estrangeira em SQL" data-en="Primary and foreign keys in SQL">Chave primária e chave estrangeira em SQL</a></span></li>
       <li><b data-pt="Filtros e ordenação" data-en="Filters and sorting">Filtros e ordenação</b><span class="aulas-lab"><a href="aulas/where-between-order-by/" data-pt="WHERE, BETWEEN e ORDER BY em SQL" data-en="WHERE, BETWEEN and ORDER BY in SQL">WHERE, BETWEEN e ORDER BY em SQL</a><a href="aulas/and-or-like-limit/" data-pt="AND, OR, LIKE e LIMIT em SQL" data-en="AND, OR, LIKE and LIMIT in SQL">AND, OR, LIKE e LIMIT em SQL</a></span></li>
       <li><b data-pt="JOINs e cardinalidade" data-en="JOINs and cardinality">JOINs e cardinalidade</b><span class="aulas-lab"><a href="aulas/join-left-join-group-by/" data-pt="JOIN, LEFT JOIN e GROUP BY em SQL" data-en="JOIN, LEFT JOIN and GROUP BY in SQL">JOIN, LEFT JOIN e GROUP BY em SQL</a><a href="aulas/relacao-muitos-para-muitos/" data-pt="Relação muitos para muitos (N:N) em SQL" data-en="Many-to-many (N:N) relationships in SQL">Relação muitos para muitos (N:N) em SQL</a></span></li>
 <!-- /seo:aulas -->
     </ol>
-    <p><a class="botao primario" href="jogar/" data-pt="Jogar agora" data-en="Play now">Jogar agora</a></p>
-    <p class="nota" data-pt="Ementa conceitual, baseada no GDD v1.0. Pode mudar depois dos testes com estudantes." data-en="Conceptual syllabus based on GDD v1.0. It may change after testing with learners.">Ementa conceitual, baseada no GDD v1.0. Pode mudar depois dos testes com estudantes.</p>
-  </section>
-  </main>
-
-  <footer class="rodape">
-    <div class="envelope rodape-linha">
-      <p><a href="/code-fauna/">Code Fauna</a> · <span lang="en">Different worlds. Different languages. One journey.</span></p>
-      <p><a href="https://github.com/YUCAVALCANTE/mole-sql" data-pt="Código no GitHub" data-en="Code on GitHub">Código no GitHub</a> · <span data-pt="Gratuito e open source" data-en="Free and open source">Gratuito e open source</span> · <a href="https://github.com/YUCAVALCANTE/mole-sql#licenças" data-pt="Licenças" data-en="Licences">Licenças</a></p>
-      <p><a href="/code-fauna/privacidade/" data-pt="Privacidade" data-en="Privacy">Privacidade</a> · <a href="/code-fauna/termos/" data-pt="Termos de uso" data-en="Terms of use">Termos de uso</a></p>
-    </div>
-  </footer>
-</div>
-
-<script src="js/i18n.js?v=2"></script>
-<script src="js/site.js?v=2"></script>
+    <p><a href="ementa/">Ementa completa do curso</a></p>
+    <noscript><p>O jogo precisa de JavaScript ligado. / The game needs JavaScript enabled.</p></noscript>
+  </div>
+</main>
+<div id="anuncio" class="visualmente-oculto" aria-live="polite"></div>
+<script type="module" src="js/jogo/app.js"></script>
 </body>
 </html>

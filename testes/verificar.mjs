@@ -4,7 +4,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = readFileSync(join(raiz, 'index.html'), 'utf8');
+const html = readFileSync(join(raiz, 'ementa', 'index.html'), 'utf8');
 const falhas = [];
 const checar = (ok, msg) => { if (!ok) falhas.push(msg); };
 
@@ -26,8 +26,16 @@ for (const m of mundos) checar(html.includes(`<th scope="row" lang="en">${m}</th
 // 3. Arquivos locais citados existem.
 for (const m of html.matchAll(/(?:href|src)="([^"#:?]+)(?:\?[^"]*)?"/g)) {
   const caminho = m[1];
-  if (caminho.startsWith('/') || caminho === './') continue;
-  checar(existsSync(join(raiz, caminho)), `arquivo citado não existe: ${caminho}`);
+  if (caminho.startsWith('/') || caminho === '../') continue;
+  checar(existsSync(join(raiz, 'ementa', caminho)), `arquivo citado não existe: ${caminho}`);
+}
+// 3b. A raiz abre o jogo e /jogar/ só redireciona para ela; os arquivos citados pela raiz existem.
+const jogo = readFileSync(join(raiz, 'index.html'), 'utf8');
+checar(jogo.includes('js/jogo/app.js'), 'a raiz não abre o jogo');
+checar(readFileSync(join(raiz, 'jogar', 'index.html'), 'utf8').includes('redireciona.js'), '/jogar/ não redireciona para a raiz');
+for (const m of jogo.matchAll(/(?:href|src)="([^"#:?]+)(?:\?[^"]*)?"/g)) {
+  if (m[1].startsWith('/')) continue;
+  checar(existsSync(join(raiz, m[1])), `arquivo citado pela raiz não existe: ${m[1]}`);
 }
 
 // 4. Manifest válido e ícones presentes.
