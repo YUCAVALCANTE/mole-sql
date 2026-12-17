@@ -165,8 +165,8 @@ function blocoAulas(pre = '') {
 
 function sitemap() {
   const urls = [
-    `  <url>\n    <loc>${SITE}</loc>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${SITE}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${SITE}?lang=en"/>\n    <lastmod>${HOJE}</lastmod>\n  </url>`,
-    `  <url>\n    <loc>${SITE}ementa/</loc>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${SITE}ementa/"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${SITE}ementa/?lang=en"/>\n    <lastmod>${HOJE}</lastmod>\n  </url>`,
+    `  <url>\n    <loc>${SITE}</loc>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${SITE}"/>\n    <lastmod>${HOJE}</lastmod>\n  </url>`,
+    `  <url>\n    <loc>${SITE}ementa/</loc>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${SITE}ementa/"/>\n    <lastmod>${HOJE}</lastmod>\n  </url>`,
     ...ordem.map(id => `  <url>\n    <loc>${SITE}aulas/${missoes[id].seo.slug}/</loc>\n    <lastmod>${HOJE}</lastmod>\n  </url>`),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
