@@ -157,14 +157,18 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
   }
 
   async function mostrar(i) {
-    passo = i;
-    E.salvarPasso(id, i);
-    atualizarPassos();
     const et = etapas[i];
+    // A transferência com esquema próprio reabre o banco. Isso acontece antes de trocar a etapa:
+    // enquanto o banco reabre, a etapa anterior sai da tela, e nada dela pode ser executado no banco novo.
     if (et.transferencia && et.esquema && !banco.esquema.includes(et.esquema)) {
+      limpar(barra);
+      limpar(area).append(h('p', { class: 'small', role: 'status' }, t('carregandoBanco')));
       await banco.abrir(esquemaCompleto(def, true));
       await recarregarPainel();
     }
+    passo = i;
+    E.salvarPasso(id, i);
+    atualizarPassos();
     let pistaMax = 0, demo = false;
     const ret = h('div', { class: 'retorno-area', 'aria-live': 'polite' });
     const seguir = h('button', { class: 'btn primario grande', type: 'button', hidden: true, onclick: () => { som('cavar'); i + 1 < etapas.length ? mostrar(i + 1) : terminar(); } }, t('seguir'), ' ›');
