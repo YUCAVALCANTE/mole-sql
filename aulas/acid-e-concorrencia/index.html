@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/missoes/estoque-sem-furo.json. Não edite à mão. -->
+<title>ACID e concorrência em SQL: aula grátis · Mole.sql</title>
+<meta name="description" content="Evite a atualização perdida, ache furos entre estoque e movimentos e grave mudanças relacionadas na mesma transação. Com SQL de verdade.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/acid-e-concorrencia/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="ACID e concorrência em SQL: aula grátis · Mole.sql">
+<meta property="og:description" content="Evite a atualização perdida, ache furos entre estoque e movimentos e grave mudanças relacionadas na mesma transação. Com SQL de verdade.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/acid-e-concorrencia/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "ACID e concorrência em SQL: aula grátis",
+  "description": "Evite a atualização perdida, ache furos entre estoque e movimentos e grave mudanças relacionadas na mesma transação. Com SQL de verdade.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/acid-e-concorrencia/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Iniciante",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "ACID e concorrência",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <span data-pt="Laboratório 7" data-en="Lab 7">Laboratório 7</span>: <span data-pt="Integridade e transações" data-en="Integrity and transactions">Integridade e transações</span></nav>
+  <h1 data-pt="ACID e concorrência em SQL: aula grátis" data-en="ACID and concurrency in SQL: free lesson">ACID e concorrência em SQL: aula grátis</h1>
+  <p class="lead" data-pt="Evite a atualização perdida, ache furos entre estoque e movimentos e grave mudanças relacionadas na mesma transação. Com SQL de verdade." data-en="Avoid the lost update, find holes between stock and movements and save related changes in the same transaction. With real SQL.">Evite a atualização perdida, ache furos entre estoque e movimentos e grave mudanças relacionadas na mesma transação. Com SQL de verdade.</p>
+  <p class="cta"><a class="botao" href="../../#/licao/estoque-sem-furo">▶ <span data-pt="Jogar a missão “O estoque sem furo”" data-en="Play the mission “The stock with no holes”">Jogar a missão “O estoque sem furo”</span></a></p>
+  <p class="nota"><span data-pt="Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador." data-en="Free, nothing to install and no account: the database runs in your browser.">Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador.</span></p>
+
+  <section aria-labelledby="t-ideia">
+    <h2 id="t-ideia"><span data-pt="A ideia" data-en="The idea">A ideia</span></h2>
+    <p><span data-pt="Integridade é o acervo continuar verdadeiro mesmo com muita gente mexendo. Duas ideias ajudam. Primeiro, atualize a partir do valor atual (quantidade = quantidade - 1), num comando só, em vez de ler, calcular fora e gravar um número fixo: se duas pessoas gravarem ao mesmo tempo, uma apaga a outra. Segundo, mudanças que andam juntas (registrar o movimento e mexer no estoque) vão na mesma transação." data-en="Integrity means the archive stays true even with many people changing it. Two ideas help. First, update from the current value (quantidade = quantidade - 1), in a single command, instead of reading, calculating elsewhere and writing a fixed number: if two people write at the same time, one erases the other. Second, changes that go together (recording the movement and changing the stock) go in the same transaction.">Integridade é o acervo continuar verdadeiro mesmo com muita gente mexendo. Duas ideias ajudam. Primeiro, atualize a partir do valor atual (quantidade = quantidade - 1), num comando só, em vez de ler, calcular fora e gravar um número fixo: se duas pessoas gravarem ao mesmo tempo, uma apaga a outra. Segundo, mudanças que andam juntas (registrar o movimento e mexer no estoque) vão na mesma transação.</span></p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>SELECT e.item, e.quantidade, SUM(m.delta) FROM estoque e JOIN movimentos m ON m.item = e.item GROUP BY e.item;</code></pre>
+    <p><span data-pt="Para cada item, o estoque e a soma dos movimentos lado a lado. Onde os dois números diferem, há um furo." data-en="For each item, the stock and the sum of movements side by side. Where the two numbers differ, there&#39;s a hole.">Para cada item, o estoque e a soma dos movimentos lado a lado. Onde os dois números diferem, há um furo.</span></p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica na missão" data-en="What you practise in the mission">O que você pratica na missão</span></h2>
+    <p><span data-pt="Luma mantém duas câmaras que precisam concordar: o estoque, com quanto há de cada item, e os movimentos, com cada entrada e saída. Se as duas discordam, alguém tirou algo sem registrar." data-en="Luma keeps two chambers that must agree: the stock, with how much of each item there is, and the movements, with every entry and exit. If they disagree, someone took something without recording it.">Luma mantém duas câmaras que precisam concordar: o estoque, com quanto há de cada item, e os movimentos, com cada entrada e saída. Se as duas discordam, alguém tirou algo sem registrar.</span></p>
+    <ol class="etapas">
+        <li><b data-pt="Etapa 1" data-en="Step 1">Etapa 1</b> <span data-pt="Qual destes comandos tira uma corda do estoque sem risco de apagar a retirada de outra pessoa?" data-en="Which of these commands takes a rope from the stock with no risk of erasing someone else&#39;s withdrawal?">Qual destes comandos tira uma corda do estoque sem risco de apagar a retirada de outra pessoa?</span></li>
+        <li><b data-pt="Etapa 2" data-en="Step 2">Etapa 2</b> <span data-pt="Ache o furo: quais itens têm estoque diferente da soma dos movimentos? Mostre o item, o estoque e a soma." data-en="Find the hole: which items have stock different from the sum of movements? Show the item, the stock and the sum.">Ache o furo: quais itens têm estoque diferente da soma dos movimentos? Mostre o item, o estoque e a soma.</span></li>
+        <li><b data-pt="Etapa 3" data-en="Step 3">Etapa 3</b> <span data-pt="Retire 3 velas do jeito certo: numa transação, registre o movimento (-3) e baixe o estoque." data-en="Take out 3 candles the right way: in a transaction, record the movement (-3) and lower the stock.">Retire 3 velas do jeito certo: numa transação, registre o movimento (-3) e baixe o estoque.</span></li>
+        <li><b data-pt="Etapa 4" data-en="Step 4">Etapa 4</b> <span data-pt="Tente tirar 3 lanternas, que só têm 2 no estoque." data-en="Try to take out 3 lanterns, which only have 2 in stock.">Tente tirar 3 lanternas, que só têm 2 no estoque.</span></li>
+        <li><b data-pt="Transferência" data-en="Transfer">Transferência</b> <span data-pt="Feche o furo da lanterna: registre o movimento que faltou (-1), sem mexer no estoque." data-en="Close the lantern&#39;s hole: record the missing movement (-1), without touching the stock.">Feche o furo da lanterna: registre o movimento que faltou (-1), sem mexer no estoque.</span></li>
+    </ol>
+    <p><span data-pt="Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português." data-en="Every query is checked by its result: any solution that returns the right rows counts. Before running, you predict how many rows will come back; hints come in three steps and every error is explained.">Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas da missão" data-en="Tables in this mission">Tabelas da missão</span></h2>
+    <ul>
+        <li><code>estoque</code>: <span data-pt="quanto existe de cada item; nunca negativo" data-en="how much of each item exists; never negative">quanto existe de cada item; nunca negativo</span></li>
+        <li><code>movimentos</code>: <span data-pt="cada entrada (positivo) e saída (negativo) de item" data-en="each entry (positive) and exit (negative) of an item">cada entrada (positivo) e saída (negativo) de item</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/licao/estoque-sem-furo">▶ <span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../transacoes-commit-rollback/">← <span data-pt="Transações em SQL: BEGIN, COMMIT e ROLLBACK" data-en="SQL transactions: BEGIN, COMMIT and ROLLBACK">Transações em SQL: BEGIN, COMMIT e ROLLBACK</span></a>
+    <a href="../indices-em-sql/"><span data-pt="Índices em SQL e EXPLAIN QUERY PLAN: aula grátis" data-en="SQL indexes and EXPLAIN QUERY PLAN: free lesson">Índices em SQL e EXPLAIN QUERY PLAN: aula grátis</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=1"></script>
+</body>
+</html>

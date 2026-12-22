@@ -8,7 +8,7 @@ Jogo gratuito e open source da [Code Fauna](https://yucavalcante.com/code-fauna/
 
 ## Situação
 
-Em desenvolvimento. O endereço principal, [yucavalcante.com/mole-sql/](https://yucavalcante.com/mole-sql/), abre o jogo; a ementa (10 mundos em 4 atos) fica em [`/ementa/`](https://yucavalcante.com/mole-sql/ementa/) e o endereço antigo `/jogar/` redireciona para o jogo. O MVP do GDD está jogável: as câmaras 01 a 04, com seis missões (tabelas e chaves; filtros e ordenação; JOINs e cardinalidade).
+Completo. O endereço principal, [yucavalcante.com/mole-sql/](https://yucavalcante.com/mole-sql/), abre o jogo; a ementa (10 mundos em 4 atos) fica em [`/ementa/`](https://yucavalcante.com/mole-sql/ementa/) e o endereço antigo `/jogar/` redireciona para o jogo. Os 10 mundos do GDD e o projeto final estão jogáveis: 19 missões em 10 laboratórios (tabelas e chaves; filtros e ordenação; JOINs e cardinalidade; GROUP BY e HAVING; subconsultas, CTEs e janelas; normalização e restrições; transações e integridade; índices e planos; JSON e busca vetorial; projeto final "O acervo da comunidade").
 
 ## Como o jogo funciona
 
@@ -16,7 +16,7 @@ Em desenvolvimento. O endereço principal, [yucavalcante.com/mole-sql/](https://
 - **Correção pelo resultado:** a consulta de quem joga é comparada com uma consulta de referência rodada num banco limpo. Vale qualquer solução que traga as mesmas linhas e colunas (apelidos com `AS` valem); a ordem só conta quando o pedido fala em ordenar.
 - **Missão:** pedido de um personagem, painel das câmaras (tabelas, colunas, chaves e dados), previsão antes de rodar, editor, resultado, retorno explicado e pistas em três degraus (pergunta, onde olhar, exemplo comentado). Toda missão termina com uma transferência: um pedido parecido, sem copiar.
 - **A toca (tela inicial):** um corte de terra com a câmara do arquivo, onde Mole, Luma e Flint vivem: respiram, piscam, olham para o ponteiro e reagem quando alguém os cutuca. Na primeira visita, o Mole fala três frases curtas e o botão "Começar a jornada" leva direto à primeira lição; depois, a toca mostra XP, nível de escavador, sequência de dias e a próxima missão.
-- **Mapa da toca:** cada mundo do curso é uma câmara, cada vez mais funda (−2 m a −20 m), agrupada nos quatro atos do GDD. Um túnel liga a superfície às câmaras já abertas, o Mole aparece cavando na câmara atual, as missões são fichas e as câmaras 05 a 10 aparecem soterradas ("em breve"). As missões abrem em ordem.
+- **Mapa da toca:** cada mundo do curso é uma câmara, cada vez mais funda (−2 m a −22 m), agrupada nos quatro atos do GDD. Um túnel liga a superfície às câmaras já abertas, o Mole aparece cavando na câmara atual, as missões são fichas e a última câmara, marcada com uma estrela, é o projeto final. As missões abrem em ordem; o "Já sei um pouco" faz 2 perguntas por câmara e para na primeira que a pessoa ainda não domina.
 - **"Já sei um pouco":** oito perguntas (duas por câmara). Acertar as duas de uma câmara libera a câmara inteira, até o primeiro erro.
 - **Tela focada:** lição, missão, revisão e o teste acima tomam a tela inteira, com "< Code Fauna", ✕ para o mapa, barra de progresso, botão de som e o botão principal preso embaixo. Ao fechar a última missão de uma câmara, o Mole comemora e mostra o que a pessoa aprendeu.
 - **Sons:** curtos, sintetizados no navegador (Web Audio, nenhum arquivo baixado), só tocam depois do primeiro clique e desligam no botão de som ou nos ajustes.
@@ -25,7 +25,7 @@ Em desenvolvimento. O endereço principal, [yucavalcante.com/mole-sql/](https://
 - **Conquistas:** uma por laboratório, mais prever bem as linhas (10 previsões certas), transferir sem pista (3 vezes) e revisar em 3 dias diferentes. Marcam competências; não liberam nada.
 - **Progresso** no `localStorage`, com retomada da etapa em que a pessoa parou.
 - **Conta opcional da Code Fauna** (Google, GitHub ou Microsoft, pelo Supabase com PKCE): a mesma dos outros jogos. Salva o progresso na tabela `progresso_sql` (esquema em [`supabase/esquema.sql`](supabase/esquema.sql)) e permite baixar os dados ou apagar a conta. A biblioteca do Supabase só carrega quando a pessoa abre "Entrar" ou já tem sessão: quem não entra não faz nenhuma requisição de conta.
-- **Certificado** ao concluir as seis missões. Com a conta, sai com código `CF-MSQ-…` e QR code, emitido pelo banco depois de conferir o progresso (base comum do hub, `docs/certificados.md`), e qualquer pessoa confere em yucavalcante.com/code-fauna/validar/. Sem conta, pode ser impresso, mas sem código.
+- **Certificado** ao concluir as 19 missões (as 18 das câmaras e o projeto final). Com a conta, sai com código `CF-MSQ-…` e QR code, emitido pelo banco depois de conferir o progresso (base comum do hub, `docs/certificados.md`), e qualquer pessoa confere em yucavalcante.com/code-fauna/validar/. Sem conta, pode ser impresso, mas sem código.
 - **Métricas anônimas e opcionais** (tabela `eventos`, jogo `sql`): início, etapas certas ou erradas e o tipo de erro, para melhorar as missões. Sem nome, conta, IP ou identificador, e nunca o SQL digitado. Desligadas no localhost, com "Não rastrear" ou Global Privacy Control, ou pelo ajuste "Métricas anônimas".
 
 ## Estrutura do jogo

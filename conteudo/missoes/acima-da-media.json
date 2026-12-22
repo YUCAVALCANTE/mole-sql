@@ -1,0 +1,245 @@
+{
+  "seo": {
+    "slug": "subconsulta-e-cte",
+    "titulo": {
+      "pt": "Subconsulta e CTE (WITH) em SQL: aula grátis",
+      "en": "Subqueries and CTEs (WITH) in SQL: free lesson"
+    },
+    "descricao": {
+      "pt": "Compare cada linha com uma média calculada pelo banco, use WITH para quebrar a pergunta em passos e escreva uma subconsulta correlacionada.",
+      "en": "Compare each row with an average the database computes, use WITH to split the question into steps and write a correlated subquery."
+    }
+  },
+  "id": "acima-da-media",
+  "laboratorio": "profundas",
+  "mundo": "06 Deep Query",
+  "titulo": {
+    "pt": "Acima da média",
+    "en": "Above average"
+  },
+  "quem": "luma",
+  "abertura": {
+    "pt": "Luma quer saber quais pedidos fogem do comum. Mas \"comum\" é uma conta: primeiro é preciso calcular a média, e só depois comparar cada pedido com ela.",
+    "en": "Luma wants to know which orders stand out. But \"usual\" is a calculation: first you need the average, and only then compare each order with it."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "Uma subconsulta é um SELECT dentro de outro, entre parênteses. Quando ela devolve um valor só, como (SELECT AVG(valor) FROM pedidos), pode entrar num WHERE como se fosse um número. Uma CTE (WITH nome AS (...)) dá nome a um resultado intermediário, para usar logo abaixo como se fosse uma tabela. As duas servem para quebrar uma pergunta difícil em passos.",
+      "en": "A subquery is a SELECT inside another, in parentheses. When it returns a single value, like (SELECT AVG(valor) FROM pedidos), it can go in a WHERE as if it were a number. A CTE (WITH name AS (...)) names an intermediate result so you can use it right below as if it were a table. Both help break a hard question into steps."
+    },
+    "exemplo": {
+      "sql": "SELECT item, valor FROM pedidos WHERE valor > (SELECT AVG(valor) FROM pedidos);",
+      "explicacao": {
+        "pt": "A subconsulta calcula 18,7 uma vez, e o WHERE compara cada pedido com esse número.",
+        "en": "The subquery computes 18.7 once, and the WHERE compares each order with that number."
+      }
+    },
+    "confira": {
+      "pergunta": {
+        "pt": "O que (SELECT AVG(valor) FROM pedidos) devolve?",
+        "en": "What does (SELECT AVG(valor) FROM pedidos) return?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Uma tabela com a média de cada pedido",
+            "en": "A table with each order's average"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Sem GROUP BY, a agregação resume a tabela inteira numa linha só.",
+            "en": "With no GROUP BY, the aggregate summarises the whole table into a single row."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Um valor só: a média geral",
+            "en": "A single value: the overall average"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Por ser um valor só, dá para comparar com valor > (...).",
+            "en": "Right. Being a single value, it can be compared with valor > (...)."
+          }
+        }
+      ]
+    }
+  },
+  "tabelas": {
+    "pedidos": {
+      "pt": "os pedidos do armazém, por setor",
+      "en": "the storeroom's orders, by sector"
+    }
+  },
+  "esquema": "CREATE TABLE pedidos (id INTEGER PRIMARY KEY, setor TEXT, item TEXT, valor REAL);\nINSERT INTO pedidos VALUES (1, 'Norte', 'lanterna', 30), (2, 'Norte', 'corda', 12), (3, 'Sul', 'pá', 25), (4, 'Norte', 'óleo', 8), (5, 'Leste', 'mapa', 18), (6, 'Sul', 'vela', 6), (7, 'Norte', 'picareta', 44), (8, 'Leste', 'cesto', 15), (9, 'Sul', 'corda', 20), (10, 'Oeste', 'balde', 9);",
+  "etapas": [
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": {
+        "pt": "Quais pedidos têm valor acima da média geral? Mostre id, item e valor.",
+        "en": "Which orders are above the overall average value? Show id, item and value."
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "A média é 18,7. Quantos pedidos passam dela?",
+          "en": "The average is 18.7. How many orders are above it?"
+        },
+        "resposta": 4
+      },
+      "padroes": [
+        {
+          "re": "18[.,]7",
+          "fb": {
+            "pt": "Escrever 18,7 à mão só vale para hoje. Calcule a média com uma subconsulta.",
+            "en": "Typing 18.7 by hand only works today. Compute the average with a subquery."
+          }
+        }
+      ],
+      "gabarito": "SELECT id, item, valor FROM pedidos WHERE valor > (SELECT AVG(valor) FROM pedidos);",
+      "pistas": [
+        {
+          "pt": "Você sabe a média de cabeça? Deixe o banco calcular.",
+          "en": "Do you know the average by heart? Let the database work it out."
+        },
+        {
+          "pt": "No WHERE, compare valor com (SELECT AVG(valor) FROM pedidos).",
+          "en": "In the WHERE, compare valor with (SELECT AVG(valor) FROM pedidos)."
+        },
+        {
+          "pt": "SELECT id, item, valor FROM pedidos WHERE valor > (SELECT AVG(valor) FROM pedidos);",
+          "en": "SELECT id, item, valor FROM pedidos WHERE valor > (SELECT AVG(valor) FROM pedidos);"
+        }
+      ],
+      "concluir": {
+        "pt": "Lanterna, pá, picareta e corda do Sul. Se um pedido novo entrar, a média muda, e a consulta continua certa sem mexer em nada.",
+        "en": "Lantern, shovel, pickaxe and Sul's rope. If a new order comes in, the average changes, and the query stays right without touching anything."
+      }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "mole",
+      "pergunta": {
+        "pt": "Numa CTE, WITH totais AS (SELECT setor, SUM(valor) AS total ...), o que é totais?",
+        "en": "In a CTE, WITH totais AS (SELECT setor, SUM(valor) AS total ...), what is totais?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Uma tabela nova gravada no banco",
+            "en": "A new table saved in the database"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Nada é gravado: a CTE só existe durante aquela consulta.",
+            "en": "Nothing is saved: the CTE only exists during that query."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Um nome para um resultado intermediário, usado na mesma consulta",
+            "en": "A name for an intermediate result, used in the same query"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Dá para ler a consulta de cima para baixo: primeiro os totais, depois o que fazer com eles.",
+            "en": "Right. You can read the query top to bottom: first the totals, then what to do with them."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Uma coluna",
+            "en": "A column"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "totais tem colunas (setor e total), mas ele mesmo funciona como uma tabela.",
+            "en": "totais has columns (setor and total), but it works like a table itself."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Depois do WITH, como você usa totais?",
+          "en": "After the WITH, how do you use totais?"
+        },
+        {
+          "pt": "Você escreve FROM totais, como numa tabela.",
+          "en": "You write FROM totais, as with a table."
+        },
+        {
+          "pt": "É um resultado com nome, que vive só durante a consulta.",
+          "en": "It's a named result that lives only during the query."
+        }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": {
+        "pt": "Quais setores têm total acima da média dos totais por setor? Mostre o setor e o total. Use uma CTE.",
+        "en": "Which sectors have a total above the average of the per-sector totals? Show the sector and the total. Use a CTE."
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Quantos setores passam da média dos setores?",
+          "en": "How many sectors are above the sector average?"
+        },
+        "resposta": 2
+      },
+      "gabarito": "WITH totais AS (SELECT setor, SUM(valor) AS total FROM pedidos GROUP BY setor) SELECT setor, total FROM totais WHERE total > (SELECT AVG(total) FROM totais);",
+      "pistas": [
+        {
+          "pt": "São dois passos: os totais por setor, e depois a média desses totais.",
+          "en": "There are two steps: the per-sector totals, and then the average of those totals."
+        },
+        {
+          "pt": "WITH totais AS (... GROUP BY setor) e depois WHERE total > (SELECT AVG(total) FROM totais).",
+          "en": "WITH totais AS (... GROUP BY setor) then WHERE total > (SELECT AVG(total) FROM totais)."
+        },
+        {
+          "pt": "WITH totais AS (SELECT setor, SUM(valor) AS total FROM pedidos GROUP BY setor) SELECT setor, total FROM totais WHERE total > (SELECT AVG(total) FROM totais);",
+          "en": "WITH totais AS (SELECT setor, SUM(valor) AS total FROM pedidos GROUP BY setor) SELECT setor, total FROM totais WHERE total > (SELECT AVG(total) FROM totais);"
+        }
+      ],
+      "concluir": {
+        "pt": "Norte (94) e Sul (51). A média dos quatro totais é 46,75, diferente da média dos pedidos: a granularidade mudou.",
+        "en": "Norte (94) and Sul (51). The average of the four totals is 46.75, different from the average order: the grain changed."
+      }
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "flint",
+    "pedido": {
+      "pt": "Agora compare cada pedido com a média do próprio setor. Quais passam dela? Mostre id, setor e valor.",
+      "en": "Now compare each order with its own sector's average. Which are above it? Show id, sector and value."
+    },
+    "previsao": {
+      "pergunta": {
+        "pt": "Quantos pedidos você espera?",
+        "en": "How many orders do you expect?"
+      },
+      "resposta": 5
+    },
+    "gabarito": "SELECT p.id, p.setor, p.valor FROM pedidos p WHERE p.valor > (SELECT AVG(q.valor) FROM pedidos q WHERE q.setor = p.setor);",
+    "pistas": [
+      {
+        "pt": "A média agora muda de pedido para pedido. De que ela depende?",
+        "en": "The average now changes from order to order. What does it depend on?"
+      },
+      {
+        "pt": "Dê apelidos (p e q) e faça a subconsulta filtrar q.setor = p.setor.",
+        "en": "Use aliases (p and q) and make the subquery filter q.setor = p.setor."
+      },
+      {
+        "pt": "SELECT p.id, p.setor, p.valor FROM pedidos p WHERE p.valor > (SELECT AVG(q.valor) FROM pedidos q WHERE q.setor = p.setor);",
+        "en": "SELECT p.id, p.setor, p.valor FROM pedidos p WHERE p.valor > (SELECT AVG(q.valor) FROM pedidos q WHERE q.setor = p.setor);"
+      }
+    ],
+    "concluir": {
+      "pt": "Cinco pedidos. O Oeste tem um pedido só, que é a própria média, então nenhum passa dela.",
+      "en": "Five orders. Oeste has a single order, which is its own average, so none is above it."
+    }
+  }
+}

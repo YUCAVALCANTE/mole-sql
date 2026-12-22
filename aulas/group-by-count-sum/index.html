@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/missoes/resumo-por-setor.json. Não edite à mão. -->
+<title>GROUP BY, COUNT e SUM em SQL: aula grátis · Mole.sql</title>
+<meta name="description" content="Aprenda a resumir uma tabela com GROUP BY, COUNT, SUM e MAX, e veja por que COUNT(coluna) não conta NULL. Com SQL de verdade.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/group-by-count-sum/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="GROUP BY, COUNT e SUM em SQL: aula grátis · Mole.sql">
+<meta property="og:description" content="Aprenda a resumir uma tabela com GROUP BY, COUNT, SUM e MAX, e veja por que COUNT(coluna) não conta NULL. Com SQL de verdade.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/group-by-count-sum/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "GROUP BY, COUNT e SUM em SQL: aula grátis",
+  "description": "Aprenda a resumir uma tabela com GROUP BY, COUNT, SUM e MAX, e veja por que COUNT(coluna) não conta NULL. Com SQL de verdade.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/group-by-count-sum/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Iniciante",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "GROUP BY, COUNT e SUM",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <span data-pt="Laboratório 4" data-en="Lab 4">Laboratório 4</span>: <span data-pt="Resumos e totais" data-en="Summaries and totals">Resumos e totais</span></nav>
+  <h1 data-pt="GROUP BY, COUNT e SUM em SQL: aula grátis" data-en="GROUP BY, COUNT and SUM in SQL: free lesson">GROUP BY, COUNT e SUM em SQL: aula grátis</h1>
+  <p class="lead" data-pt="Aprenda a resumir uma tabela com GROUP BY, COUNT, SUM e MAX, e veja por que COUNT(coluna) não conta NULL. Com SQL de verdade." data-en="Learn to summarise a table with GROUP BY, COUNT, SUM and MAX, and see why COUNT(column) skips NULL. With real SQL.">Aprenda a resumir uma tabela com GROUP BY, COUNT, SUM e MAX, e veja por que COUNT(coluna) não conta NULL. Com SQL de verdade.</p>
+  <p class="cta"><a class="botao" href="../../#/licao/resumo-por-setor">▶ <span data-pt="Jogar a missão “O resumo por setor”" data-en="Play the mission “The summary by sector”">Jogar a missão “O resumo por setor”</span></a></p>
+  <p class="nota"><span data-pt="Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador." data-en="Free, nothing to install and no account: the database runs in your browser.">Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador.</span></p>
+
+  <section aria-labelledby="t-ideia">
+    <h2 id="t-ideia"><span data-pt="A ideia" data-en="The idea">A ideia</span></h2>
+    <p><span data-pt="GROUP BY junta as linhas que têm o mesmo valor numa coluna e devolve uma linha por grupo. As funções de agregação resumem cada grupo: COUNT(*) conta linhas, SUM soma, AVG tira a média, MIN e MAX acham os extremos. Toda coluna do SELECT que não está numa agregação precisa estar no GROUP BY." data-en="GROUP BY gathers the rows that share a value in a column and returns one row per group. Aggregate functions summarise each group: COUNT(*) counts rows, SUM adds, AVG averages, MIN and MAX find the extremes. Every column in the SELECT that isn&#39;t inside an aggregate must be in the GROUP BY.">GROUP BY junta as linhas que têm o mesmo valor numa coluna e devolve uma linha por grupo. As funções de agregação resumem cada grupo: COUNT(*) conta linhas, SUM soma, AVG tira a média, MIN e MAX acham os extremos. Toda coluna do SELECT que não está numa agregação precisa estar no GROUP BY.</span></p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>SELECT setor, COUNT(*) FROM pedidos GROUP BY setor;</code></pre>
+    <p><span data-pt="Quatro setores, quatro linhas. A tabela tem dez pedidos, mas o resumo tem a granularidade do grupo: um setor por linha." data-en="Four sectors, four rows. The table has ten orders, but the summary has the grain of the group: one sector per row.">Quatro setores, quatro linhas. A tabela tem dez pedidos, mas o resumo tem a granularidade do grupo: um setor por linha.</span></p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica na missão" data-en="What you practise in the mission">O que você pratica na missão</span></h2>
+    <p><span data-pt="A assembleia não quer ler dez pedidos um por um: quer um resumo por setor. Luma precisa de uma linha por setor, com contagens e totais." data-en="The assembly doesn&#39;t want to read ten orders one by one: it wants a summary by sector. Luma needs one row per sector, with counts and totals.">A assembleia não quer ler dez pedidos um por um: quer um resumo por setor. Luma precisa de uma linha por setor, com contagens e totais.</span></p>
+    <ol class="etapas">
+        <li><b data-pt="Etapa 1" data-en="Step 1">Etapa 1</b> <span data-pt="Se você agrupar os dez pedidos por setor, quantas linhas o resultado terá?" data-en="If you group the ten orders by sector, how many rows will the result have?">Se você agrupar os dez pedidos por setor, quantas linhas o resultado terá?</span></li>
+        <li><b data-pt="Etapa 2" data-en="Step 2">Etapa 2</b> <span data-pt="Quantos pedidos cada setor fez? Mostre o setor e a contagem." data-en="How many orders did each sector place? Show the sector and the count.">Quantos pedidos cada setor fez? Mostre o setor e a contagem.</span></li>
+        <li><b data-pt="Etapa 3" data-en="Step 3">Etapa 3</b> <span data-pt="Agora o valor total de cada setor, do maior para o menor. Mostre o setor e o total." data-en="Now each sector&#39;s total value, from largest to smallest. Show the sector and the total.">Agora o valor total de cada setor, do maior para o menor. Mostre o setor e o total.</span></li>
+        <li><b data-pt="Etapa 4" data-en="Step 4">Etapa 4</b> <span data-pt="No Sul, COUNT(*) dá 3 e COUNT(valor) dá 2. Por quê?" data-en="In Sul, COUNT(*) gives 3 and COUNT(valor) gives 2. Why?">No Sul, COUNT(*) dá 3 e COUNT(valor) dá 2. Por quê?</span></li>
+        <li><b data-pt="Transferência" data-en="Transfer">Transferência</b> <span data-pt="Mude o agrupamento: para cada item, quantas vezes foi pedido e o maior valor pago. Mostre item, contagem e maior valor." data-en="Change the grouping: for each item, how many times it was ordered and the highest price paid. Show item, count and highest value.">Mude o agrupamento: para cada item, quantas vezes foi pedido e o maior valor pago. Mostre item, contagem e maior valor.</span></li>
+    </ol>
+    <p><span data-pt="Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português." data-en="Every query is checked by its result: any solution that returns the right rows counts. Before running, you predict how many rows will come back; hints come in three steps and every error is explained.">Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas da missão" data-en="Tables in this mission">Tabelas da missão</span></h2>
+    <ul>
+        <li><code>pedidos</code>: <span data-pt="os pedidos do armazém, com o setor de quem pediu" data-en="the storeroom&#39;s orders, with the sector of whoever ordered">os pedidos do armazém, com o setor de quem pediu</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/licao/resumo-por-setor">▶ <span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../relacao-muitos-para-muitos/">← <span data-pt="Relação muitos para muitos (N:N) em SQL: aula grátis" data-en="Many-to-many (N:N) relationships in SQL: free lesson">Relação muitos para muitos (N:N) em SQL: aula grátis</span></a>
+    <a href="../having-e-where/"><span data-pt="HAVING e WHERE em SQL: aula grátis" data-en="HAVING and WHERE in SQL: free lesson">HAVING e WHERE em SQL: aula grátis</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=1"></script>
+</body>
+</html>

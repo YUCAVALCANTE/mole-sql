@@ -1,0 +1,287 @@
+{
+  "seo": {
+    "slug": "group-by-count-sum",
+    "titulo": {
+      "pt": "GROUP BY, COUNT e SUM em SQL: aula grátis",
+      "en": "GROUP BY, COUNT and SUM in SQL: free lesson"
+    },
+    "descricao": {
+      "pt": "Aprenda a resumir uma tabela com GROUP BY, COUNT, SUM e MAX, e veja por que COUNT(coluna) não conta NULL. Com SQL de verdade.",
+      "en": "Learn to summarise a table with GROUP BY, COUNT, SUM and MAX, and see why COUNT(column) skips NULL. With real SQL."
+    }
+  },
+  "id": "resumo-por-setor",
+  "laboratorio": "resumos",
+  "mundo": "05 Aggregate",
+  "titulo": {
+    "pt": "O resumo por setor",
+    "en": "The summary by sector"
+  },
+  "quem": "luma",
+  "abertura": {
+    "pt": "A assembleia não quer ler dez pedidos um por um: quer um resumo por setor. Luma precisa de uma linha por setor, com contagens e totais.",
+    "en": "The assembly doesn't want to read ten orders one by one: it wants a summary by sector. Luma needs one row per sector, with counts and totals."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "GROUP BY junta as linhas que têm o mesmo valor numa coluna e devolve uma linha por grupo. As funções de agregação resumem cada grupo: COUNT(*) conta linhas, SUM soma, AVG tira a média, MIN e MAX acham os extremos. Toda coluna do SELECT que não está numa agregação precisa estar no GROUP BY.",
+      "en": "GROUP BY gathers the rows that share a value in a column and returns one row per group. Aggregate functions summarise each group: COUNT(*) counts rows, SUM adds, AVG averages, MIN and MAX find the extremes. Every column in the SELECT that isn't inside an aggregate must be in the GROUP BY."
+    },
+    "exemplo": {
+      "sql": "SELECT setor, COUNT(*) FROM pedidos GROUP BY setor;",
+      "explicacao": {
+        "pt": "Quatro setores, quatro linhas. A tabela tem dez pedidos, mas o resumo tem a granularidade do grupo: um setor por linha.",
+        "en": "Four sectors, four rows. The table has ten orders, but the summary has the grain of the group: one sector per row."
+      }
+    },
+    "confira": {
+      "pergunta": {
+        "pt": "O que COUNT(valor) conta de diferente de COUNT(*)?",
+        "en": "What does COUNT(valor) count differently from COUNT(*)?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Nada, os dois contam linhas",
+            "en": "Nothing, both count rows"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "COUNT(*) conta linhas; COUNT(coluna) pula as linhas em que a coluna é NULL.",
+            "en": "COUNT(*) counts rows; COUNT(column) skips the rows where that column is NULL."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Pula as linhas em que valor é NULL",
+            "en": "It skips the rows where valor is NULL"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. O pedido 9 não tem valor: entra no COUNT(*), mas não no COUNT(valor).",
+            "en": "Right. Order 9 has no value: it counts in COUNT(*), but not in COUNT(valor)."
+          }
+        }
+      ]
+    }
+  },
+  "tabelas": {
+    "pedidos": {
+      "pt": "os pedidos do armazém, com o setor de quem pediu",
+      "en": "the storeroom's orders, with the sector of whoever ordered"
+    }
+  },
+  "esquema": "CREATE TABLE pedidos (id INTEGER PRIMARY KEY, setor TEXT, item TEXT, valor REAL);\nINSERT INTO pedidos VALUES (1, 'Norte', 'lanterna', 30), (2, 'Norte', 'corda', 12), (3, 'Sul', 'pá', 25), (4, 'Norte', 'óleo', 8), (5, 'Leste', 'mapa', 18), (6, 'Sul', 'vela', 6), (7, 'Norte', 'picareta', 44), (8, 'Leste', 'cesto', 15), (9, 'Sul', 'corda', NULL), (10, 'Oeste', 'balde', 9);",
+  "etapas": [
+    {
+      "tipo": "escolha",
+      "quem": "mole",
+      "pergunta": {
+        "pt": "Se você agrupar os dez pedidos por setor, quantas linhas o resultado terá?",
+        "en": "If you group the ten orders by sector, how many rows will the result have?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "10, uma por pedido",
+            "en": "10, one per order"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Agrupar junta as linhas: o resultado tem uma linha por grupo, não por pedido.",
+            "en": "Grouping gathers rows: the result has one row per group, not per order."
+          }
+        },
+        {
+          "texto": {
+            "pt": "4, uma por setor",
+            "en": "4, one per sector"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso: Norte, Sul, Leste e Oeste.",
+            "en": "Right: Norte, Sul, Leste and Oeste."
+          }
+        },
+        {
+          "texto": {
+            "pt": "1, o total geral",
+            "en": "1, the grand total"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Uma linha só seria uma agregação sem GROUP BY.",
+            "en": "A single row would be an aggregate with no GROUP BY."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Quantos valores diferentes a coluna setor tem?",
+          "en": "How many different values does the setor column have?"
+        },
+        {
+          "pt": "Conte os setores no painel das câmaras.",
+          "en": "Count the sectors in the chambers panel."
+        },
+        {
+          "pt": "Norte, Sul, Leste e Oeste: 4 grupos, 4 linhas.",
+          "en": "Norte, Sul, Leste and Oeste: 4 groups, 4 rows."
+        }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": {
+        "pt": "Quantos pedidos cada setor fez? Mostre o setor e a contagem.",
+        "en": "How many orders did each sector place? Show the sector and the count."
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Quantas linhas você espera?",
+          "en": "How many rows do you expect?"
+        },
+        "resposta": 4
+      },
+      "gabarito": "SELECT setor, COUNT(*) FROM pedidos GROUP BY setor;",
+      "pistas": [
+        {
+          "pt": "Que coluna define os grupos?",
+          "en": "Which column defines the groups?"
+        },
+        {
+          "pt": "GROUP BY setor, e no SELECT o setor e COUNT(*).",
+          "en": "GROUP BY setor, and in the SELECT the sector and COUNT(*)."
+        },
+        {
+          "pt": "SELECT setor, COUNT(*) FROM pedidos GROUP BY setor;",
+          "en": "SELECT setor, COUNT(*) FROM pedidos GROUP BY setor;"
+        }
+      ],
+      "concluir": {
+        "pt": "Norte fez 4, Sul 3, Leste 2 e Oeste 1. Somando, 10: o resumo bate com a tabela.",
+        "en": "Norte placed 4, Sul 3, Leste 2 and Oeste 1. Together, 10: the summary matches the table."
+      }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": {
+        "pt": "Agora o valor total de cada setor, do maior para o menor. Mostre o setor e o total.",
+        "en": "Now each sector's total value, from largest to smallest. Show the sector and the total."
+      },
+      "ordem": true,
+      "gabarito": "SELECT setor, SUM(valor) AS total FROM pedidos GROUP BY setor ORDER BY total DESC;",
+      "pistas": [
+        {
+          "pt": "Que função soma os valores de um grupo?",
+          "en": "Which function adds up a group's values?"
+        },
+        {
+          "pt": "SUM(valor) com GROUP BY setor; ordene pelo total com DESC.",
+          "en": "SUM(valor) with GROUP BY setor; sort by the total with DESC."
+        },
+        {
+          "pt": "SELECT setor, SUM(valor) AS total FROM pedidos GROUP BY setor ORDER BY total DESC;",
+          "en": "SELECT setor, SUM(valor) AS total FROM pedidos GROUP BY setor ORDER BY total DESC;"
+        }
+      ],
+      "concluir": {
+        "pt": "Norte 94, Leste 33, Sul 31, Oeste 9. O SUM ignorou o pedido sem valor do Sul, em vez de tratá-lo como zero ou travar.",
+        "en": "Norte 94, Leste 33, Sul 31, Oeste 9. SUM ignored Sul's order with no value, instead of treating it as zero or failing."
+      }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "flint",
+      "pergunta": {
+        "pt": "No Sul, COUNT(*) dá 3 e COUNT(valor) dá 2. Por quê?",
+        "en": "In Sul, COUNT(*) gives 3 and COUNT(valor) gives 2. Why?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Porque o pedido 9 tem valor NULL",
+            "en": "Because order 9 has a NULL value"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. A linha existe (conta no COUNT(*)), mas não há valor para contar.",
+            "en": "Right. The row exists (it counts in COUNT(*)), but there's no value to count."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Porque um pedido foi apagado",
+            "en": "Because an order was deleted"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Nenhum pedido sumiu: são 3 linhas do Sul na tabela.",
+            "en": "No order disappeared: there are 3 Sul rows in the table."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Porque COUNT(valor) conta valores diferentes",
+            "en": "Because COUNT(valor) counts distinct values"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Valores diferentes seria COUNT(DISTINCT valor). COUNT(valor) só pula os NULL.",
+            "en": "Distinct values would be COUNT(DISTINCT valor). COUNT(valor) only skips NULLs."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Olhe as três linhas do Sul. Alguma tem algo faltando?",
+          "en": "Look at the three Sul rows. Is anything missing in one?"
+        },
+        {
+          "pt": "O pedido 9 (corda) não tem valor.",
+          "en": "Order 9 (corda) has no value."
+        },
+        {
+          "pt": "COUNT(coluna) não conta NULL; COUNT(*) conta a linha mesmo assim.",
+          "en": "COUNT(column) doesn't count NULL; COUNT(*) counts the row anyway."
+        }
+      ]
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "luma",
+    "pedido": {
+      "pt": "Mude o agrupamento: para cada item, quantas vezes foi pedido e o maior valor pago. Mostre item, contagem e maior valor.",
+      "en": "Change the grouping: for each item, how many times it was ordered and the highest price paid. Show item, count and highest value."
+    },
+    "previsao": {
+      "pergunta": {
+        "pt": "Quantos itens diferentes existem?",
+        "en": "How many different items are there?"
+      },
+      "resposta": 9
+    },
+    "gabarito": "SELECT item, COUNT(*), MAX(valor) FROM pedidos GROUP BY item;",
+    "pistas": [
+      {
+        "pt": "Agora o grupo é outra coluna. Qual?",
+        "en": "Now the group is another column. Which one?"
+      },
+      {
+        "pt": "GROUP BY item, com COUNT(*) e MAX(valor).",
+        "en": "GROUP BY item, with COUNT(*) and MAX(valor)."
+      },
+      {
+        "pt": "SELECT item, COUNT(*), MAX(valor) FROM pedidos GROUP BY item;",
+        "en": "SELECT item, COUNT(*), MAX(valor) FROM pedidos GROUP BY item;"
+      }
+    ],
+    "concluir": {
+      "pt": "Nove itens, nove linhas. A corda aparece duas vezes, e o MAX ignorou o pedido sem valor.",
+      "en": "Nine items, nine rows. Corda appears twice, and MAX ignored the order with no value."
+    }
+  }
+}

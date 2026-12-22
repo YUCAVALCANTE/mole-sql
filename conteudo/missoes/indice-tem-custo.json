@@ -1,0 +1,298 @@
+{
+  "seo": {
+    "slug": "indice-composto-e-plano",
+    "titulo": {
+      "pt": "Índice composto em SQL e o custo dos índices",
+      "en": "Composite indexes in SQL and their cost"
+    },
+    "descricao": {
+      "pt": "Entenda quanto um índice custa nas escritas, crie um índice composto e veja por que a ordem das colunas importa. Aula grátis de SQL.",
+      "en": "Understand what an index costs on writes, create a composite index and see why column order matters. Free SQL lesson."
+    }
+  },
+  "id": "indice-tem-custo",
+  "laboratorio": "indices",
+  "mundo": "09 Index",
+  "titulo": {
+    "pt": "Todo índice tem custo",
+    "en": "Every index has a cost"
+  },
+  "quem": "flint",
+  "abertura": {
+    "pt": "Depois do primeiro atalho, todo mundo quer um índice para tudo. Flint avisa: cada índice precisa ser atualizado a cada pedido novo. Atalho demais também atrapalha.",
+    "en": "After the first shortcut, everyone wants an index for everything. Flint warns: each index has to be updated with every new order. Too many shortcuts get in the way too."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "Um índice acelera leituras, mas cobra nas escritas: todo INSERT, UPDATE ou DELETE precisa atualizar também cada índice da tabela, e cada índice ocupa espaço. Um índice composto, como (setor, dia), ordena primeiro por setor e, dentro de cada setor, por dia. Ele serve para filtros que começam pela primeira coluna (setor, ou setor e dia), mas não para um filtro só por dia.",
+      "en": "An index speeds up reads but charges for writes: every INSERT, UPDATE or DELETE must also update each of the table's indexes, and each index takes up space. A composite index, like (setor, dia), sorts first by sector and, within each sector, by day. It helps filters that start with the first column (setor, or setor and dia), but not a filter on dia alone."
+    },
+    "exemplo": {
+      "sql": "SELECT setor, dia, valor FROM pedidos WHERE setor = 'Sul' AND dia = '2026-03-05';",
+      "explicacao": {
+        "pt": "A busca usa as duas colunas juntas. É o caso perfeito para um índice composto (setor, dia).",
+        "en": "The search uses both columns together. It's the perfect case for a composite index (setor, dia)."
+      }
+    },
+    "confira": {
+      "pergunta": {
+        "pt": "O que um índice a mais custa?",
+        "en": "What does an extra index cost?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Nada, só traz vantagem",
+            "en": "Nothing, it only helps"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Cada escrita precisa atualizar o índice, e ele ocupa espaço.",
+            "en": "Every write must update the index, and it takes up space."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Escritas mais lentas e mais espaço",
+            "en": "Slower writes and more space"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Por isso se indexa o que é muito consultado, não tudo.",
+            "en": "Right. That's why you index what's queried a lot, not everything."
+          }
+        }
+      ]
+    }
+  },
+  "tabelas": {
+    "pedidos": {
+      "pt": "300 pedidos de março, por setor e dia",
+      "en": "300 orders from March, by sector and day"
+    }
+  },
+  "esquema": "CREATE TABLE pedidos (id INTEGER PRIMARY KEY, setor TEXT, dia TEXT, valor INTEGER);\nINSERT INTO pedidos SELECT x, CASE x % 4 WHEN 0 THEN 'Norte' WHEN 1 THEN 'Sul' WHEN 2 THEN 'Leste' ELSE 'Oeste' END, '2026-03-' || printf('%02d', x % 28 + 1), x % 50 + 1 FROM (WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 300) SELECT x FROM n);",
+  "etapas": [
+    {
+      "tipo": "escolha",
+      "quem": "flint",
+      "pergunta": {
+        "pt": "Uma câmara recebe mil pedidos novos por minuto e é consultada uma vez por mês. Criar cinco índices nela é uma boa ideia?",
+        "en": "A chamber gets a thousand new orders a minute and is queried once a month. Is creating five indexes on it a good idea?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Sim, índice sempre ajuda",
+            "en": "Yes, indexes always help"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Ajudaria uma consulta por mês e atrasaria mil escritas por minuto.",
+            "en": "It would help one query a month and slow down a thousand writes a minute."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Não: o custo nas escritas é maior que o ganho na leitura",
+            "en": "No: the cost on writes outweighs the gain on reads"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Índice se justifica pelo filtro que se repete.",
+            "en": "Right. An index is justified by the filter that keeps coming up."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Tanto faz",
+            "en": "It makes no difference"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Faz diferença: cada índice é atualizado a cada escrita.",
+            "en": "It does: each index is updated on every write."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "O que acontece com cada índice quando entra um pedido novo?",
+          "en": "What happens to each index when a new order comes in?"
+        },
+        {
+          "pt": "Compare quantas escritas e quantas leituras essa câmara tem.",
+          "en": "Compare how many writes and how many reads this chamber has."
+        },
+        {
+          "pt": "Muita escrita e pouca leitura: poucos índices.",
+          "en": "Lots of writes and few reads: few indexes."
+        }
+      ]
+    },
+    {
+      "tipo": "escolha",
+      "quem": "mole",
+      "pergunta": {
+        "pt": "A busca mais comum é WHERE setor = 'Sul' AND dia = '2026-03-05'. Que índice serve melhor?",
+        "en": "The most common search is WHERE setor = 'Sul' AND dia = '2026-03-05'. Which index fits best?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Um índice composto (setor, dia)",
+            "en": "A composite index (setor, dia)"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. O banco acha o Sul e, dentro dele, o dia, num caminho só.",
+            "en": "Right. The database finds Sul and, within it, the day, in a single path."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Um índice em valor",
+            "en": "An index on valor"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "valor nem aparece no filtro.",
+            "en": "valor doesn't even appear in the filter."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Um índice em id",
+            "en": "An index on id"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "id já é a chave primária, e não está no filtro.",
+            "en": "id is already the primary key, and it's not in the filter."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Quais colunas aparecem no WHERE?",
+          "en": "Which columns appear in the WHERE?"
+        },
+        {
+          "pt": "As duas: setor e dia. Um índice pode ter mais de uma coluna.",
+          "en": "Both: setor and dia. An index can have more than one column."
+        },
+        {
+          "pt": "CREATE INDEX ... ON pedidos (setor, dia)",
+          "en": "CREATE INDEX ... ON pedidos (setor, dia)"
+        }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "mole",
+      "pedido": {
+        "pt": "Crie o índice composto em pedidos, com setor primeiro e dia depois.",
+        "en": "Create the composite index on pedidos, with setor first and dia second."
+      },
+      "modo": "efeito",
+      "verificar": "SELECT i.seqno, i.name FROM sqlite_master m, pragma_index_info(m.name) i WHERE m.type = 'index' AND m.tbl_name = 'pedidos' ORDER BY m.name, i.seqno;",
+      "ordem": true,
+      "vazio": {
+        "pt": "Não achei índice em pedidos. Confira o nome da tabela e das colunas.",
+        "en": "No index found on pedidos. Check the table and column names."
+      },
+      "gabarito": "CREATE INDEX idx_pedidos_setor_dia ON pedidos (setor, dia);",
+      "pistas": [
+        {
+          "pt": "A ordem das colunas no índice importa?",
+          "en": "Does the order of columns in the index matter?"
+        },
+        {
+          "pt": "CREATE INDEX nome ON pedidos (setor, dia);",
+          "en": "CREATE INDEX name ON pedidos (setor, dia);"
+        },
+        {
+          "pt": "CREATE INDEX idx_pedidos_setor_dia ON pedidos (setor, dia);",
+          "en": "CREATE INDEX idx_pedidos_setor_dia ON pedidos (setor, dia);"
+        }
+      ],
+      "concluir": {
+        "pt": "Índice (setor, dia) criado: primeiro setor, depois dia, na ordem que a busca usa.",
+        "en": "Index (setor, dia) created: setor first, then dia, in the order the search uses."
+      }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "luma",
+      "pergunta": {
+        "pt": "Com o índice (setor, dia), uma busca só por WHERE dia = '2026-03-05' usa o índice para ir direto?",
+        "en": "With the index (setor, dia), does a search on WHERE dia = '2026-03-05' alone use it to jump straight there?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Sim, o dia está no índice",
+            "en": "Yes, dia is in the index"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Está, mas em segundo lugar: o índice está ordenado primeiro por setor.",
+            "en": "It is, but second: the index is sorted by setor first."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Não: o índice começa por setor, e a busca não diz o setor",
+            "en": "No: the index starts with setor, and the search doesn't give the setor"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. É como uma lista telefônica por sobrenome e nome: buscar só pelo nome não ajuda.",
+            "en": "Right. It's like a phone book by surname then first name: searching by first name alone doesn't help."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Por qual coluna o índice está ordenado primeiro?",
+          "en": "Which column is the index sorted by first?"
+        },
+        {
+          "pt": "Sem dizer o setor, o banco não sabe onde começar.",
+          "en": "Without the setor, the database doesn't know where to start."
+        },
+        {
+          "pt": "Um índice composto serve aos filtros que começam pela primeira coluna.",
+          "en": "A composite index serves filters that start with its first column."
+        }
+      ]
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "flint",
+    "pedido": {
+      "pt": "Use o caminho novo: qual é o valor total dos pedidos do Sul no dia 2026-03-05?",
+      "en": "Use the new path: what is the total value of Sul's orders on 2026-03-05?"
+    },
+    "gabarito": "SELECT SUM(valor) FROM pedidos WHERE setor = 'Sul' AND dia = '2026-03-05';",
+    "pistas": [
+      {
+        "pt": "A busca usa as duas colunas do índice?",
+        "en": "Does the search use both columns of the index?"
+      },
+      {
+        "pt": "SUM(valor) com WHERE setor = 'Sul' AND dia = '2026-03-05'.",
+        "en": "SUM(valor) with WHERE setor = 'Sul' AND dia = '2026-03-05'."
+      },
+      {
+        "pt": "SELECT SUM(valor) FROM pedidos WHERE setor = 'Sul' AND dia = '2026-03-05';",
+        "en": "SELECT SUM(valor) FROM pedidos WHERE setor = 'Sul' AND dia = '2026-03-05';"
+      }
+    ],
+    "concluir": {
+      "pt": "Um número só, achado pelo atalho. Se você criou o índice, EXPLAIN QUERY PLAN mostra SEARCH com (setor=? AND dia=?).",
+      "en": "A single number, found through the shortcut. If you created the index, EXPLAIN QUERY PLAN shows SEARCH with (setor=? AND dia=?)."
+    }
+  }
+}

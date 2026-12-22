@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/missoes/acervo-da-comunidade.json. Não edite à mão. -->
+<title>Projeto final de SQL: modele e consulte um acervo · Mole.sql</title>
+<meta name="description" content="Modele empréstimos N:N, escreva o dicionário de dados, três consultas verificáveis, checagens de integridade e compare com um modelo de documentos.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/projeto-final-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Projeto final de SQL: modele e consulte um acervo · Mole.sql">
+<meta property="og:description" content="Modele empréstimos N:N, escreva o dicionário de dados, três consultas verificáveis, checagens de integridade e compare com um modelo de documentos.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/projeto-final-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Projeto final de SQL: modele e consulte um acervo",
+  "description": "Modele empréstimos N:N, escreva o dicionário de dados, três consultas verificáveis, checagens de integridade e compare com um modelo de documentos.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/projeto-final-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Iniciante",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Projeto final de SQL: modele e consulte um acervo",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <span data-pt="Laboratório 10" data-en="Lab 10">Laboratório 10</span>: <span data-pt="Projeto final" data-en="Final project">Projeto final</span></nav>
+  <h1 data-pt="Projeto final de SQL: modele e consulte um acervo" data-en="SQL final project: model and query an archive">Projeto final de SQL: modele e consulte um acervo</h1>
+  <p class="lead" data-pt="Modele empréstimos N:N, escreva o dicionário de dados, três consultas verificáveis, checagens de integridade e compare com um modelo de documentos." data-en="Model N:N loans, write the data dictionary, three verifiable queries, integrity checks and compare with a document model.">Modele empréstimos N:N, escreva o dicionário de dados, três consultas verificáveis, checagens de integridade e compare com um modelo de documentos.</p>
+  <p class="cta"><a class="botao" href="../../#/licao/acervo-da-comunidade">▶ <span data-pt="Jogar a missão “O acervo da comunidade”" data-en="Play the mission “The community archive”">Jogar a missão “O acervo da comunidade”</span></a></p>
+  <p class="nota"><span data-pt="Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador." data-en="Free, nothing to install and no account: the database runs in your browser.">Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador.</span></p>
+
+  <section aria-labelledby="t-ideia">
+    <h2 id="t-ideia"><span data-pt="A ideia" data-en="The idea">A ideia</span></h2>
+    <p><span data-pt="O projeto junta tudo da jornada. Um modelo relacional com chaves e restrições (mundos 03 e 07); um dicionário de dados que diz o que cada coluna significa; consultas com JOIN, GROUP BY, subconsultas e ordenação (mundos 02 a 06); integridade que o banco garante sozinho (mundo 08); e uma comparação honesta com outro modelo (mundo 10). Cada resultado precisa ser verificável: alguém deve poder rodar a mesma consulta e chegar ao mesmo número." data-en="The project brings the whole journey together. A relational model with keys and constraints (worlds 03 and 07); a data dictionary saying what each column means; queries with JOIN, GROUP BY, subqueries and ordering (worlds 02 to 06); integrity the database guarantees on its own (world 08); and an honest comparison with another model (world 10). Every result must be verifiable: anyone should be able to run the same query and get the same number.">O projeto junta tudo da jornada. Um modelo relacional com chaves e restrições (mundos 03 e 07); um dicionário de dados que diz o que cada coluna significa; consultas com JOIN, GROUP BY, subconsultas e ordenação (mundos 02 a 06); integridade que o banco garante sozinho (mundo 08); e uma comparação honesta com outro modelo (mundo 10). Cada resultado precisa ser verificável: alguém deve poder rodar a mesma consulta e chegar ao mesmo número.</span></p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>SELECT h.nome, i.nome, e.dia FROM emprestimos e JOIN habitantes h ON h.id = e.habitante_id JOIN itens i ON i.id = e.item_id ORDER BY e.dia;</code></pre>
+    <p><span data-pt="Seis empréstimos, cada um ligando um habitante a um item num dia. A tabela emprestimos é a ponte entre as duas." data-en="Six loans, each linking a resident to an item on a day. The emprestimos table is the bridge between the two.">Seis empréstimos, cada um ligando um habitante a um item num dia. A tabela emprestimos é a ponte entre as duas.</span></p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica na missão" data-en="What you practise in the mission">O que você pratica na missão</span></h2>
+    <p><span data-pt="A comunidade da toca vai emprestar ferramentas entre vizinhos, e o acervo precisa aguentar. Esta é a sua câmara: modelar, consultar, proteger e explicar as escolhas. Mole, Luma e Flint vão conferir cada parte." data-en="The burrow community is going to lend tools between neighbors, and the archive has to hold up. This chamber is yours: model, query, protect and explain the choices. Mole, Luma and Flint will check each part.">A comunidade da toca vai emprestar ferramentas entre vizinhos, e o acervo precisa aguentar. Esta é a sua câmara: modelar, consultar, proteger e explicar as escolhas. Mole, Luma e Flint vão conferir cada parte.</span></p>
+    <ol class="etapas">
+        <li><b data-pt="Etapa 1" data-en="Step 1">Etapa 1</b> <span data-pt="Cada habitante pode pegar vários itens, e cada item passa por vários habitantes. Qual é a cardinalidade, e como o modelo a representa?" data-en="Each resident can borrow many items, and each item passes through many residents. What is the cardinality, and how does the model represent it?">Cada habitante pode pegar vários itens, e cada item passa por vários habitantes. Qual é a cardinalidade, e como o modelo a representa?</span></li>
+        <li><b data-pt="Etapa 2" data-en="Step 2">Etapa 2</b> <span data-pt="No dicionário de dados, qual é a melhor descrição para emprestimos.dia?" data-en="In the data dictionary, what&#39;s the best description for emprestimos.dia?">No dicionário de dados, qual é a melhor descrição para emprestimos.dia?</span></li>
+        <li><b data-pt="Etapa 3" data-en="Step 3">Etapa 3</b> <span data-pt="Consulta 1: quantos empréstimos houve em cada setor? Mostre o nome do setor e a contagem, todos os setores, na ordem do id." data-en="Query 1: how many loans were there in each sector? Show the sector name and the count, every sector, in id order.">Consulta 1: quantos empréstimos houve em cada setor? Mostre o nome do setor e a contagem, todos os setores, na ordem do id.</span></li>
+        <li><b data-pt="Etapa 4" data-en="Step 4">Etapa 4</b> <span data-pt="Consulta 2: quais itens nunca foram emprestados? Mostre o nome." data-en="Query 2: which items have never been borrowed? Show the name.">Consulta 2: quais itens nunca foram emprestados? Mostre o nome.</span></li>
+        <li><b data-pt="Etapa 5" data-en="Step 5">Etapa 5</b> <span data-pt="Consulta 3: os 2 itens mais emprestados, com o nome e quantas vezes saíram, do mais para o menos." data-en="Query 3: the 2 most borrowed items, with the name and how many times they went out, from most to least.">Consulta 3: os 2 itens mais emprestados, com o nome e quantas vezes saíram, do mais para o menos.</span></li>
+        <li><b data-pt="Etapa 6" data-en="Step 6">Etapa 6</b> <span data-pt="Verificação de integridade: tente registrar um empréstimo para o habitante 99, que não existe." data-en="Integrity check: try to record a loan for resident 99, who doesn&#39;t exist.">Verificação de integridade: tente registrar um empréstimo para o habitante 99, que não existe.</span></li>
+        <li><b data-pt="Etapa 7" data-en="Step 7">Etapa 7</b> <span data-pt="Amplie o modelo: crie a tabela manutencoes com id (INTEGER PRIMARY KEY), item_id (INTEGER NOT NULL, referência a itens), dia (TEXT NOT NULL) e nota (TEXT)." data-en="Extend the model: create the manutencoes table with id (INTEGER PRIMARY KEY), item_id (INTEGER NOT NULL, referencing itens), dia (TEXT NOT NULL) and nota (TEXT).">Amplie o modelo: crie a tabela manutencoes com id (INTEGER PRIMARY KEY), item_id (INTEGER NOT NULL, referência a itens), dia (TEXT NOT NULL) e nota (TEXT).</span></li>
+        <li><b data-pt="Etapa 8" data-en="Step 8">Etapa 8</b> <span data-pt="Alguém sugere guardar o acervo como documentos JSON, um por habitante, com os empréstimos dentro. O que se perde?" data-en="Someone suggests storing the archive as JSON documents, one per resident, with the loans inside. What&#39;s lost?">Alguém sugere guardar o acervo como documentos JSON, um por habitante, com os empréstimos dentro. O que se perde?</span></li>
+        <li><b data-pt="Transferência" data-en="Transfer">Transferência</b> <span data-pt="Entrega final: quantos empréstimos cada habitante fez? Mostre o nome e a contagem só de quem pegou algo, na ordem do id do habitante." data-en="Final delivery: how many loans did each resident make? Show the name and count only for those who borrowed something, in resident id order.">Entrega final: quantos empréstimos cada habitante fez? Mostre o nome e a contagem só de quem pegou algo, na ordem do id do habitante.</span></li>
+    </ol>
+    <p><span data-pt="Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português." data-en="Every query is checked by its result: any solution that returns the right rows counts. Before running, you predict how many rows will come back; hints come in three steps and every error is explained.">Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas da missão" data-en="Tables in this mission">Tabelas da missão</span></h2>
+    <ul>
+        <li><code>setores</code>: <span data-pt="as quatro regiões da toca" data-en="the burrow&#39;s four regions">as quatro regiões da toca</span></li>
+        <li><code>habitantes</code>: <span data-pt="quem mora na toca e em que setor" data-en="who lives in the burrow and in which sector">quem mora na toca e em que setor</span></li>
+        <li><code>itens</code>: <span data-pt="as ferramentas do acervo e quanto valem" data-en="the archive&#39;s tools and what they&#39;re worth">as ferramentas do acervo e quanto valem</span></li>
+        <li><code>emprestimos</code>: <span data-pt="quem pegou qual item e em que dia (habitante_id e item_id apontam para as outras tabelas)" data-en="who borrowed which item and on what day (habitante_id and item_id point to the other tables)">quem pegou qual item e em que dia (habitante_id e item_id apontam para as outras tabelas)</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/licao/acervo-da-comunidade">▶ <span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../busca-vetorial-sql/">← <span data-pt="Busca vetorial com SQL: similaridade não é igualdade" data-en="Vector search with SQL: similarity isn&#39;t equality">Busca vetorial com SQL: similaridade não é igualdade</span></a>
+    <a href="../../ementa/#ementa"><span data-pt="Ver a ementa completa →" data-en="See the full syllabus →">Ver a ementa completa →</span></a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=1"></script>
+</body>
+</html>

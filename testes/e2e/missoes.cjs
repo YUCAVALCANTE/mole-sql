@@ -13,6 +13,9 @@ const FOTOS = process.env.FOTOS;
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1366, height: 900 }, locale: 'pt-BR' });
   const erros = [];
+  let onde = '';
+  // se travar, diz onde parou e o que o navegador reclamou até ali
+  global.diag = () => ({ onde, erros });
   p.on('pageerror', e => erros.push(e.message));
   p.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
   const foto = async n => { if (FOTOS) await p.screenshot({ path: path.join(FOTOS, n + '.png'), fullPage: true }); };
@@ -36,6 +39,7 @@ const FOTOS = process.env.FOTOS;
     for (const [i, et] of etapas.entries()) {
       // espera a etapa nova entrar na tela, para não mexer na anterior
       await p.waitForSelector(`.passos li:nth-child(${i + 1})[aria-current="step"]`);
+      onde = `${id}, etapa ${i + 1} (${et.tipo})`;
       if (et.tipo === 'escolha') {
         const erradaIdx = et.opcoes.findIndex(o => !o.ok);
         await p.locator('.opcao').nth(erradaIdx).click();
@@ -65,11 +69,11 @@ const FOTOS = process.env.FOTOS;
   await p.goto(`${BASE}/#/mapa`);
   await p.waitForSelector('.missao-link.concluida'); await p.waitForTimeout(800);
   if (await p.locator('.ficha.trancada').count()) throw new Error('missão trancada depois de concluir tudo');
-  if ((await p.locator('.camara.feita').count()) !== 4) throw new Error('as 4 câmaras com missões deviam estar escavadas');
+  if ((await p.locator('.camara.feita').count()) !== 11) throw new Error('as 10 câmaras e o projeto final deviam estar escavados');
   await foto('05-mapa');
   await p.goto(`${BASE}/#/`);
   await p.waitForSelector('.inicio-cartao .placar');
   await foto('06-toca-de-volta');
   if (erros.length) { console.error('erros no console:\n' + erros.join('\n')); process.exit(1); }
   await b.close();
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(e => { console.error(e); const d = global.diag?.(); if (d) console.error('parou em:', d.onde, '\nerros no console:', d.erros.join('\n') || 'nenhum'); process.exit(1); });

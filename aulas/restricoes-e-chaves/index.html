@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/missoes/planta-das-camaras.json. Não edite à mão. -->
+<title>Restrições em SQL: UNIQUE, CHECK e FOREIGN KEY · Mole.sql</title>
+<meta name="description" content="Teste NOT NULL, UNIQUE, CHECK e chave estrangeira num banco de verdade e veja o banco recusar dados impossíveis. Aula grátis.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/restricoes-e-chaves/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Restrições em SQL: UNIQUE, CHECK e FOREIGN KEY · Mole.sql">
+<meta property="og:description" content="Teste NOT NULL, UNIQUE, CHECK e chave estrangeira num banco de verdade e veja o banco recusar dados impossíveis. Aula grátis.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/restricoes-e-chaves/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Restrições em SQL: UNIQUE, CHECK e FOREIGN KEY",
+  "description": "Teste NOT NULL, UNIQUE, CHECK e chave estrangeira num banco de verdade e veja o banco recusar dados impossíveis. Aula grátis.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/restricoes-e-chaves/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Iniciante",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Restrições",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <span data-pt="Laboratório 6" data-en="Lab 6">Laboratório 6</span>: <span data-pt="A planta do banco" data-en="The database blueprint">A planta do banco</span></nav>
+  <h1 data-pt="Restrições em SQL: UNIQUE, CHECK e FOREIGN KEY" data-en="SQL constraints: UNIQUE, CHECK and FOREIGN KEY">Restrições em SQL: UNIQUE, CHECK e FOREIGN KEY</h1>
+  <p class="lead" data-pt="Teste NOT NULL, UNIQUE, CHECK e chave estrangeira num banco de verdade e veja o banco recusar dados impossíveis. Aula grátis." data-en="Test NOT NULL, UNIQUE, CHECK and foreign keys on a real database and watch it refuse impossible data. Free lesson.">Teste NOT NULL, UNIQUE, CHECK e chave estrangeira num banco de verdade e veja o banco recusar dados impossíveis. Aula grátis.</p>
+  <p class="cta"><a class="botao" href="../../#/licao/planta-das-camaras">▶ <span data-pt="Jogar a missão “A planta das câmaras”" data-en="Play the mission “The chambers&#39; blueprint”">Jogar a missão “A planta das câmaras”</span></a></p>
+  <p class="nota"><span data-pt="Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador." data-en="Free, nothing to install and no account: the database runs in your browser.">Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador.</span></p>
+
+  <section aria-labelledby="t-ideia">
+    <h2 id="t-ideia"><span data-pt="A ideia" data-en="The idea">A ideia</span></h2>
+    <p><span data-pt="Restrições são regras que o banco faz valer sozinho, venha o dado de onde vier. NOT NULL proíbe a ausência; UNIQUE proíbe repetição; CHECK testa uma condição em cada linha; REFERENCES (chave estrangeira) só aceita valores que existem na outra tabela. No SQLite, a checagem de chave estrangeira precisa ser ligada com PRAGMA foreign_keys = ON, como nesta câmara." data-en="Constraints are rules the database enforces on its own, wherever the data comes from. NOT NULL forbids absence; UNIQUE forbids repeats; CHECK tests a condition on each row; REFERENCES (foreign key) only accepts values that exist in the other table. In SQLite, foreign key checks must be switched on with PRAGMA foreign_keys = ON, as in this chamber.">Restrições são regras que o banco faz valer sozinho, venha o dado de onde vier. NOT NULL proíbe a ausência; UNIQUE proíbe repetição; CHECK testa uma condição em cada linha; REFERENCES (chave estrangeira) só aceita valores que existem na outra tabela. No SQLite, a checagem de chave estrangeira precisa ser ligada com PRAGMA foreign_keys = ON, como nesta câmara.</span></p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>INSERT INTO setores (nome) VALUES (&#39;Norte&#39;);</code></pre>
+    <p><span data-pt="O banco recusa: já existe um setor Norte, e a coluna nome é UNIQUE. A regra está no banco, não na boa vontade de quem cadastra." data-en="The database refuses: there&#39;s already a Norte sector, and the nome column is UNIQUE. The rule lives in the database, not in the goodwill of whoever records the data.">O banco recusa: já existe um setor Norte, e a coluna nome é UNIQUE. A regra está no banco, não na boa vontade de quem cadastra.</span></p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica na missão" data-en="What you practise in the mission">O que você pratica na missão</span></h2>
+    <p><span data-pt="Flint desenhou a planta das câmaras com regras escritas no próprio banco: setor com nome único, habitante sempre num setor que existe, idade nunca negativa. Agora é hora de testar se as regras seguram." data-en="Flint drew the chambers&#39; blueprint with rules written into the database itself: unique sector names, every resident in a sector that exists, age never negative. Now it&#39;s time to test whether the rules hold.">Flint desenhou a planta das câmaras com regras escritas no próprio banco: setor com nome único, habitante sempre num setor que existe, idade nunca negativa. Agora é hora de testar se as regras seguram.</span></p>
+    <ol class="etapas">
+        <li><b data-pt="Etapa 1" data-en="Step 1">Etapa 1</b> <span data-pt="Que restrição impede dois setores com o mesmo nome?" data-en="Which constraint stops two sectors having the same name?">Que restrição impede dois setores com o mesmo nome?</span></li>
+        <li><b data-pt="Etapa 2" data-en="Step 2">Etapa 2</b> <span data-pt="Teste a chave estrangeira: tente cadastrar Ivo, de 20 anos, no setor 9, que não existe." data-en="Test the foreign key: try to register Ivo, aged 20, in sector 9, which doesn&#39;t exist.">Teste a chave estrangeira: tente cadastrar Ivo, de 20 anos, no setor 9, que não existe.</span></li>
+        <li><b data-pt="Etapa 3" data-en="Step 3">Etapa 3</b> <span data-pt="Agora teste o CHECK: tente cadastrar Ivo no setor 1 com idade -5." data-en="Now test the CHECK: try to register Ivo in sector 1 with age -5.">Agora teste o CHECK: tente cadastrar Ivo no setor 1 com idade -5.</span></li>
+        <li><b data-pt="Etapa 4" data-en="Step 4">Etapa 4</b> <span data-pt="Por que setor_id também é NOT NULL, se já tem a chave estrangeira?" data-en="Why is setor_id also NOT NULL, if it already has the foreign key?">Por que setor_id também é NOT NULL, se já tem a chave estrangeira?</span></li>
+        <li><b data-pt="Transferência" data-en="Transfer">Transferência</b> <span data-pt="Desenhe uma câmara nova, ferramentas: id (INTEGER, chave primária), nome (TEXT, obrigatório e sem repetição) e setor_id (INTEGER, chave estrangeira para setores)." data-en="Draw a new chamber, ferramentas: id (INTEGER, primary key), nome (TEXT, required and unique) and setor_id (INTEGER, foreign key to setores).">Desenhe uma câmara nova, ferramentas: id (INTEGER, chave primária), nome (TEXT, obrigatório e sem repetição) e setor_id (INTEGER, chave estrangeira para setores).</span></li>
+    </ol>
+    <p><span data-pt="Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português." data-en="Every query is checked by its result: any solution that returns the right rows counts. Before running, you predict how many rows will come back; hints come in three steps and every error is explained.">Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas da missão" data-en="Tables in this mission">Tabelas da missão</span></h2>
+    <ul>
+        <li><code>setores</code>: <span data-pt="os setores da comunidade; o nome não se repete" data-en="the community&#39;s sectors; names don&#39;t repeat">os setores da comunidade; o nome não se repete</span></li>
+        <li><code>habitantes</code>: <span data-pt="quem vive em cada setor, com idade" data-en="who lives in each sector, with age">quem vive em cada setor, com idade</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/licao/planta-das-camaras">▶ <span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../normalizacao/">← <span data-pt="Normalização de banco de dados: aula grátis" data-en="Database normalisation: free lesson">Normalização de banco de dados: aula grátis</span></a>
+    <a href="../transacoes-commit-rollback/"><span data-pt="Transações em SQL: BEGIN, COMMIT e ROLLBACK" data-en="SQL transactions: BEGIN, COMMIT and ROLLBACK">Transações em SQL: BEGIN, COMMIT e ROLLBACK</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=1"></script>
+</body>
+</html>

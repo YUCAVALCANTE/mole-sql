@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Curso de SQL grátis e jogando, do zero · Mole.sql</title>
-<meta name="description" content="Curso de SQL grátis e do zero, jogando: cave a toca do Mole e aprenda SELECT, WHERE, ORDER BY e JOINs com um banco de dados de verdade no navegador. Sem instalar nada.">
+<meta name="description" content="Curso de SQL grátis e do zero, jogando: cave a toca do Mole e aprenda de SELECT e JOINs a transações e índices, com um banco de verdade no navegador.">
 <meta name="theme-color" content="#2a2119">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://yucavalcante.com/mole-sql/">
@@ -30,7 +30,7 @@
   "@context": "https://schema.org",
   "@type": "Course",
   "name": "Curso de SQL grátis e jogando · Mole.sql",
-  "description": "Aprenda SQL e bancos de dados do zero jogando: três laboratórios e seis missões, do primeiro SELECT aos JOINs, com um banco de dados de verdade no navegador.",
+  "description": "Aprenda SQL e bancos de dados do zero jogando: dez câmaras e um projeto final, do primeiro SELECT a transações, índices e busca vetorial, com um banco de dados de verdade no navegador.",
   "url": "https://yucavalcante.com/mole-sql/",
   "inLanguage": [
     "pt-BR",
@@ -85,6 +85,41 @@
       "@type": "Syllabus",
       "name": "Laboratório 3: JOINs e cardinalidade",
       "description": "JOIN, LEFT JOIN e GROUP BY em SQL; Relação muitos para muitos (N:N) em SQL"
+    },
+    {
+      "@type": "Syllabus",
+      "name": "Laboratório 4: Resumos e totais",
+      "description": "GROUP BY, COUNT e SUM em SQL; HAVING e WHERE em SQL"
+    },
+    {
+      "@type": "Syllabus",
+      "name": "Laboratório 5: Consultas profundas",
+      "description": "Subconsulta e CTE (WITH) em SQL; Funções de janela em SQL (ROW_NUMBER, RANK)"
+    },
+    {
+      "@type": "Syllabus",
+      "name": "Laboratório 6: A planta do banco",
+      "description": "Normalização de banco de dados; Restrições em SQL"
+    },
+    {
+      "@type": "Syllabus",
+      "name": "Laboratório 7: Integridade e transações",
+      "description": "Transações em SQL; ACID e concorrência em SQL"
+    },
+    {
+      "@type": "Syllabus",
+      "name": "Laboratório 8: Índices e planos",
+      "description": "Índices em SQL e EXPLAIN QUERY PLAN; Índice composto em SQL e o custo dos índices"
+    },
+    {
+      "@type": "Syllabus",
+      "name": "Laboratório 9: Além do SQL",
+      "description": "JSON em SQL e bancos de documentos; Busca vetorial com SQL"
+    },
+    {
+      "@type": "Syllabus",
+      "name": "Laboratório 10: Projeto final",
+      "description": "Projeto final de SQL"
     }
   ]
 }
@@ -143,6 +178,13 @@
       <li><b data-pt="Tabelas e chaves" data-en="Tables and keys">Tabelas e chaves</b><span class="aulas-lab"><a href="aulas/select-e-null/" data-pt="SELECT e NULL em SQL" data-en="SELECT and NULL in SQL">SELECT e NULL em SQL</a><a href="aulas/chave-primaria-e-estrangeira/" data-pt="Chave primária e chave estrangeira em SQL" data-en="Primary and foreign keys in SQL">Chave primária e chave estrangeira em SQL</a></span></li>
       <li><b data-pt="Filtros e ordenação" data-en="Filters and sorting">Filtros e ordenação</b><span class="aulas-lab"><a href="aulas/where-between-order-by/" data-pt="WHERE, BETWEEN e ORDER BY em SQL" data-en="WHERE, BETWEEN and ORDER BY in SQL">WHERE, BETWEEN e ORDER BY em SQL</a><a href="aulas/and-or-like-limit/" data-pt="AND, OR, LIKE e LIMIT em SQL" data-en="AND, OR, LIKE and LIMIT in SQL">AND, OR, LIKE e LIMIT em SQL</a></span></li>
       <li><b data-pt="JOINs e cardinalidade" data-en="JOINs and cardinality">JOINs e cardinalidade</b><span class="aulas-lab"><a href="aulas/join-left-join-group-by/" data-pt="JOIN, LEFT JOIN e GROUP BY em SQL" data-en="JOIN, LEFT JOIN and GROUP BY in SQL">JOIN, LEFT JOIN e GROUP BY em SQL</a><a href="aulas/relacao-muitos-para-muitos/" data-pt="Relação muitos para muitos (N:N) em SQL" data-en="Many-to-many (N:N) relationships in SQL">Relação muitos para muitos (N:N) em SQL</a></span></li>
+      <li><b data-pt="Resumos e totais" data-en="Summaries and totals">Resumos e totais</b><span class="aulas-lab"><a href="aulas/group-by-count-sum/" data-pt="GROUP BY, COUNT e SUM em SQL" data-en="GROUP BY, COUNT and SUM in SQL">GROUP BY, COUNT e SUM em SQL</a><a href="aulas/having-e-where/" data-pt="HAVING e WHERE em SQL" data-en="HAVING and WHERE in SQL">HAVING e WHERE em SQL</a></span></li>
+      <li><b data-pt="Consultas profundas" data-en="Deep queries">Consultas profundas</b><span class="aulas-lab"><a href="aulas/subconsulta-e-cte/" data-pt="Subconsulta e CTE (WITH) em SQL" data-en="Subqueries and CTEs (WITH) in SQL">Subconsulta e CTE (WITH) em SQL</a><a href="aulas/funcoes-de-janela/" data-pt="Funções de janela em SQL (ROW_NUMBER, RANK)" data-en="Window functions in SQL (ROW_NUMBER, RANK)">Funções de janela em SQL (ROW_NUMBER, RANK)</a></span></li>
+      <li><b data-pt="A planta do banco" data-en="The database blueprint">A planta do banco</b><span class="aulas-lab"><a href="aulas/normalizacao/" data-pt="Normalização de banco de dados" data-en="Database normalisation">Normalização de banco de dados</a><a href="aulas/restricoes-e-chaves/" data-pt="Restrições em SQL" data-en="SQL constraints">Restrições em SQL</a></span></li>
+      <li><b data-pt="Integridade e transações" data-en="Integrity and transactions">Integridade e transações</b><span class="aulas-lab"><a href="aulas/transacoes-commit-rollback/" data-pt="Transações em SQL" data-en="SQL transactions">Transações em SQL</a><a href="aulas/acid-e-concorrencia/" data-pt="ACID e concorrência em SQL" data-en="ACID and concurrency in SQL">ACID e concorrência em SQL</a></span></li>
+      <li><b data-pt="Índices e planos" data-en="Indexes and plans">Índices e planos</b><span class="aulas-lab"><a href="aulas/indices-em-sql/" data-pt="Índices em SQL e EXPLAIN QUERY PLAN" data-en="SQL indexes and EXPLAIN QUERY PLAN">Índices em SQL e EXPLAIN QUERY PLAN</a><a href="aulas/indice-composto-e-plano/" data-pt="Índice composto em SQL e o custo dos índices" data-en="Composite indexes in SQL and their cost">Índice composto em SQL e o custo dos índices</a></span></li>
+      <li><b data-pt="Além do SQL" data-en="Beyond SQL">Além do SQL</b><span class="aulas-lab"><a href="aulas/json-em-sql/" data-pt="JSON em SQL e bancos de documentos" data-en="JSON in SQL and document databases">JSON em SQL e bancos de documentos</a><a href="aulas/busca-vetorial-sql/" data-pt="Busca vetorial com SQL" data-en="Vector search with SQL">Busca vetorial com SQL</a></span></li>
+      <li><b data-pt="Projeto final" data-en="Final project">Projeto final</b><span class="aulas-lab"><a href="aulas/projeto-final-sql/" data-pt="Projeto final de SQL" data-en="SQL final project">Projeto final de SQL</a></span></li>
 <!-- /seo:aulas -->
     </ol>
     <p><a href="ementa/">Ementa completa do curso</a></p>

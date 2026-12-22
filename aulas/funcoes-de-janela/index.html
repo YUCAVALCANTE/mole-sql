@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/missoes/tres-maiores.json. Não edite à mão. -->
+<title>Funções de janela em SQL (ROW_NUMBER, RANK) · Mole.sql</title>
+<meta name="description" content="Ache os três maiores pedidos de cada setor com ROW_NUMBER e PARTITION BY, defina a regra de empate e compare com RANK.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/funcoes-de-janela/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Funções de janela em SQL (ROW_NUMBER, RANK) · Mole.sql">
+<meta property="og:description" content="Ache os três maiores pedidos de cada setor com ROW_NUMBER e PARTITION BY, defina a regra de empate e compare com RANK.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/funcoes-de-janela/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Funções de janela em SQL (ROW_NUMBER, RANK)",
+  "description": "Ache os três maiores pedidos de cada setor com ROW_NUMBER e PARTITION BY, defina a regra de empate e compare com RANK.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/funcoes-de-janela/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Iniciante",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Funções de janela",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <span data-pt="Laboratório 5" data-en="Lab 5">Laboratório 5</span>: <span data-pt="Consultas profundas" data-en="Deep queries">Consultas profundas</span></nav>
+  <h1 data-pt="Funções de janela em SQL (ROW_NUMBER, RANK)" data-en="Window functions in SQL (ROW_NUMBER, RANK)">Funções de janela em SQL (ROW_NUMBER, RANK)</h1>
+  <p class="lead" data-pt="Ache os três maiores pedidos de cada setor com ROW_NUMBER e PARTITION BY, defina a regra de empate e compare com RANK." data-en="Find the top three orders in each sector with ROW_NUMBER and PARTITION BY, set a tie rule and compare it with RANK.">Ache os três maiores pedidos de cada setor com ROW_NUMBER e PARTITION BY, defina a regra de empate e compare com RANK.</p>
+  <p class="cta"><a class="botao" href="../../#/licao/tres-maiores">▶ <span data-pt="Jogar a missão “Os três maiores de cada setor”" data-en="Play the mission “The top three in each sector”">Jogar a missão “Os três maiores de cada setor”</span></a></p>
+  <p class="nota"><span data-pt="Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador." data-en="Free, nothing to install and no account: the database runs in your browser.">Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador.</span></p>
+
+  <section aria-labelledby="t-ideia">
+    <h2 id="t-ideia"><span data-pt="A ideia" data-en="The idea">A ideia</span></h2>
+    <p><span data-pt="Uma função de janela calcula algo para cada linha olhando para um grupo de linhas, sem juntar as linhas como o GROUP BY faz. PARTITION BY diz qual é o grupo; ORDER BY diz a ordem dentro dele. ROW_NUMBER() numera 1, 2, 3 sem repetir; RANK() dá o mesmo número para empates e pula o seguinte (1, 2, 2, 4)." data-en="A window function computes something for each row by looking at a group of rows, without merging the rows the way GROUP BY does. PARTITION BY says what the group is; ORDER BY gives the order within it. ROW_NUMBER() numbers 1, 2, 3 with no repeats; RANK() gives ties the same number and skips the next one (1, 2, 2, 4).">Uma função de janela calcula algo para cada linha olhando para um grupo de linhas, sem juntar as linhas como o GROUP BY faz. PARTITION BY diz qual é o grupo; ORDER BY diz a ordem dentro dele. ROW_NUMBER() numera 1, 2, 3 sem repetir; RANK() dá o mesmo número para empates e pula o seguinte (1, 2, 2, 4).</span></p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>SELECT id, setor, valor, ROW_NUMBER() OVER (PARTITION BY setor ORDER BY valor DESC, id) AS pos FROM pedidos;</code></pre>
+    <p><span data-pt="Cada pedido ganha a sua posição dentro do setor. O id no ORDER BY é a regra de empate: os dois pedidos de 30 do Norte ficam em ordem de id." data-en="Each order gets its position within the sector. The id in the ORDER BY is the tie rule: Norte&#39;s two orders of 30 come in id order.">Cada pedido ganha a sua posição dentro do setor. O id no ORDER BY é a regra de empate: os dois pedidos de 30 do Norte ficam em ordem de id.</span></p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica na missão" data-en="What you practise in the mission">O que você pratica na missão</span></h2>
+    <p><span data-pt="A assembleia quer os três pedidos de maior valor de cada setor. Tem empate no Norte e no Sul, e Mole quer uma regra clara: no empate, vem primeiro o pedido mais antigo, o de menor id." data-en="The assembly wants the three highest-value orders in each sector. There are ties in Norte and Sul, and Mole wants a clear rule: on a tie, the oldest order, the one with the lowest id, comes first.">A assembleia quer os três pedidos de maior valor de cada setor. Tem empate no Norte e no Sul, e Mole quer uma regra clara: no empate, vem primeiro o pedido mais antigo, o de menor id.</span></p>
+    <ol class="etapas">
+        <li><b data-pt="Etapa 1" data-en="Step 1">Etapa 1</b> <span data-pt="Numere os pedidos dentro de cada setor, do maior valor para o menor; no empate, menor id primeiro. Mostre id, setor, valor e a posição." data-en="Number the orders within each sector, from highest value to lowest; on a tie, lowest id first. Show id, sector, value and the position.">Numere os pedidos dentro de cada setor, do maior valor para o menor; no empate, menor id primeiro. Mostre id, setor, valor e a posição.</span></li>
+        <li><b data-pt="Etapa 2" data-en="Step 2">Etapa 2</b> <span data-pt="Agora só os três primeiros de cada setor, com a mesma regra. Mostre id, setor e valor." data-en="Now only the top three in each sector, with the same rule. Show id, sector and value.">Agora só os três primeiros de cada setor, com a mesma regra. Mostre id, setor e valor.</span></li>
+        <li><b data-pt="Etapa 3" data-en="Step 3">Etapa 3</b> <span data-pt="No Norte, os valores em ordem são 44, 30, 30, 12. Que posições o RANK() daria?" data-en="In Norte, the values in order are 44, 30, 30, 12. What positions would RANK() give?">No Norte, os valores em ordem são 44, 30, 30, 12. Que posições o RANK() daria?</span></li>
+        <li><b data-pt="Transferência" data-en="Transfer">Transferência</b> <span data-pt="O maior pedido de cada setor, mas se houver empate no topo, todos os empatados aparecem. Mostre id, setor e valor." data-en="The largest order in each sector, but if there&#39;s a tie at the top, all tied orders show up. Show id, sector and value.">O maior pedido de cada setor, mas se houver empate no topo, todos os empatados aparecem. Mostre id, setor e valor.</span></li>
+    </ol>
+    <p><span data-pt="Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português." data-en="Every query is checked by its result: any solution that returns the right rows counts. Before running, you predict how many rows will come back; hints come in three steps and every error is explained.">Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas da missão" data-en="Tables in this mission">Tabelas da missão</span></h2>
+    <ul>
+        <li><code>pedidos</code>: <span data-pt="os pedidos de cada setor, com valor" data-en="each sector&#39;s orders, with value">os pedidos de cada setor, com valor</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/licao/tres-maiores">▶ <span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../subconsulta-e-cte/">← <span data-pt="Subconsulta e CTE (WITH) em SQL: aula grátis" data-en="Subqueries and CTEs (WITH) in SQL: free lesson">Subconsulta e CTE (WITH) em SQL: aula grátis</span></a>
+    <a href="../normalizacao/"><span data-pt="Normalização de banco de dados: aula grátis" data-en="Database normalisation: free lesson">Normalização de banco de dados: aula grátis</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/missoes/parecidos-nao-iguais.json. Não edite à mão. -->
+<title>Busca vetorial com SQL: similaridade não é igualdade · Mole.sql</title>
+<meta name="description" content="Calcule a proximidade entre vetores com SQL puro, ordene por score e veja por que o mais parecido nem sempre é o que se pediu.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/busca-vetorial-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Busca vetorial com SQL: similaridade não é igualdade · Mole.sql">
+<meta property="og:description" content="Calcule a proximidade entre vetores com SQL puro, ordene por score e veja por que o mais parecido nem sempre é o que se pediu.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/busca-vetorial-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Busca vetorial com SQL: similaridade não é igualdade",
+  "description": "Calcule a proximidade entre vetores com SQL puro, ordene por score e veja por que o mais parecido nem sempre é o que se pediu.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/busca-vetorial-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Iniciante",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Busca vetorial com SQL: similaridade não é igualdade",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <span data-pt="Laboratório 9" data-en="Lab 9">Laboratório 9</span>: <span data-pt="Além do SQL" data-en="Beyond SQL">Além do SQL</span></nav>
+  <h1 data-pt="Busca vetorial com SQL: similaridade não é igualdade" data-en="Vector search with SQL: similarity isn&#39;t equality">Busca vetorial com SQL: similaridade não é igualdade</h1>
+  <p class="lead" data-pt="Calcule a proximidade entre vetores com SQL puro, ordene por score e veja por que o mais parecido nem sempre é o que se pediu." data-en="Compute closeness between vectors with plain SQL, rank by score and see why the most similar isn&#39;t always what was asked.">Calcule a proximidade entre vetores com SQL puro, ordene por score e veja por que o mais parecido nem sempre é o que se pediu.</p>
+  <p class="cta"><a class="botao" href="../../#/licao/parecidos-nao-iguais">▶ <span data-pt="Jogar a missão “Parecidos, não iguais”" data-en="Play the mission “Similar, not equal”">Jogar a missão “Parecidos, não iguais”</span></a></p>
+  <p class="nota"><span data-pt="Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador." data-en="Free, nothing to install and no account: the database runs in your browser.">Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador.</span></p>
+
+  <section aria-labelledby="t-ideia">
+    <h2 id="t-ideia"><span data-pt="A ideia" data-en="The idea">A ideia</span></h2>
+    <p><span data-pt="Busca vetorial representa textos como listas de números (vetores ou embeddings): textos de assunto parecido ganham vetores parecidos. Para comparar, multiplique posição por posição e some (produto escalar): quanto maior, mais parecidos. Diferente do WHERE, que pergunta “é igual?”, aqui a pergunta é “quão perto está?”, e a resposta é uma ordem, não um sim ou não. Parecido não é igual: o resultado mais perto pode ainda não ser o que a pessoa queria." data-en="Vector search represents texts as lists of numbers (vectors or embeddings): texts on similar subjects get similar vectors. To compare, multiply position by position and add up (dot product): the bigger, the more similar. Unlike WHERE, which asks “is it equal?”, here the question is “how close is it?”, and the answer is an order, not a yes or no. Similar isn&#39;t equal: the closest result may still not be what the person wanted.">Busca vetorial representa textos como listas de números (vetores ou embeddings): textos de assunto parecido ganham vetores parecidos. Para comparar, multiplique posição por posição e some (produto escalar): quanto maior, mais parecidos. Diferente do WHERE, que pergunta “é igual?”, aqui a pergunta é “quão perto está?”, e a resposta é uma ordem, não um sim ou não. Parecido não é igual: o resultado mais perto pode ainda não ser o que a pessoa queria.</span></p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>SELECT titulo, v1 * 0.85 + v2 * 0.15 + v3 * 0.05 AS score FROM documentos;</code></pre>
+    <p><span data-pt="Cada documento ganha uma nota de proximidade com a busca. Os de cavar ficam perto de 0,8; a sopa, perto de 0,2." data-en="Each document gets a closeness score to the search. The digging ones are near 0.8; the soup, near 0.2.">Cada documento ganha uma nota de proximidade com a busca. Os de cavar ficam perto de 0,8; a sopa, perto de 0,2.</span></p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica na missão" data-en="What you practise in the mission">O que você pratica na missão</span></h2>
+    <p><span data-pt="Um visitante pede “algo sobre escavar”. Nenhum título tem essa palavra. Mole conta um segredo: cada documento ganhou três números que resumem o assunto dele, e a pergunta também. Basta achar os mais parecidos." data-en="A visitor asks for “something about digging”. No title has that word. Mole shares a secret: each document got three numbers that sum up its subject, and so did the question. You just need to find the most similar ones.">Um visitante pede “algo sobre escavar”. Nenhum título tem essa palavra. Mole conta um segredo: cada documento ganhou três números que resumem o assunto dele, e a pergunta também. Basta achar os mais parecidos.</span></p>
+    <ol class="etapas">
+        <li><b data-pt="Etapa 1" data-en="Step 1">Etapa 1</b> <span data-pt="Calcule o score de cada documento contra a busca (d.v1 * b.v1 + d.v2 * b.v2 + d.v3 * b.v3) e ordene do mais parecido ao menos parecido. Mostre título e score." data-en="Compute each document&#39;s score against the search (d.v1 * b.v1 + d.v2 * b.v2 + d.v3 * b.v3) and sort from most to least similar. Show title and score.">Calcule o score de cada documento contra a busca (d.v1 * b.v1 + d.v2 * b.v2 + d.v3 * b.v3) e ordene do mais parecido ao menos parecido. Mostre título e score.</span></li>
+        <li><b data-pt="Etapa 2" data-en="Step 2">Etapa 2</b> <span data-pt="O Mapa das câmaras ficou em terceiro, com score 0,56. Ele é sobre escavar?" data-en="The Mapa das câmaras came third, with score 0.56. Is it about digging?">O Mapa das câmaras ficou em terceiro, com score 0,56. Ele é sobre escavar?</span></li>
+        <li><b data-pt="Etapa 3" data-en="Step 3">Etapa 3</b> <span data-pt="Mostre só os 2 mais parecidos, com título e score." data-en="Show only the 2 most similar, with title and score.">Mostre só os 2 mais parecidos, com título e score.</span></li>
+        <li><b data-pt="Transferência" data-en="Transfer">Transferência</b> <span data-pt="Outro visitante quer “algo para comer”, e o vetor da busca já foi trocado. Mostre os 2 documentos mais parecidos com a nova busca, com título e score." data-en="Another visitor wants “something to eat”, and the search vector has been replaced. Show the 2 documents most similar to the new search, with title and score.">Outro visitante quer “algo para comer”, e o vetor da busca já foi trocado. Mostre os 2 documentos mais parecidos com a nova busca, com título e score.</span></li>
+    </ol>
+    <p><span data-pt="Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português." data-en="Every query is checked by its result: any solution that returns the right rows counts. Before running, you predict how many rows will come back; hints come in three steps and every error is explained.">Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas da missão" data-en="Tables in this mission">Tabelas da missão</span></h2>
+    <ul>
+        <li><code>documentos</code>: <span data-pt="textos do acervo, cada um com um vetor de três números (v1, v2, v3)" data-en="texts in the archive, each with a vector of three numbers (v1, v2, v3)">textos do acervo, cada um com um vetor de três números (v1, v2, v3)</span></li>
+        <li><code>busca</code>: <span data-pt="o vetor da pergunta do visitante, uma linha só" data-en="the vector of the visitor&#39;s question, a single row">o vetor da pergunta do visitante, uma linha só</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/licao/parecidos-nao-iguais">▶ <span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../json-em-sql/">← <span data-pt="JSON em SQL e bancos de documentos: aula grátis" data-en="JSON in SQL and document databases: free lesson">JSON em SQL e bancos de documentos: aula grátis</span></a>
+    <a href="../projeto-final-sql/"><span data-pt="Projeto final de SQL: modele e consulte um acervo" data-en="SQL final project: model and query an archive">Projeto final de SQL: modele e consulte um acervo</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=1"></script>
+</body>
+</html>

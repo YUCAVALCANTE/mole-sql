@@ -35,8 +35,9 @@ const falha = msg => { throw new Error(msg); };
   await p.goto(`${BASE}/#/mapa`); await p.reload();
   await p.waitForSelector('.revisao-cartao');
   if (!(await p.textContent('.revisao-cartao')).includes('5 perguntas para hoje')) falha('cartão da revisão não mostra 5 perguntas');
-  // 5 conquistas de 6 já valem com este progresso; falta a de revisão
-  if ((await p.locator('.conq.ganha').count()) !== 5) falha('esperava 5 conquistas ganhas');
+  // todas as conquistas menos uma já valem com este progresso; falta a de revisão
+  const nConq = await p.locator('.conq').count();
+  if ((await p.locator('.conq.ganha').count()) !== nConq - 1) falha(`esperava ${nConq - 1} conquistas ganhas`);
   await p.selectOption('#meta-semana', '3');
   await p.waitForSelector('.meta-pontos i');
   await foto('r1-mapa');
@@ -78,7 +79,7 @@ const falha = msg => { throw new Error(msg); };
 
   await p.goto(`${BASE}/#/mapa`); await p.reload();
   await p.waitForSelector('.revisao-cartao');
-  if ((await p.locator('.conq.ganha').count()) !== 6) falha('esperava 6 conquistas ganhas');
+  if ((await p.locator('.conq.ganha').count()) !== nConq) falha(`esperava ${nConq} conquistas ganhas`);
   console.log('ok: revisão, meta semanal e conquistas');
   if (erros.length) { console.error('erros no console:\n' + erros.join('\n')); process.exit(1); }
   await b.close();

@@ -39,6 +39,8 @@ O jogo passou a abrir na raiz, com a cena da toca, o mapa em corte de terra, a t
 
 **Resultado:** 0 problemas nas 12 telas, nos três tamanhos (36 combinações).
 
+Mundos 05 a 10 e projeto final (dezembro de 2026): o teste roda de novo com as 19 missões no mapa, as 13 conquistas e a câmara do projeto final (a estrela tem texto escondido "Projeto final" para leitores de tela). Resultado: 0 problemas nas mesmas 36 combinações.
+
 Cuidados do redesenho:
 
 - Os personagens da cena são botões com nome ("Cutucar o Mole", "Cutucar a Luma", "Cutucar o Flint"); os desenhos são decorativos (`aria-hidden`).

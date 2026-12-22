@@ -1,0 +1,237 @@
+{
+  "seo": {
+    "slug": "normalizacao",
+    "titulo": {
+      "pt": "Normalização de banco de dados: aula grátis",
+      "en": "Database normalisation: free lesson"
+    },
+    "descricao": {
+      "pt": "Veja a anomalia de atualização num arquivo com dados repetidos, separe clientes de pedidos e ligue as tabelas com uma chave estrangeira.",
+      "en": "See the update anomaly in an archive with repeated data, split customers from orders and link the tables with a foreign key."
+    }
+  },
+  "id": "arquivo-repetido",
+  "laboratorio": "planta",
+  "mundo": "07 Blueprint",
+  "titulo": {
+    "pt": "O arquivo repetido",
+    "en": "The repeated archive"
+  },
+  "quem": "mole",
+  "abertura": {
+    "pt": "Um arquivo antigo guarda nome e endereço do cliente em cada pedido. O Tito mudou de casa uma vez e ninguém sabe mais qual endereço é o certo. Mole quer reorganizar o arquivo para isso não acontecer de novo.",
+    "en": "An old archive stores the customer's name and address in every order. Tito moved house once and now nobody knows which address is right. Mole wants to reorganise the archive so it can't happen again."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "Normalizar é guardar cada fato num lugar só. Se o endereço de um cliente aparece em vários pedidos, mudar o endereço exige mexer em várias linhas, e basta esquecer uma para o arquivo se contradizer (anomalia de atualização). A saída é separar as entidades: uma tabela clientes, com cada cliente uma vez, e pedidos apontando para ela por uma chave estrangeira.",
+      "en": "Normalising means storing each fact in one place. If a customer's address appears in several orders, changing it means editing several rows, and missing one is enough for the archive to contradict itself (an update anomaly). The fix is to separate the entities: a clientes table, with each customer once, and pedidos pointing to it through a foreign key."
+    },
+    "exemplo": {
+      "sql": "SELECT DISTINCT cliente_nome, cliente_endereco FROM pedidos_antigos;",
+      "explicacao": {
+        "pt": "DISTINCT mostra cada combinação uma vez. Se cada cliente tivesse um endereço só, veríamos uma linha por cliente.",
+        "en": "DISTINCT shows each combination once. If each customer had a single address, we'd see one row per customer."
+      }
+    },
+    "confira": {
+      "pergunta": {
+        "pt": "Qual é o risco de repetir o endereço em cada pedido?",
+        "en": "What is the risk of repeating the address in every order?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Ocupar um pouco mais de espaço, só isso",
+            "en": "Taking a bit more space, nothing else"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "O espaço é o menor problema. O pior é o arquivo passar a ter duas versões do mesmo fato.",
+            "en": "Space is the smallest problem. The worst is the archive ending up with two versions of the same fact."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Atualizar umas linhas e esquecer outras, e o arquivo se contradizer",
+            "en": "Updating some rows and forgetting others, so the archive contradicts itself"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. É a anomalia de atualização, e já aconteceu com o Tito.",
+            "en": "Right. That's the update anomaly, and it already happened to Tito."
+          }
+        }
+      ]
+    }
+  },
+  "tabelas": {
+    "pedidos_antigos": {
+      "pt": "o arquivo antigo, com nome e endereço repetidos em cada pedido",
+      "en": "the old archive, with name and address repeated in every order"
+    }
+  },
+  "esquema": "CREATE TABLE pedidos_antigos (id INTEGER PRIMARY KEY, cliente_nome TEXT, cliente_endereco TEXT, item TEXT, valor REAL);\nINSERT INTO pedidos_antigos VALUES (1, 'Tito', 'Rua das Raízes, 3', 'lanterna', 30), (2, 'Bia', 'Galeria Sul, 8', 'corda', 12), (3, 'Tito', 'Rua das Raízes, 3', 'óleo', 8), (4, 'Nara', 'Poço Leste, 1', 'pá', 25), (5, 'Tito', 'Rua das Raizes, 3', 'vela', 6), (6, 'Bia', 'Galeria Sul, 8', 'mapa', 18);",
+  "etapas": [
+    {
+      "tipo": "consulta",
+      "quem": "mole",
+      "pedido": {
+        "pt": "Liste cada combinação diferente de nome e endereço de cliente.",
+        "en": "List each different combination of customer name and address."
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "São três clientes. Quantas combinações você espera?",
+          "en": "There are three customers. How many combinations do you expect?"
+        },
+        "resposta": 4
+      },
+      "gabarito": "SELECT DISTINCT cliente_nome, cliente_endereco FROM pedidos_antigos;",
+      "pistas": [
+        {
+          "pt": "Como pedir ao banco que não repita linhas iguais?",
+          "en": "How do you ask the database not to repeat identical rows?"
+        },
+        {
+          "pt": "SELECT DISTINCT com as duas colunas do cliente.",
+          "en": "SELECT DISTINCT with the two customer columns."
+        },
+        {
+          "pt": "SELECT DISTINCT cliente_nome, cliente_endereco FROM pedidos_antigos;",
+          "en": "SELECT DISTINCT cliente_nome, cliente_endereco FROM pedidos_antigos;"
+        }
+      ],
+      "concluir": {
+        "pt": "Quatro combinações para três clientes: o Tito aparece com e sem acento em Raízes. Duas versões do mesmo fato.",
+        "en": "Four combinations for three customers: Tito shows up with and without the accent in Raízes. Two versions of the same fact."
+      }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "flint",
+      "pergunta": {
+        "pt": "Ao separar clientes de pedidos, onde fica a ligação entre eles?",
+        "en": "When you split customers from orders, where does the link between them go?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Uma coluna cliente_id em pedidos",
+            "en": "A cliente_id column in pedidos"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Cada pedido tem um cliente, e um cliente tem vários pedidos: a chave estrangeira fica no lado dos vários.",
+            "en": "Right. Each order has one customer, and a customer has many orders: the foreign key goes on the many side."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Uma coluna pedido_id em clientes",
+            "en": "A pedido_id column in clientes"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Um cliente tem vários pedidos; uma coluna só não cabe todos.",
+            "en": "A customer has many orders; a single column can't hold them all."
+          }
+        },
+        {
+          "texto": {
+            "pt": "O nome do cliente repetido em pedidos",
+            "en": "The customer's name repeated in pedidos"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Isso volta ao problema. A ligação deve ser pela chave, que não muda.",
+            "en": "That brings the problem back. The link should be the key, which doesn't change."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Quantos clientes um pedido tem? E quantos pedidos um cliente tem?",
+          "en": "How many customers does an order have? And how many orders does a customer have?"
+        },
+        {
+          "pt": "É 1:N. A chave estrangeira fica no lado N.",
+          "en": "It's 1:N. The foreign key goes on the N side."
+        },
+        {
+          "pt": "pedidos.cliente_id REFERENCES clientes(id)",
+          "en": "pedidos.cliente_id REFERENCES clientes(id)"
+        }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "mole",
+      "pedido": {
+        "pt": "Crie a tabela clientes com: id (INTEGER, chave primária), nome (TEXT, obrigatório) e endereco (TEXT).",
+        "en": "Create the clientes table with: id (INTEGER, primary key), nome (TEXT, required) and endereco (TEXT)."
+      },
+      "modo": "efeito",
+      "verificar": "SELECT lower(name), upper(type), pk, \"notnull\" FROM pragma_table_info('clientes') ORDER BY cid;",
+      "vazio": {
+        "pt": "A tabela clientes não apareceu. Confira o nome e se o comando terminou sem erro.",
+        "en": "The clientes table didn't show up. Check the name and whether the command finished without errors."
+      },
+      "ordem": true,
+      "gabarito": "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, endereco TEXT);",
+      "pistas": [
+        {
+          "pt": "Que palavra torna uma coluna obrigatória?",
+          "en": "Which keyword makes a column required?"
+        },
+        {
+          "pt": "CREATE TABLE clientes (...) com PRIMARY KEY no id e NOT NULL no nome.",
+          "en": "CREATE TABLE clientes (...) with PRIMARY KEY on id and NOT NULL on nome."
+        },
+        {
+          "pt": "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, endereco TEXT);",
+          "en": "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, endereco TEXT);"
+        }
+      ],
+      "concluir": {
+        "pt": "A câmara clientes existe. Agora cada endereço vai morar numa linha só.",
+        "en": "The clientes chamber exists. Now each address will live in a single row."
+      }
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "luma",
+    "pedido": {
+      "pt": "O arquivo foi reorganizado em clientes e pedidos. Remonte a lista antiga: item, valor e nome do cliente de cada pedido.",
+      "en": "The archive was reorganised into clientes and pedidos. Rebuild the old list: item, value and customer name for each order."
+    },
+    "previsao": {
+      "pergunta": {
+        "pt": "Quantas linhas você espera?",
+        "en": "How many rows do you expect?"
+      },
+      "resposta": 6
+    },
+    "esquema": "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, endereco TEXT);\nINSERT INTO clientes VALUES (1, 'Tito', 'Rua das Raízes, 3'), (2, 'Bia', 'Galeria Sul, 8'), (3, 'Nara', 'Poço Leste, 1');\nCREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER REFERENCES clientes(id), item TEXT, valor REAL);\nINSERT INTO pedidos VALUES (1, 1, 'lanterna', 30), (2, 2, 'corda', 12), (3, 1, 'óleo', 8), (4, 3, 'pá', 25), (5, 1, 'vela', 6), (6, 2, 'mapa', 18);",
+    "gabarito": "SELECT p.item, p.valor, c.nome FROM pedidos p JOIN clientes c ON c.id = p.cliente_id;",
+    "pistas": [
+      {
+        "pt": "O nome do cliente agora mora em outra tabela. Como buscá-lo?",
+        "en": "The customer's name now lives in another table. How do you fetch it?"
+      },
+      {
+        "pt": "JOIN de pedidos com clientes pela chave cliente_id.",
+        "en": "JOIN pedidos with clientes on the cliente_id key."
+      },
+      {
+        "pt": "SELECT p.item, p.valor, c.nome FROM pedidos p JOIN clientes c ON c.id = p.cliente_id;",
+        "en": "SELECT p.item, p.valor, c.nome FROM pedidos p JOIN clientes c ON c.id = p.cliente_id;"
+      }
+    ],
+    "concluir": {
+      "pt": "Seis pedidos de volta, sem nenhum endereço repetido no arquivo. Separar não perde informação: o JOIN junta quando é preciso.",
+      "en": "Six orders back, with no address repeated in the archive. Splitting loses no information: the JOIN brings it together when needed."
+    }
+  }
+}

@@ -1,0 +1,294 @@
+{
+  "seo": {
+    "slug": "indices-em-sql",
+    "titulo": {
+      "pt": "Índices em SQL e EXPLAIN QUERY PLAN: aula grátis",
+      "en": "SQL indexes and EXPLAIN QUERY PLAN: free lesson"
+    },
+    "descricao": {
+      "pt": "Veja no plano de consulta a diferença entre SCAN e SEARCH, crie um índice com CREATE INDEX e escolha a coluna certa para indexar.",
+      "en": "See the difference between SCAN and SEARCH in the query plan, create an index with CREATE INDEX and pick the right column to index."
+    }
+  },
+  "id": "caminho-mais-curto",
+  "laboratorio": "indices",
+  "mundo": "09 Index",
+  "titulo": {
+    "pt": "O caminho mais curto",
+    "en": "The shortest path"
+  },
+  "quem": "mole",
+  "abertura": {
+    "pt": "O acervo cresceu para 200 registros e a busca por ano ficou lenta: o banco abre gaveta por gaveta. Mole quer um atalho, como o índice no fim de um livro.",
+    "en": "The archive grew to 200 records and searching by year got slow: the database opens drawer after drawer. Mole wants a shortcut, like the index at the back of a book."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "Sem índice, um filtro como WHERE ano = 2010 obriga o banco a ler a tabela inteira (no plano, SCAN). Um índice é uma estrutura ordenada por uma coluna que aponta para as linhas: com ele, o banco vai direto às que interessam (SEARCH ... USING INDEX). EXPLAIN QUERY PLAN antes de um SELECT mostra o caminho que o banco escolheu, sem rodar a consulta.",
+      "en": "Without an index, a filter like WHERE ano = 2010 forces the database to read the whole table (in the plan, SCAN). An index is a structure sorted by a column that points to the rows: with it, the database goes straight to the ones that matter (SEARCH ... USING INDEX). EXPLAIN QUERY PLAN before a SELECT shows the path the database chose, without running the query."
+    },
+    "exemplo": {
+      "sql": "EXPLAIN QUERY PLAN SELECT * FROM registros WHERE ano = 2010;",
+      "explicacao": {
+        "pt": "A coluna detail diz SCAN registros: a tabela toda é lida para achar 8 linhas.",
+        "en": "The detail column says SCAN registros: the whole table is read to find 8 rows."
+      }
+    },
+    "confira": {
+      "pergunta": {
+        "pt": "No plano, o que SCAN registros quer dizer?",
+        "en": "In the plan, what does SCAN registros mean?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Que o banco lê todas as linhas da tabela",
+            "en": "That the database reads every row in the table"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Com 200 linhas é rápido; com milhões, é aí que dói.",
+            "en": "Right. With 200 rows it's fast; with millions, that's where it hurts."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Que o banco usou um índice",
+            "en": "That the database used an index"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Com índice o plano diria SEARCH ... USING INDEX.",
+            "en": "With an index the plan would say SEARCH ... USING INDEX."
+          }
+        }
+      ]
+    }
+  },
+  "tabelas": {
+    "registros": {
+      "pt": "200 registros do acervo, de 2000 a 2024",
+      "en": "200 records in the archive, from 2000 to 2024"
+    }
+  },
+  "esquema": "CREATE TABLE registros (id INTEGER PRIMARY KEY, setor TEXT, ano INTEGER, titulo TEXT);\nINSERT INTO registros SELECT x, CASE x % 4 WHEN 0 THEN 'Norte' WHEN 1 THEN 'Sul' WHEN 2 THEN 'Leste' ELSE 'Oeste' END, 2000 + x % 25, 'registro ' || x FROM (WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 200) SELECT x FROM n);",
+  "etapas": [
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": {
+        "pt": "Busque os registros de 2010: mostre id e titulo.",
+        "en": "Fetch the records from 2010: show id and titulo."
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "São 200 registros, espalhados por igual entre 25 anos. Quantos são de 2010?",
+          "en": "There are 200 records, spread evenly across 25 years. How many are from 2010?"
+        },
+        "resposta": 8
+      },
+      "gabarito": "SELECT id, titulo FROM registros WHERE ano = 2010;",
+      "pistas": [
+        {
+          "pt": "Qual coluna guarda o ano?",
+          "en": "Which column holds the year?"
+        },
+        {
+          "pt": "WHERE ano = 2010.",
+          "en": "WHERE ano = 2010."
+        },
+        {
+          "pt": "SELECT id, titulo FROM registros WHERE ano = 2010;",
+          "en": "SELECT id, titulo FROM registros WHERE ano = 2010;"
+        }
+      ],
+      "concluir": {
+        "pt": "Oito registros, achados lendo as 200 linhas. O resultado está certo; o caminho é que é longo.",
+        "en": "Eight records, found by reading all 200 rows. The result is right; it's the path that's long."
+      }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "mole",
+      "pergunta": {
+        "pt": "Que índice ajuda a busca WHERE ano = 2010?",
+        "en": "Which index helps the search WHERE ano = 2010?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Um índice em titulo",
+            "en": "An index on titulo"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "O filtro é pelo ano; o título não ajuda a achar o ano.",
+            "en": "The filter is by year; the title doesn't help find the year."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Um índice em ano",
+            "en": "An index on ano"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. O índice segue a coluna do filtro.",
+            "en": "Right. The index follows the filter's column."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Nenhum, a chave primária já resolve",
+            "en": "None, the primary key already does it"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "A chave primária ajuda a buscar por id, não por ano.",
+            "en": "The primary key helps look up by id, not by year."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Por qual coluna o WHERE procura?",
+          "en": "Which column does the WHERE search on?"
+        },
+        {
+          "pt": "O índice deve ser da coluna que aparece no filtro.",
+          "en": "The index should be on the column in the filter."
+        },
+        {
+          "pt": "CREATE INDEX ... ON registros (ano)",
+          "en": "CREATE INDEX ... ON registros (ano)"
+        }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "mole",
+      "pedido": {
+        "pt": "Crie um índice na coluna ano de registros. O nome é com você.",
+        "en": "Create an index on the ano column of registros. The name is up to you."
+      },
+      "modo": "efeito",
+      "verificar": "SELECT m.tbl_name, i.name FROM sqlite_master m, pragma_index_info(m.name) i WHERE m.type = 'index' AND m.tbl_name = 'registros' ORDER BY 1, 2;",
+      "ordem": true,
+      "vazio": {
+        "pt": "Não achei índice em registros. Confira o nome da tabela e da coluna.",
+        "en": "No index found on registros. Check the table and column names."
+      },
+      "gabarito": "CREATE INDEX idx_registros_ano ON registros (ano);",
+      "pistas": [
+        {
+          "pt": "Que comando cria um índice?",
+          "en": "Which command creates an index?"
+        },
+        {
+          "pt": "CREATE INDEX nome ON tabela (coluna);",
+          "en": "CREATE INDEX name ON table (column);"
+        },
+        {
+          "pt": "CREATE INDEX idx_registros_ano ON registros (ano);",
+          "en": "CREATE INDEX idx_registros_ano ON registros (ano);"
+        }
+      ],
+      "concluir": {
+        "pt": "Índice criado. Rode EXPLAIN QUERY PLAN de novo e veja o caminho mudar.",
+        "en": "Index created. Run EXPLAIN QUERY PLAN again and watch the path change."
+      }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "luma",
+      "pergunta": {
+        "pt": "Depois do índice, o plano diz SEARCH registros USING INDEX idx_registros_ano (ano=?). O que mudou?",
+        "en": "After the index, the plan says SEARCH registros USING INDEX idx_registros_ano (ano=?). What changed?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "O resultado passou a trazer outras linhas",
+            "en": "The result started returning different rows"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "O índice nunca muda o resultado, só o caminho até ele.",
+            "en": "An index never changes the result, only the path to it."
+          }
+        },
+        {
+          "texto": {
+            "pt": "O banco vai direto às linhas de 2010 pelo índice",
+            "en": "The database goes straight to the 2010 rows through the index"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Mesmas 8 linhas, sem ler as outras 192.",
+            "en": "Right. Same 8 rows, without reading the other 192."
+          }
+        },
+        {
+          "texto": {
+            "pt": "A tabela foi reordenada por ano",
+            "en": "The table was reordered by year"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "A tabela fica como estava; o índice é uma estrutura à parte.",
+            "en": "The table stays as it was; the index is a separate structure."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "SEARCH é o contrário de quê?",
+          "en": "SEARCH is the opposite of what?"
+        },
+        {
+          "pt": "SCAN lê tudo; SEARCH usa o índice para pular direto.",
+          "en": "SCAN reads everything; SEARCH uses the index to jump straight there."
+        },
+        {
+          "pt": "Mesmo resultado, caminho mais curto.",
+          "en": "Same result, shorter path."
+        }
+      ]
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "flint",
+    "pedido": {
+      "pt": "Agora o arquivo recebe muitas buscas por setor, como WHERE setor = 'Sul'. Crie o índice que ajuda essa busca.",
+      "en": "Now the archive gets many searches by sector, like WHERE setor = 'Sul'. Create the index that helps this search."
+    },
+    "modo": "efeito",
+    "verificar": "SELECT m.tbl_name, i.name FROM sqlite_master m, pragma_index_info(m.name) i WHERE m.type = 'index' AND m.tbl_name = 'registros' ORDER BY 1, 2;",
+    "ordem": true,
+    "vazio": {
+      "pt": "Não achei índice em registros. Confira o nome da tabela e da coluna.",
+      "en": "No index found on registros. Check the table and column names."
+    },
+    "esquema": "CREATE TABLE buscas_frequentes (filtro TEXT);\nINSERT INTO buscas_frequentes VALUES ('setor = ?'), ('setor = ?'), ('setor = ?');",
+    "gabarito": "CREATE INDEX idx_registros_setor ON registros (setor);",
+    "pistas": [
+      {
+        "pt": "O filtro mudou de coluna. Qual é?",
+        "en": "The filter moved to another column. Which one?"
+      },
+      {
+        "pt": "Um índice em registros (setor).",
+        "en": "An index on registros (setor)."
+      },
+      {
+        "pt": "CREATE INDEX idx_registros_setor ON registros (setor);",
+        "en": "CREATE INDEX idx_registros_setor ON registros (setor);"
+      }
+    ],
+    "concluir": {
+      "pt": "Índice em setor. A regra é a mesma: olhe o filtro que se repete e indexe aquela coluna.",
+      "en": "Index on setor. The rule is the same: look at the filter that keeps coming up and index that column."
+    }
+  }
+}

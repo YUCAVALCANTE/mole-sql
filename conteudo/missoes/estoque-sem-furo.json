@@ -1,0 +1,273 @@
+{
+  "seo": {
+    "slug": "acid-e-concorrencia",
+    "titulo": {
+      "pt": "ACID e concorrência em SQL: aula grátis",
+      "en": "ACID and concurrency in SQL: free lesson"
+    },
+    "descricao": {
+      "pt": "Evite a atualização perdida, ache furos entre estoque e movimentos e grave mudanças relacionadas na mesma transação. Com SQL de verdade.",
+      "en": "Avoid the lost update, find holes between stock and movements and save related changes in the same transaction. With real SQL."
+    }
+  },
+  "id": "estoque-sem-furo",
+  "laboratorio": "integridade",
+  "mundo": "08 Integrity",
+  "titulo": {
+    "pt": "O estoque sem furo",
+    "en": "The stock with no holes"
+  },
+  "quem": "luma",
+  "abertura": {
+    "pt": "Luma mantém duas câmaras que precisam concordar: o estoque, com quanto há de cada item, e os movimentos, com cada entrada e saída. Se as duas discordam, alguém tirou algo sem registrar.",
+    "en": "Luma keeps two chambers that must agree: the stock, with how much of each item there is, and the movements, with every entry and exit. If they disagree, someone took something without recording it."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "Integridade é o acervo continuar verdadeiro mesmo com muita gente mexendo. Duas ideias ajudam. Primeiro, atualize a partir do valor atual (quantidade = quantidade - 1), num comando só, em vez de ler, calcular fora e gravar um número fixo: se duas pessoas gravarem ao mesmo tempo, uma apaga a outra. Segundo, mudanças que andam juntas (registrar o movimento e mexer no estoque) vão na mesma transação.",
+      "en": "Integrity means the archive stays true even with many people changing it. Two ideas help. First, update from the current value (quantidade = quantidade - 1), in a single command, instead of reading, calculating elsewhere and writing a fixed number: if two people write at the same time, one erases the other. Second, changes that go together (recording the movement and changing the stock) go in the same transaction."
+    },
+    "exemplo": {
+      "sql": "SELECT e.item, e.quantidade, SUM(m.delta) FROM estoque e JOIN movimentos m ON m.item = e.item GROUP BY e.item;",
+      "explicacao": {
+        "pt": "Para cada item, o estoque e a soma dos movimentos lado a lado. Onde os dois números diferem, há um furo.",
+        "en": "For each item, the stock and the sum of movements side by side. Where the two numbers differ, there's a hole."
+      }
+    },
+    "confira": {
+      "pergunta": {
+        "pt": "Duas pessoas leem quantidade = 5 ao mesmo tempo e cada uma grava SET quantidade = 4. Quanto fica?",
+        "en": "Two people read quantidade = 5 at the same time and each one writes SET quantidade = 4. What's left?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "3, porque saíram duas",
+            "en": "3, because two went out"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Deveria ser 3, mas as duas gravaram 4: uma retirada se perdeu.",
+            "en": "It should be 3, but both wrote 4: one withdrawal got lost."
+          }
+        },
+        {
+          "texto": {
+            "pt": "4: uma das retiradas se perdeu",
+            "en": "4: one of the withdrawals got lost"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso, é a atualização perdida. Com SET quantidade = quantidade - 1, o banco aplica uma depois da outra e dá 3.",
+            "en": "Right, that's the lost update. With SET quantidade = quantidade - 1, the database applies one after the other and gets 3."
+          }
+        }
+      ]
+    }
+  },
+  "tabelas": {
+    "estoque": {
+      "pt": "quanto existe de cada item; nunca negativo",
+      "en": "how much of each item exists; never negative"
+    },
+    "movimentos": {
+      "pt": "cada entrada (positivo) e saída (negativo) de item",
+      "en": "each entry (positive) and exit (negative) of an item"
+    }
+  },
+  "esquema": "CREATE TABLE estoque (item TEXT PRIMARY KEY, quantidade INTEGER NOT NULL CHECK (quantidade >= 0));\nINSERT INTO estoque VALUES ('corda', 5), ('lanterna', 2), ('vela', 10);\nCREATE TABLE movimentos (id INTEGER PRIMARY KEY, item TEXT REFERENCES estoque(item), delta INTEGER NOT NULL);\nINSERT INTO movimentos (item, delta) VALUES ('corda', 5), ('lanterna', 3), ('vela', 10);",
+  "etapas": [
+    {
+      "tipo": "escolha",
+      "quem": "mole",
+      "pergunta": {
+        "pt": "Qual destes comandos tira uma corda do estoque sem risco de apagar a retirada de outra pessoa?",
+        "en": "Which of these commands takes a rope from the stock with no risk of erasing someone else's withdrawal?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "UPDATE estoque SET quantidade = 4 WHERE item = 'corda';",
+            "en": "UPDATE estoque SET quantidade = 4 WHERE item = 'corda';"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "O 4 foi calculado lá fora, com um valor que pode já ter mudado.",
+            "en": "The 4 was calculated outside, from a value that may have changed already."
+          }
+        },
+        {
+          "texto": {
+            "pt": "UPDATE estoque SET quantidade = quantidade - 1 WHERE item = 'corda';",
+            "en": "UPDATE estoque SET quantidade = quantidade - 1 WHERE item = 'corda';"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. O banco parte do valor que existe na hora de gravar.",
+            "en": "Right. The database starts from the value that exists at write time."
+          }
+        },
+        {
+          "texto": {
+            "pt": "DELETE FROM estoque WHERE item = 'corda';",
+            "en": "DELETE FROM estoque WHERE item = 'corda';"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Isso apagaria o item inteiro do estoque.",
+            "en": "That would delete the whole item from the stock."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Qual dos comandos depende de um número calculado fora do banco?",
+          "en": "Which command depends on a number calculated outside the database?"
+        },
+        {
+          "pt": "Prefira o que parte do valor atual da coluna.",
+          "en": "Prefer the one that starts from the column's current value."
+        },
+        {
+          "pt": "SET quantidade = quantidade - 1",
+          "en": "SET quantidade = quantidade - 1"
+        }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": {
+        "pt": "Ache o furo: quais itens têm estoque diferente da soma dos movimentos? Mostre o item, o estoque e a soma.",
+        "en": "Find the hole: which items have stock different from the sum of movements? Show the item, the stock and the sum."
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Quantos itens têm furo?",
+          "en": "How many items have a hole?"
+        },
+        "resposta": 1
+      },
+      "gabarito": "SELECT e.item, e.quantidade, SUM(m.delta) FROM estoque e JOIN movimentos m ON m.item = e.item GROUP BY e.item HAVING e.quantidade <> SUM(m.delta);",
+      "pistas": [
+        {
+          "pt": "Primeiro some os movimentos por item; depois compare com o estoque.",
+          "en": "First add up the movements per item; then compare with the stock."
+        },
+        {
+          "pt": "JOIN, GROUP BY e.item e HAVING e.quantidade <> SUM(m.delta).",
+          "en": "JOIN, GROUP BY e.item and HAVING e.quantidade <> SUM(m.delta)."
+        },
+        {
+          "pt": "SELECT e.item, e.quantidade, SUM(m.delta) FROM estoque e JOIN movimentos m ON m.item = e.item GROUP BY e.item HAVING e.quantidade <> SUM(m.delta);",
+          "en": "SELECT e.item, e.quantidade, SUM(m.delta) FROM estoque e JOIN movimentos m ON m.item = e.item GROUP BY e.item HAVING e.quantidade <> SUM(m.delta);"
+        }
+      ],
+      "concluir": {
+        "pt": "A lanterna: o estoque diz 2, os movimentos dizem 3. Alguém tirou uma sem registrar.",
+        "en": "The lantern: the stock says 2, the movements say 3. Someone took one without recording it."
+      }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": {
+        "pt": "Retire 3 velas do jeito certo: numa transação, registre o movimento (-3) e baixe o estoque.",
+        "en": "Take out 3 candles the right way: in a transaction, record the movement (-3) and lower the stock."
+      },
+      "modo": "efeito",
+      "verificar": "SELECT (SELECT quantidade FROM estoque WHERE item = 'vela'), (SELECT SUM(delta) FROM movimentos WHERE item = 'vela');",
+      "ordem": true,
+      "vazio": {
+        "pt": "Não achei a vela. Use “Restaurar o banco” e tente de novo.",
+        "en": "Couldn't find the candle. Use “Restore the database” and try again."
+      },
+      "gabarito": "BEGIN;\nINSERT INTO movimentos (item, delta) VALUES ('vela', -3);\nUPDATE estoque SET quantidade = quantidade - 3 WHERE item = 'vela';\nCOMMIT;",
+      "pistas": [
+        {
+          "pt": "São duas mudanças que precisam andar juntas. Como garantir isso?",
+          "en": "There are two changes that must go together. How do you guarantee it?"
+        },
+        {
+          "pt": "BEGIN; um INSERT em movimentos; um UPDATE em estoque a partir do valor atual; COMMIT;",
+          "en": "BEGIN; an INSERT into movimentos; an UPDATE on estoque from the current value; COMMIT;"
+        },
+        {
+          "pt": "BEGIN;\nINSERT INTO movimentos (item, delta) VALUES ('vela', -3);\nUPDATE estoque SET quantidade = quantidade - 3 WHERE item = 'vela';\nCOMMIT;",
+          "en": "BEGIN;\nINSERT INTO movimentos (item, delta) VALUES ('vela', -3);\nUPDATE estoque SET quantidade = quantidade - 3 WHERE item = 'vela';\nCOMMIT;"
+        }
+      ],
+      "concluir": {
+        "pt": "Estoque de vela 7, movimentos somando 7. As duas câmaras continuam concordando.",
+        "en": "Candle stock 7, movements adding up to 7. The two chambers still agree."
+      }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "flint",
+      "pedido": {
+        "pt": "Tente tirar 3 lanternas, que só têm 2 no estoque.",
+        "en": "Try to take out 3 lanterns, which only have 2 in stock."
+      },
+      "modo": "erro",
+      "erroEsperado": "CHECK",
+      "semErro": {
+        "pt": "O comando passou. Confira se tirou 3 e se foi da lanterna.",
+        "en": "The command went through. Check you took 3 and from the lantern."
+      },
+      "gabarito": "UPDATE estoque SET quantidade = quantidade - 3 WHERE item = 'lanterna';",
+      "pistas": [
+        {
+          "pt": "Que comando baixa o estoque?",
+          "en": "Which command lowers the stock?"
+        },
+        {
+          "pt": "UPDATE estoque SET quantidade = quantidade - 3 WHERE item = 'lanterna';",
+          "en": "UPDATE estoque SET quantidade = quantidade - 3 WHERE item = 'lanterna';"
+        },
+        {
+          "pt": "UPDATE estoque SET quantidade = quantidade - 3 WHERE item = 'lanterna';",
+          "en": "UPDATE estoque SET quantidade = quantidade - 3 WHERE item = 'lanterna';"
+        }
+      ],
+      "concluir": {
+        "pt": "Recusado pelo CHECK: o estoque nunca fica negativo, mesmo que alguém tente.",
+        "en": "Refused by the CHECK: the stock never goes negative, even if someone tries."
+      }
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "flint",
+    "pedido": {
+      "pt": "Feche o furo da lanterna: registre o movimento que faltou (-1), sem mexer no estoque.",
+      "en": "Close the lantern's hole: record the missing movement (-1), without touching the stock."
+    },
+    "modo": "efeito",
+    "verificar": "SELECT e.item, e.quantidade - (SELECT SUM(m.delta) FROM movimentos m WHERE m.item = e.item) FROM estoque e ORDER BY e.item;",
+    "ordem": true,
+    "vazio": {
+      "pt": "Não achei os itens do estoque. Use “Restaurar o banco” e tente de novo.",
+      "en": "Couldn't find the stock items. Use “Restore the database” and try again."
+    },
+    "gabarito": "INSERT INTO movimentos (item, delta) VALUES ('lanterna', -1);",
+    "pistas": [
+      {
+        "pt": "Qual das duas câmaras está errada: o estoque ou os movimentos?",
+        "en": "Which of the two chambers is wrong: the stock or the movements?"
+      },
+      {
+        "pt": "Falta uma saída nos movimentos. Um INSERT com delta -1.",
+        "en": "An exit is missing from the movements. An INSERT with delta -1."
+      },
+      {
+        "pt": "INSERT INTO movimentos (item, delta) VALUES ('lanterna', -1);",
+        "en": "INSERT INTO movimentos (item, delta) VALUES ('lanterna', -1);"
+      }
+    ],
+    "concluir": {
+      "pt": "Agora todo item tem diferença zero entre estoque e movimentos. Você corrigiu a causa, não o sintoma.",
+      "en": "Now every item has zero difference between stock and movements. You fixed the cause, not the symptom."
+    }
+  }
+}

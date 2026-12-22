@@ -50,10 +50,10 @@ grant execute on function public.apagar_minha_conta() to authenticated;
 ------------------------------------------------------------------------------------------
 -- 3. Certificado com código (base comum do hub, docs/certificados.md). As tabelas e funções já existem
 --    (code-fauna-tudo.sql). O Mole.sql guarda as missões como objeto { id: { concluida: true, ... } }
---    em dados.missoes; o curso fecha com as 6 missões do MVP. Ao acrescentar missões, suba o mínimo.
+--    em dados.missoes; o curso fecha com as 19 missões (10 câmaras e o projeto final). Ao acrescentar missões, suba o mínimo.
 ------------------------------------------------------------------------------------------
 insert into public.certificado_cursos (jogo, sigla, curso_pt, curso_en, tabela, chave, campo_ok, minimo)
-values ('sql', 'MSQ', 'Mole.sql · Bancos de dados e SQL', 'Mole.sql · Databases and SQL', 'progresso_sql', 'missoes', 'concluida', 6)
+values ('sql', 'MSQ', 'Mole.sql · Bancos de dados e SQL', 'Mole.sql · Databases and SQL', 'progresso_sql', 'missoes', 'concluida', 19)
 on conflict (jogo) do update set curso_pt = excluded.curso_pt, curso_en = excluded.curso_en,
   tabela = excluded.tabela, chave = excluded.chave, campo_ok = excluded.campo_ok, minimo = excluded.minimo;
 

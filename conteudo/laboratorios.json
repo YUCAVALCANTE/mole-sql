@@ -58,6 +58,138 @@
         "mapa-perdido",
         "emprestimos"
       ]
+    },
+    {
+      "id": "resumos",
+      "numero": 4,
+      "mundos": [
+        "05 Aggregate"
+      ],
+      "nome": {
+        "pt": "Resumos e totais",
+        "en": "Summaries and totals"
+      },
+      "resumo": {
+        "pt": "Contar, somar e conferir: GROUP BY, HAVING e totais que batem.",
+        "en": "Count, sum and check: GROUP BY, HAVING and totals that match."
+      },
+      "missoes": [
+        "resumo-por-setor",
+        "contas-que-batem"
+      ]
+    },
+    {
+      "id": "profundas",
+      "numero": 5,
+      "mundos": [
+        "06 Deep Query"
+      ],
+      "nome": {
+        "pt": "Consultas profundas",
+        "en": "Deep queries"
+      },
+      "resumo": {
+        "pt": "Subconsultas, CTEs e funções de janela para perguntas em camadas.",
+        "en": "Subqueries, CTEs and window functions for layered questions."
+      },
+      "missoes": [
+        "acima-da-media",
+        "tres-maiores"
+      ]
+    },
+    {
+      "id": "planta",
+      "numero": 6,
+      "mundos": [
+        "07 Blueprint"
+      ],
+      "nome": {
+        "pt": "A planta do banco",
+        "en": "The database blueprint"
+      },
+      "resumo": {
+        "pt": "Normalizar dados repetidos e desenhar tabelas com chaves e restrições.",
+        "en": "Normalise repeated data and design tables with keys and constraints."
+      },
+      "missoes": [
+        "arquivo-repetido",
+        "planta-das-camaras"
+      ]
+    },
+    {
+      "id": "integridade",
+      "numero": 7,
+      "mundos": [
+        "08 Integrity"
+      ],
+      "nome": {
+        "pt": "Integridade e transações",
+        "en": "Integrity and transactions"
+      },
+      "resumo": {
+        "pt": "BEGIN, COMMIT e ROLLBACK: nada fica pela metade, nada some do acervo.",
+        "en": "BEGIN, COMMIT and ROLLBACK: nothing is left halfway, nothing vanishes from the archive."
+      },
+      "missoes": [
+        "operacao-interrompida",
+        "estoque-sem-furo"
+      ]
+    },
+    {
+      "id": "indices",
+      "numero": 8,
+      "mundos": [
+        "09 Index"
+      ],
+      "nome": {
+        "pt": "Índices e planos",
+        "en": "Indexes and plans"
+      },
+      "resumo": {
+        "pt": "Ler o plano de consulta, criar índices e pesar o custo de cada um.",
+        "en": "Read the query plan, create indexes and weigh what each one costs."
+      },
+      "missoes": [
+        "caminho-mais-curto",
+        "indice-tem-custo"
+      ]
+    },
+    {
+      "id": "alem",
+      "numero": 9,
+      "mundos": [
+        "10 Beyond SQL"
+      ],
+      "nome": {
+        "pt": "Além do SQL",
+        "en": "Beyond SQL"
+      },
+      "resumo": {
+        "pt": "Documentos JSON e busca vetorial: flexibilidade e similaridade, com seus limites.",
+        "en": "JSON documents and vector search: flexibility and similarity, with their limits."
+      },
+      "missoes": [
+        "registros-flexiveis",
+        "parecidos-nao-iguais"
+      ]
+    },
+    {
+      "id": "projeto",
+      "numero": 10,
+      "mundos": [
+        "Projeto final"
+      ],
+      "nome": {
+        "pt": "Projeto final",
+        "en": "Final project"
+      },
+      "resumo": {
+        "pt": "O acervo da comunidade: modelo, dicionário, consultas, integridade e escolhas explicadas.",
+        "en": "The community archive: model, dictionary, queries, integrity and explained choices."
+      },
+      "missoes": [
+        "acervo-da-comunidade"
+      ]
     }
   ]
 }

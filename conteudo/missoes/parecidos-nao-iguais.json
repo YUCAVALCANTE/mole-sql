@@ -1,0 +1,223 @@
+{
+  "seo": {
+    "slug": "busca-vetorial-sql",
+    "titulo": {
+      "pt": "Busca vetorial com SQL: similaridade não é igualdade",
+      "en": "Vector search with SQL: similarity isn't equality"
+    },
+    "descricao": {
+      "pt": "Calcule a proximidade entre vetores com SQL puro, ordene por score e veja por que o mais parecido nem sempre é o que se pediu.",
+      "en": "Compute closeness between vectors with plain SQL, rank by score and see why the most similar isn't always what was asked."
+    }
+  },
+  "id": "parecidos-nao-iguais",
+  "laboratorio": "alem",
+  "mundo": "10 Beyond SQL",
+  "titulo": {
+    "pt": "Parecidos, não iguais",
+    "en": "Similar, not equal"
+  },
+  "quem": "mole",
+  "abertura": {
+    "pt": "Um visitante pede “algo sobre escavar”. Nenhum título tem essa palavra. Mole conta um segredo: cada documento ganhou três números que resumem o assunto dele, e a pergunta também. Basta achar os mais parecidos.",
+    "en": "A visitor asks for “something about digging”. No title has that word. Mole shares a secret: each document got three numbers that sum up its subject, and so did the question. You just need to find the most similar ones."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "Busca vetorial representa textos como listas de números (vetores ou embeddings): textos de assunto parecido ganham vetores parecidos. Para comparar, multiplique posição por posição e some (produto escalar): quanto maior, mais parecidos. Diferente do WHERE, que pergunta “é igual?”, aqui a pergunta é “quão perto está?”, e a resposta é uma ordem, não um sim ou não. Parecido não é igual: o resultado mais perto pode ainda não ser o que a pessoa queria.",
+      "en": "Vector search represents texts as lists of numbers (vectors or embeddings): texts on similar subjects get similar vectors. To compare, multiply position by position and add up (dot product): the bigger, the more similar. Unlike WHERE, which asks “is it equal?”, here the question is “how close is it?”, and the answer is an order, not a yes or no. Similar isn't equal: the closest result may still not be what the person wanted."
+    },
+    "exemplo": {
+      "sql": "SELECT titulo, v1 * 0.85 + v2 * 0.15 + v3 * 0.05 AS score FROM documentos;",
+      "explicacao": {
+        "pt": "Cada documento ganha uma nota de proximidade com a busca. Os de cavar ficam perto de 0,8; a sopa, perto de 0,2.",
+        "en": "Each document gets a closeness score to the search. The digging ones are near 0.8; the soup, near 0.2."
+      }
+    },
+    "confira": {
+      "pergunta": {
+        "pt": "Uma busca por similaridade devolve:",
+        "en": "A similarity search returns:"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Só os documentos iguais à pergunta",
+            "en": "Only the documents equal to the question"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Quase nunca há um igual; a busca ordena por proximidade.",
+            "en": "There's almost never an equal one; the search ranks by closeness."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Os documentos em ordem de proximidade",
+            "en": "The documents ranked by closeness"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Você decide quantos dos primeiros mostrar.",
+            "en": "Right. You decide how many of the top ones to show."
+          }
+        }
+      ]
+    }
+  },
+  "tabelas": {
+    "documentos": {
+      "pt": "textos do acervo, cada um com um vetor de três números (v1, v2, v3)",
+      "en": "texts in the archive, each with a vector of three numbers (v1, v2, v3)"
+    },
+    "busca": {
+      "pt": "o vetor da pergunta do visitante, uma linha só",
+      "en": "the vector of the visitor's question, a single row"
+    }
+  },
+  "esquema": "CREATE TABLE documentos (id INTEGER PRIMARY KEY, titulo TEXT, v1 REAL, v2 REAL, v3 REAL);\nINSERT INTO documentos VALUES\n (1, 'Como cavar túneis', 0.9, 0.1, 0.0),\n (2, 'Manual da pá', 0.8, 0.2, 0.1),\n (3, 'Receita de sopa de raiz', 0.1, 0.9, 0.2),\n (4, 'Guia de cogumelos', 0.2, 0.8, 0.3),\n (5, 'Mapa das câmaras', 0.6, 0.1, 0.7);\nCREATE TABLE busca (v1 REAL, v2 REAL, v3 REAL);\nINSERT INTO busca VALUES (0.85, 0.15, 0.05);",
+  "etapas": [
+    {
+      "tipo": "consulta",
+      "quem": "mole",
+      "pedido": {
+        "pt": "Calcule o score de cada documento contra a busca (d.v1 * b.v1 + d.v2 * b.v2 + d.v3 * b.v3) e ordene do mais parecido ao menos parecido. Mostre título e score.",
+        "en": "Compute each document's score against the search (d.v1 * b.v1 + d.v2 * b.v2 + d.v3 * b.v3) and sort from most to least similar. Show title and score."
+      },
+      "ordem": true,
+      "gabarito": "SELECT d.titulo, d.v1 * b.v1 + d.v2 * b.v2 + d.v3 * b.v3 AS score FROM documentos d, busca b ORDER BY score DESC;",
+      "pistas": [
+        {
+          "pt": "A tabela busca tem uma linha só. Como juntar cada documento com ela?",
+          "en": "The busca table has a single row. How do you pair each document with it?"
+        },
+        {
+          "pt": "FROM documentos d, busca b, o score no SELECT e ORDER BY score DESC.",
+          "en": "FROM documentos d, busca b, the score in the SELECT and ORDER BY score DESC."
+        },
+        {
+          "pt": "SELECT d.titulo, d.v1 * b.v1 + d.v2 * b.v2 + d.v3 * b.v3 AS score FROM documentos d, busca b ORDER BY score DESC;",
+          "en": "SELECT d.titulo, d.v1 * b.v1 + d.v2 * b.v2 + d.v3 * b.v3 AS score FROM documentos d, busca b ORDER BY score DESC;"
+        }
+      ],
+      "concluir": {
+        "pt": "Túneis e pá no topo, sopa no fim. Nenhum WHERE: só proximidade.",
+        "en": "Tunnels and shovel at the top, soup at the bottom. No WHERE: just closeness."
+      }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "luma",
+      "pergunta": {
+        "pt": "O Mapa das câmaras ficou em terceiro, com score 0,56. Ele é sobre escavar?",
+        "en": "The Mapa das câmaras came third, with score 0.56. Is it about digging?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Sim, ficou no topo então é",
+            "en": "Yes, it ranked high so it is"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Ranking alto quer dizer perto, não igual. Ele mistura túnel com outra coisa (v3).",
+            "en": "A high rank means close, not equal. It mixes tunnels with something else (v3)."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Em parte: é parecido, não necessariamente o que se pediu",
+            "en": "Partly: it's similar, not necessarily what was asked"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Similaridade sugere; quem decide o corte é você.",
+            "en": "Right. Similarity suggests; you decide where to cut."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Não, deveria ter dado score zero",
+            "en": "No, it should have scored zero"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Ele tem bastante de v1, por isso fica perto.",
+            "en": "It has a fair amount of v1, so it's fairly close."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Compare os números do mapa com os da busca.",
+          "en": "Compare the map's numbers with the search's."
+        },
+        {
+          "pt": "v1 alto aproxima; v3 alto é um assunto que a busca nem pediu.",
+          "en": "A high v1 brings it closer; a high v3 is a subject the search didn't ask for."
+        },
+        {
+          "pt": "Parecido não é igual.",
+          "en": "Similar isn't equal."
+        }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "mole",
+      "pedido": {
+        "pt": "Mostre só os 2 mais parecidos, com título e score.",
+        "en": "Show only the 2 most similar, with title and score."
+      },
+      "ordem": true,
+      "gabarito": "SELECT d.titulo, d.v1 * b.v1 + d.v2 * b.v2 + d.v3 * b.v3 AS score FROM documentos d, busca b ORDER BY score DESC LIMIT 2;",
+      "pistas": [
+        {
+          "pt": "Que cláusula corta o resultado depois de ordenar?",
+          "en": "Which clause cuts the result after sorting?"
+        },
+        {
+          "pt": "A mesma consulta com LIMIT 2 no fim.",
+          "en": "The same query with LIMIT 2 at the end."
+        },
+        {
+          "pt": "SELECT d.titulo, d.v1 * b.v1 + d.v2 * b.v2 + d.v3 * b.v3 AS score FROM documentos d, busca b ORDER BY score DESC LIMIT 2;",
+          "en": "SELECT d.titulo, d.v1 * b.v1 + d.v2 * b.v2 + d.v3 * b.v3 AS score FROM documentos d, busca b ORDER BY score DESC LIMIT 2;"
+        }
+      ],
+      "concluir": {
+        "pt": "Os dois sobre cavar. É assim que se responde “algo sobre escavar” sem a palavra estar no título.",
+        "en": "Both about digging. That's how you answer “something about digging” without the word being in the title."
+      }
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "luma",
+    "pedido": {
+      "pt": "Outro visitante quer “algo para comer”, e o vetor da busca já foi trocado. Mostre os 2 documentos mais parecidos com a nova busca, com título e score.",
+      "en": "Another visitor wants “something to eat”, and the search vector has been replaced. Show the 2 documents most similar to the new search, with title and score."
+    },
+    "ordem": true,
+    "esquema": "UPDATE busca SET v1 = 0.1, v2 = 0.9, v3 = 0.3;",
+    "gabarito": "SELECT d.titulo, d.v1 * b.v1 + d.v2 * b.v2 + d.v3 * b.v3 AS score FROM documentos d, busca b ORDER BY score DESC LIMIT 2;",
+    "pistas": [
+      {
+        "pt": "A consulta precisa mudar, ou só a busca mudou?",
+        "en": "Does the query need to change, or did only the search change?"
+      },
+      {
+        "pt": "A mesma consulta: o score muda sozinho porque lê a tabela busca.",
+        "en": "The same query: the score changes by itself because it reads the busca table."
+      },
+      {
+        "pt": "SELECT d.titulo, d.v1 * b.v1 + d.v2 * b.v2 + d.v3 * b.v3 AS score FROM documentos d, busca b ORDER BY score DESC LIMIT 2;",
+        "en": "SELECT d.titulo, d.v1 * b.v1 + d.v2 * b.v2 + d.v3 * b.v3 AS score FROM documentos d, busca b ORDER BY score DESC LIMIT 2;"
+      }
+    ],
+    "concluir": {
+      "pt": "Sopa e cogumelos. A mesma consulta serve para qualquer pergunta: muda o vetor, muda a ordem.",
+      "en": "Soup and mushrooms. The same query works for any question: change the vector, change the order."
+    }
+  }
+}

@@ -10,7 +10,7 @@ import { compararResultados, padraoEncontrado, traduzirErro, nivel, xp, vazio } 
 import { reagir, toupeiraSVG, prepararPersonagem } from './mascote.js';
 import { som } from './som.js';
 import { cabecaFoco } from './foco.js';
-import { mundoDe, mundoFeito } from './jornada.js';
+import { mundoDe, mundoFeito, rotuloCamara } from './jornada.js';
 
 // Reação do personagem que está falando na etapa (o retrato do balão) + som
 const reage = (area, estado, s) => { reagir(area.querySelector('.fala .personagem'), estado); if (s) som(s); };
@@ -88,7 +88,7 @@ export function mostrarLicao(C, id, raiz, { aoComecar, aoVoltar }) {
   limpar(raiz).append(h('article', { class: 'foco licao' },
     cabecaFoco(0.05, { aoSair: () => banco?.encerrar() }),
     h('div', { class: 'foco-palco envelope-estreito' },
-    h('p', { class: 'sobre' }, m ? L(`Câmara ${String(m.numero).padStart(2, '0')} · ${tx(m.nome)} · `, `Chamber ${String(m.numero).padStart(2, '0')} · ${tx(m.nome)} · `) : '', t('licaoTitulo')),
+    h('p', { class: 'sobre' }, m ? `${rotuloCamara(m)} · ${tx(m.nome)} · ` : '', t('licaoTitulo')),
     h('h1', { tabindex: '-1' }, tx(def.titulo)),
     h('section', { class: 'cartao' }, h('h2', {}, t('licaoIdeia')), fala(def.quem, h('p', {}, tx(L0.ideia)))),
     h('section', { class: 'cartao' }, h('h2', {}, t('exemploResolvido')), codigo(L0.exemplo.sql),
@@ -108,6 +108,9 @@ export function mostrarLicao(C, id, raiz, { aoComecar, aoVoltar }) {
 }
 
 // ---------- missão ----------
+// Frase da comemoração ao fechar uma câmara (ou ao entregar o projeto final).
+const celebra = m => m.projeto ? L('Projeto final entregue!', 'Final project delivered!') : L(`Câmara ${String(m.numero).padStart(2, '0')} escavada!`, `Chamber ${String(m.numero).padStart(2, '0')} dug out!`);
+
 export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
   const def = C.missoes[id];
   const etapas = [...def.etapas, { ...def.transferencia, transferencia: true }];
@@ -128,7 +131,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
   limpar(raiz).append(h('div', { class: 'foco missao' },
     cabecaFoco(progresso, { aoSair: () => encerrar() }),
     h('header', { class: 'missao-topo' },
-      h('p', { class: 'sobre' }, mundo ? L(`Câmara ${String(mundo.numero).padStart(2, '0')} · ${tx(mundo.nome)}`, `Chamber ${String(mundo.numero).padStart(2, '0')} · ${tx(mundo.nome)}`) : ''),
+      h('p', { class: 'sobre' }, mundo ? `${rotuloCamara(mundo)} · ${tx(mundo.nome)}` : ''),
       h('h1', { tabindex: '-1' }, tx(def.titulo))),
     h('div', { class: 'missao-grade' }, area, painel),
     barra));
@@ -154,14 +157,18 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
   }
 
   async function mostrar(i) {
-    passo = i;
-    E.salvarPasso(id, i);
-    atualizarPassos();
     const et = etapas[i];
+    // A transferência com esquema próprio reabre o banco. Isso acontece antes de trocar a etapa:
+    // enquanto o banco reabre, a etapa anterior sai da tela, e nada dela pode ser executado no banco novo.
     if (et.transferencia && et.esquema && !banco.esquema.includes(et.esquema)) {
+      limpar(barra);
+      limpar(area).append(h('p', { class: 'small', role: 'status' }, t('carregandoBanco')));
       await banco.abrir(esquemaCompleto(def, true));
       await recarregarPainel();
     }
+    passo = i;
+    E.salvarPasso(id, i);
+    atualizarPassos();
     let pistaMax = 0, demo = false;
     const ret = h('div', { class: 'retorno-area', 'aria-live': 'polite' });
     const seguir = h('button', { class: 'btn primario grande', type: 'button', hidden: true, onclick: () => { som('cavar'); i + 1 < etapas.length ? mostrar(i + 1) : terminar(); } }, t('seguir'), ' ›');
@@ -232,7 +239,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
       if (vazio(sql)) { limpar(ret).append(retorno('info', t('aviso'), t('vazioSql'))); editor.focus(); return; }
       if (et.previsao && previsto == null) { limpar(ret).append(retorno('info', t('previsao'), t('previsaoPede'))); blocoPrev.querySelector('input').focus(); return; }
       executar.disabled = true; executar.lastChild.textContent = t('executando');
-      try { await avaliar(sql); } finally { executar.disabled = false; executar.lastChild.textContent = t('executar'); }
+      try { await avaliar(sql); } catch { limpar(ret).append(retorno('nao', t('nao'), t('erroBanco'))); } finally { executar.disabled = false; executar.lastChild.textContent = t('executar'); }
     }
 
     async function esperado(sqlVerif) {
@@ -325,7 +332,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
     limpar(area).append(h('div', { class: `resultado ${fimDeMundo ? 'fim-de-mundo' : ''}` },
       fimDeMundo
         ? h('div', { class: 'festa' }, h('div', { class: 'festa-cena', 'aria-hidden': 'true' }, moleFesta, h('span', { class: 'confete' }, ...Array.from({ length: 14 }, () => h('i')))),
-            h('div', {}, h('p', { class: 'sobre' }, L(`Câmara ${String(mundo.numero).padStart(2, '0')} escavada!`, `Chamber ${String(mundo.numero).padStart(2, '0')} dug out!`)),
+            h('div', {}, h('p', { class: 'sobre' }, celebra(mundo)),
               mundo.aprendeu ? h('p', { class: 'festa-aprendeu' }, h('b', {}, L('Você aprendeu: ', 'You learned: ')), tx(mundo.aprendeu)) : null))
         : h('div', { class: 'festa festa-pequena', 'aria-hidden': 'true' }, moleFesta),
       h('h2', { tabindex: '-1' }, t('resultadoTitulo')),
@@ -340,7 +347,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
       h('button', { class: 'btn alt', type: 'button', onclick: () => { encerrar(); aoTerminar(); } }, t('voltarMapa')),
       h('button', { class: 'btn alt', type: 'button', onclick: async () => { passo = 0; await banco.abrir(esquemaCompleto(def, false)); await recarregarPainel(); mostrar(0); } }, t('jogarDeNovo')));
     area.querySelector('h2').focus();
-    anunciar(fimDeMundo ? L(`Câmara ${mundo.numero} escavada! ${t('resultadoTitulo')}`, `Chamber ${mundo.numero} dug out! ${t('resultadoTitulo')}`) : t('resultadoTitulo'));
+    anunciar(fimDeMundo ? `${celebra(mundo)} ${t('resultadoTitulo')}` : t('resultadoTitulo'));
     som(fimDeMundo ? 'fim' : 'conquista');
     setTimeout(() => reagir(moleFesta, 'comemora'), 100);
   }

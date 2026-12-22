@@ -239,6 +239,366 @@
           }
         ]
       }
+    ],
+    "5": [
+      {
+        "pergunta": {
+          "pt": "Qual cláusula filtra grupos depois do GROUP BY, como “setores com mais de 3 pedidos”?",
+          "en": "Which clause filters groups after GROUP BY, like “sectors with more than 3 orders”?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "WHERE",
+              "en": "WHERE"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "HAVING",
+              "en": "HAVING"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "ORDER BY",
+              "en": "ORDER BY"
+            },
+            "ok": false
+          }
+        ]
+      },
+      {
+        "pergunta": {
+          "pt": "SELECT setor, COUNT(*) FROM pedidos GROUP BY setor devolve quantas linhas?",
+          "en": "SELECT setor, COUNT(*) FROM pedidos GROUP BY setor returns how many rows?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "Uma por pedido",
+              "en": "One per order"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "Uma por setor",
+              "en": "One per sector"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "Sempre uma",
+              "en": "Always one"
+            },
+            "ok": false
+          }
+        ]
+      }
+    ],
+    "6": [
+      {
+        "pergunta": {
+          "pt": "Para listar os produtos com preço acima da média, o que vai no WHERE?",
+          "en": "To list products priced above average, what goes in the WHERE?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "preco > AVG(preco)",
+              "en": "preco > AVG(preco)"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "preco > (SELECT AVG(preco) FROM produtos)",
+              "en": "preco > (SELECT AVG(preco) FROM produtos)"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "preco > MAX(preco)",
+              "en": "preco > MAX(preco)"
+            },
+            "ok": false
+          }
+        ]
+      },
+      {
+        "pergunta": {
+          "pt": "Qual função numera as linhas dentro de cada setor, sem juntar as linhas?",
+          "en": "Which function numbers rows within each sector, without collapsing them?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "COUNT(*) com GROUP BY",
+              "en": "COUNT(*) with GROUP BY"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "ROW_NUMBER() OVER (PARTITION BY setor ORDER BY ...)",
+              "en": "ROW_NUMBER() OVER (PARTITION BY setor ORDER BY ...)"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "DISTINCT setor",
+              "en": "DISTINCT setor"
+            },
+            "ok": false
+          }
+        ]
+      }
+    ],
+    "7": [
+      {
+        "pergunta": {
+          "pt": "O endereço do cliente se repete em cada pedido dele. Qual é a correção normalizada?",
+          "en": "The customer's address repeats on each of their orders. What's the normalised fix?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "Uma tabela clientes com o endereço, e pedidos apontando para ela",
+              "en": "A clientes table with the address, and orders pointing to it"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "Apagar os pedidos repetidos",
+              "en": "Delete the repeated orders"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "Guardar o endereço em maiúsculas",
+              "en": "Store the address in capitals"
+            },
+            "ok": false
+          }
+        ]
+      },
+      {
+        "pergunta": {
+          "pt": "Qual restrição recusa um valor que não existe na tabela de referência?",
+          "en": "Which constraint refuses a value that doesn't exist in the referenced table?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "UNIQUE",
+              "en": "UNIQUE"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "FOREIGN KEY",
+              "en": "FOREIGN KEY"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "DEFAULT",
+              "en": "DEFAULT"
+            },
+            "ok": false
+          }
+        ]
+      }
+    ],
+    "8": [
+      {
+        "pergunta": {
+          "pt": "Dentro de uma transação, um dos UPDATE falhou. Qual comando desfaz tudo desde o BEGIN?",
+          "en": "Inside a transaction, one UPDATE failed. Which command undoes everything since BEGIN?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "COMMIT",
+              "en": "COMMIT"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "ROLLBACK",
+              "en": "ROLLBACK"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "DELETE",
+              "en": "DELETE"
+            },
+            "ok": false
+          }
+        ]
+      },
+      {
+        "pergunta": {
+          "pt": "Qual forma evita perder a retirada de outra pessoa ao mesmo tempo?",
+          "en": "Which form avoids losing someone else's simultaneous withdrawal?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "SET quantidade = 4",
+              "en": "SET quantidade = 4"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "SET quantidade = quantidade - 1",
+              "en": "SET quantidade = quantidade - 1"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "Ler, calcular no app e gravar",
+              "en": "Read, calculate in the app and write"
+            },
+            "ok": false
+          }
+        ]
+      }
+    ],
+    "9": [
+      {
+        "pergunta": {
+          "pt": "No EXPLAIN QUERY PLAN, o que indica que a tabela inteira foi lida?",
+          "en": "In EXPLAIN QUERY PLAN, what shows the whole table was read?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "SCAN",
+              "en": "SCAN"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "SEARCH ... USING INDEX",
+              "en": "SEARCH ... USING INDEX"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "LIMIT",
+              "en": "LIMIT"
+            },
+            "ok": false
+          }
+        ]
+      },
+      {
+        "pergunta": {
+          "pt": "Um índice (setor, dia) ajuda um filtro só por dia?",
+          "en": "Does an index (setor, dia) help a filter on dia alone?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "Sim, sempre",
+              "en": "Yes, always"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "Não: o índice começa por setor",
+              "en": "No: the index starts with setor"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "Só se a tabela for pequena",
+              "en": "Only if the table is small"
+            },
+            "ok": false
+          }
+        ]
+      }
+    ],
+    "10": [
+      {
+        "pergunta": {
+          "pt": "Em JSON, o que json_extract(dados, '$.peso') devolve se o campo peso não existe?",
+          "en": "In JSON, what does json_extract(dados, '$.peso') return if the peso field doesn't exist?"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "0",
+              "en": "0"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "NULL",
+              "en": "NULL"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "Um erro",
+              "en": "An error"
+            },
+            "ok": false
+          }
+        ]
+      },
+      {
+        "pergunta": {
+          "pt": "Numa busca vetorial, o resultado mais parecido é:",
+          "en": "In a vector search, the most similar result is:"
+        },
+        "opcoes": [
+          {
+            "texto": {
+              "pt": "Igual ao que se pediu",
+              "en": "Equal to what was asked"
+            },
+            "ok": false
+          },
+          {
+            "texto": {
+              "pt": "O mais próximo, que ainda pode não ser o que se pediu",
+              "en": "The closest, which may still not be what was asked"
+            },
+            "ok": true
+          },
+          {
+            "texto": {
+              "pt": "Sempre o primeiro da tabela",
+              "en": "Always the first in the table"
+            },
+            "ok": false
+          }
+        ]
+      }
     ]
   }
 }

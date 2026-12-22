@@ -27,15 +27,19 @@ const diag = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'conteu
   if (!(await p.locator('a.btn:has-text("Começar a jornada")').getAttribute('href')).startsWith('#/licao/')) falha('"Começar a jornada" não leva à primeira lição');
   if (!(await p.locator('a[href="ementa/"]').count())) falha('sem link para a ementa');
 
-  // "Já sei um pouco": acerta as câmaras 1 e 2, erra a 3 → libera até a 2
+  // "Já sei um pouco": acerta as câmaras 1 e 2, erra a 3 → o teste para ali e libera até a 2
   await p.click('text=Já sei um pouco');
-  for (const n of Object.keys(diag)) for (const q of diag[n]) {
+  let respondidas = 0;
+  fora: for (const n of Object.keys(diag)) for (const q of diag[n]) {
     await p.waitForSelector('.diagnostico .opcao:not([aria-disabled])');
     const certo = q.opcoes.findIndex(o => o.ok);
     const idx = Number(n) <= 2 ? certo : (certo + 1) % q.opcoes.length;
     await p.locator('.diagnostico .opcao').nth(idx).click();
     await p.click('.barra-acao button:has-text("Seguir")');
+    respondidas++;
+    if (idx !== certo) break fora;
   }
+  if (respondidas !== 5) falha('esperava parar na primeira pergunta errada (5 respondidas), foram ' + respondidas);
   await p.waitForSelector('h1:has-text("Câmaras de 01 a 02 liberadas")');
   const st = await p.evaluate(() => JSON.parse(localStorage.getItem('mole-sql:v1')));
   if (st.liberado !== 2) falha('esperava liberado = 2, veio ' + st.liberado);
@@ -46,7 +50,9 @@ const diag = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'conteu
   if (!(await aberta('duas-camaras'))) falha('câmara 02 devia estar liberada');
   if (!(await aberta('pedidos-de-marco'))) falha('a primeira missão da câmara 03 devia estar aberta');
   if (await aberta('inventario')) falha('a segunda missão da câmara 03 devia estar trancada');
-  if ((await p.locator('.camara.soterrada').count()) !== 6) falha('as câmaras 05 a 10 deviam aparecer soterradas');
+  if (await p.locator('.camara.soterrada').count()) falha('nenhuma câmara devia continuar soterrada');
+  if ((await p.locator('.camara').count()) !== 11) falha('o mapa devia ter as 10 câmaras e o projeto final');
+  if ((await p.locator('.camara.projeto .camara-n').textContent()) !== '★') falha('o projeto final devia aparecer com a estrela');
   if (!(await p.locator('.camara.atual .mapa-mole').count())) falha('o Mole devia estar cavando na câmara atual');
   if (!(await p.locator('.tunel path.tunel-oco').getAttribute('d')).includes('C')) falha('o túnel não foi desenhado');
 
