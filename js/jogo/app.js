@@ -14,7 +14,7 @@ import { toupeiraSVG, lumaSVG, flintSVG, reagir, prepararPersonagem, olhosSeguem
 import { cenaToca, desenharTunel, rochas, posicionarAtores } from './cena.js';
 import { som } from './som.js';
 import { botaoSom, voltarCF, cabecaFoco, atualizarBarra } from './foco.js';
-import { xpTotal, nivelJornada, sequencia, mundoDe, mundoFeito, desbloqueada, proximaMissao, temProgresso } from './jornada.js';
+import { xpTotal, nivelJornada, sequencia, mundoDe, mundoFeito, desbloqueada, proximaMissao, temProgresso, rotuloCamara, numeroCamara } from './jornada.js';
 
 const raiz = document.getElementById('app');
 let C = null, encerrarTela = null;
@@ -159,7 +159,7 @@ function telaInicio() {
       h('h1', { id: 'ini-t', tabindex: '-1' }, L('A toca do Mole', 'Mole\'s burrow')),
       h('div', { class: 'balao-mole' }, h('p', { class: 'fala-quem' }, t('quemMole'), ' ', contador), texto),
       h('div', { class: 'acoes' }, comecar, prox),
-      h('p', { class: 'small' }, L('Já mexeu com SQL? ', 'Used SQL before? '), h('a', { href: '#/diagnostico' }, L('Já sei um pouco', 'I know a bit')), L(': responda 8 perguntas e pule as câmaras que já domina.', ': answer 8 questions and skip the chambers you already know.')));
+      h('p', { class: 'small' }, L('Já mexeu com SQL? ', 'Used SQL before? '), h('a', { href: '#/diagnostico' }, L('Já sei um pouco', 'I know a bit')), L(': responda algumas perguntas e pule as câmaras que já domina.', ': answer a few questions and skip the chambers you already know.')));
   } else {
     const prox = proximaMissao(C);
     const dev = itensDevidos(C).length;
@@ -171,10 +171,10 @@ function telaInicio() {
       placar(),
       prox
         ? h('a', { class: 'proxima', href: destino, onclick: () => som('cavar') }, retrato(C.missoes[prox].quem),
-            h('span', {}, h('span', { class: 'proxima-rot' }, L(`Câmara ${dois(m.numero)} · ${tx(m.nome)}`, `Chamber ${dois(m.numero)} · ${tx(m.nome)}`)),
+            h('span', {}, h('span', { class: 'proxima-rot' }, `${rotuloCamara(m)} · ${tx(m.nome)}`),
               h('b', {}, tx(C.missoes[prox].titulo))), h('span', { class: 'proxima-seta', 'aria-hidden': 'true' }, '›'))
         : h('p', { class: 'proxima-fim' }, cursoCompleto(C)
-            ? L('Você escavou todas as câmaras abertas! As próximas estão sendo cavadas.', 'You dug every open chamber! The next ones are being dug.')
+            ? L('Você escavou a toca inteira, do arquivo ao acervo da comunidade!', 'You dug the whole burrow, from the archive to the community archive!')
             : L('Escolha no mapa a próxima câmara.', 'Pick the next chamber on the map.')),
       h('div', { class: 'acoes' },
         h('a', { class: 'btn primario grande', href: destino, onclick: () => som('cavar') }, prox ? L('Continuar a jornada', 'Continue the journey') : cursoCompleto(C) ? L('Ver o certificado', 'See the certificate') : L('Abrir o mapa', 'Open the map')),
@@ -242,11 +242,11 @@ function telaMapa() {
     const aberta = m.missoes.some(id => desbloqueada(C, id));
     const atual = m.numero === mundoAtual;
     const classe = feita ? 'feita' : atual ? 'atual' : aberta ? 'aberta' : 'fechada';
-    return h('li', { class: `camara ${classe} ${lado}`, 'data-cavado': aberta ? 'sim' : 'nao', id: `camara-${m.numero}` },
+    return h('li', { class: `camara ${classe} ${lado}${m.projeto ? ' projeto' : ''}`, 'data-cavado': aberta ? 'sim' : 'nao', id: `camara-${m.numero}` },
       h('div', { class: 'camara-forma' },
         atual ? h('span', { class: 'mapa-mole' }, prepararPersonagem(toupeiraSVG('cavando')), h('span', { class: 'terrinha', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))) : null,
         prof,
-        h('h3', {}, h('span', { class: 'camara-n' }, dois(m.numero)), ' ', tx(m.nome),
+        h('h3', {}, h('span', { class: 'camara-n' }, numeroCamara(m)), m.projeto ? h('span', { class: 'visualmente-oculto' }, L('Projeto final: ', 'Final project: ')) : ' ', tx(m.nome),
           feita ? h('span', { class: 'carimbo' }, L('Escavada', 'Dug out')) : null,
           atual ? h('span', { class: 'visualmente-oculto' }, L(' (você está aqui)', ' (you are here)')) : null),
         h('p', { class: 'camara-codigo', lang: 'en' }, m.codigo),
@@ -276,7 +276,7 @@ function telaMapa() {
         h('span', {}, h('b', {}, t('continuarDeOnde')), h('span', {}, `${tx(C.missoes[ult].titulo)} · ${t('etapaDe', { a: (st.missoes[ult].passo || 0) + 1, b: C.missoes[ult].etapas.length + 1 })}`))) : null,
       cursoCompleto(C)
         ? h('a', { class: 'continuar cert-cta', href: '#/certificado' }, svgUso('toupeira', '0 0 240 170', 'cert-cta-mole'),
-            h('span', {}, h('b', {}, L('Você concluiu os três laboratórios!', 'You completed all three labs!')), h('span', {}, L('Ver e emitir o certificado', 'View and issue the certificate'))))
+            h('span', {}, h('b', {}, L('Você escavou a toca inteira!', 'You dug the whole burrow!')), h('span', {}, L('Ver e emitir o certificado', 'View and issue the certificate'))))
         : null,
       cartaoRevisao(C)),
     h('div', { class: 'envelope envelope-mapa' }, mapa),
@@ -305,7 +305,10 @@ function telaDiagnostico() {
     const q = perguntas[i];
     const m = C.mundos.find(x => x.numero === q.mundo);
     const ret = h('div', { class: 'retorno-area', 'aria-live': 'polite' });
-    const seguir = h('button', { class: 'btn primario grande', type: 'button', disabled: true, onclick: () => { i++; i < perguntas.length ? mostrar() : resultado(); } }, t('seguir'));
+    const seguir = h('button', { class: 'btn primario grande', type: 'button', disabled: true, onclick: () => {
+      // o teste para na primeira câmara que a pessoa ainda não domina: o resto não mudaria o resultado
+      i++; i < perguntas.length && !acertos[q.mundo].includes(false) ? mostrar() : resultado();
+    } }, t('seguir'));
     let respondeu = false;
     const grupo = escolha(q.opcoes, (o, k, b) => {
       if (respondeu) return;

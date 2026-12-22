@@ -1,0 +1,292 @@
+{
+  "seo": {
+    "slug": "transacoes-commit-rollback",
+    "titulo": {
+      "pt": "Transações em SQL: BEGIN, COMMIT e ROLLBACK",
+      "en": "SQL transactions: BEGIN, COMMIT and ROLLBACK"
+    },
+    "descricao": {
+      "pt": "Transfira unidades entre depósitos numa transação, simule uma interrupção e desfaça tudo com ROLLBACK. Atomicidade na prática.",
+      "en": "Move units between storerooms in a transaction, simulate an interruption and undo it all with ROLLBACK. Atomicity in practice."
+    }
+  },
+  "id": "operacao-interrompida",
+  "laboratorio": "integridade",
+  "mundo": "08 Integrity",
+  "titulo": {
+    "pt": "A operação interrompida",
+    "en": "The interrupted operation"
+  },
+  "quem": "flint",
+  "abertura": {
+    "pt": "Dez unidades precisam ir do depósito Norte para o Sul. São dois passos: tirar de um e pôr no outro. Flint teme o pior: e se algo cair bem no meio?",
+    "en": "Ten units must go from the Norte storeroom to Sul. It takes two steps: take from one and add to the other. Flint fears the worst: what if something fails right in the middle?"
+  },
+  "licao": {
+    "ideia": {
+      "pt": "Uma transação junta vários comandos num bloco só: ou tudo vale, ou nada vale (atomicidade, o A de ACID). BEGIN abre o bloco; COMMIT confirma tudo; ROLLBACK desfaz tudo desde o BEGIN. Enquanto a transação está aberta, as mudanças ainda não foram confirmadas, e qualquer interrupção pode ser revertida sem deixar saldo pela metade.",
+      "en": "A transaction groups several commands into a single block: either all of it counts, or none of it does (atomicity, the A in ACID). BEGIN opens the block; COMMIT confirms everything; ROLLBACK undoes everything since BEGIN. While the transaction is open, the changes aren't confirmed yet, and any interruption can be reverted without leaving a half-done balance."
+    },
+    "exemplo": {
+      "sql": "BEGIN;\nUPDATE depositos SET saldo = saldo - 5 WHERE nome = 'Leste';\nROLLBACK;\nSELECT nome, saldo FROM depositos;",
+      "explicacao": {
+        "pt": "O UPDATE rodou, mas o ROLLBACK desfez: o Leste continua com 30. Foi como se nada tivesse acontecido.",
+        "en": "The UPDATE ran, but ROLLBACK undid it: Leste still has 30. It's as if nothing happened."
+      }
+    },
+    "confira": {
+      "pergunta": {
+        "pt": "Numa transação, a primeira atualização passou e a segunda falhou. O que o ROLLBACK faz?",
+        "en": "In a transaction, the first update went through and the second failed. What does ROLLBACK do?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Desfaz só a que falhou",
+            "en": "Undoes only the one that failed"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "A que falhou não mudou nada. O ROLLBACK desfaz também a que tinha passado.",
+            "en": "The failed one changed nothing. ROLLBACK also undoes the one that had gone through."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Desfaz tudo desde o BEGIN",
+            "en": "Undoes everything since BEGIN"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. O bloco inteiro volta, e os saldos ficam como antes.",
+            "en": "Right. The whole block goes back, and the balances are as before."
+          }
+        }
+      ]
+    }
+  },
+  "tabelas": {
+    "depositos": {
+      "pt": "os depósitos e quantas unidades cada um guarda; o saldo nunca pode ser negativo",
+      "en": "the storerooms and how many units each holds; the balance can never be negative"
+    }
+  },
+  "esquema": "CREATE TABLE depositos (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, saldo INTEGER NOT NULL CHECK (saldo >= 0));\nINSERT INTO depositos VALUES (1, 'Norte', 40), (2, 'Sul', 25), (3, 'Leste', 30);",
+  "etapas": [
+    {
+      "tipo": "escolha",
+      "quem": "flint",
+      "pergunta": {
+        "pt": "O que significa dizer que a transferência deve ser atômica?",
+        "en": "What does it mean to say the transfer must be atomic?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Que ela tem de ser rápida",
+            "en": "That it has to be fast"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Atômico aqui não fala de velocidade, e sim de não poder ficar pela metade.",
+            "en": "Atomic here isn't about speed; it's about not being able to stop halfway."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Que acontece por inteiro ou não acontece",
+            "en": "That it happens completely or not at all"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Tirar do Norte e pôr no Sul são um passo só para quem olha o acervo.",
+            "en": "Right. Taking from Norte and adding to Sul are a single step for whoever looks at the archive."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Que só uma pessoa pode usar o banco",
+            "en": "That only one person can use the database"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Isso seria trancar o banco. Atomicidade é sobre o bloco de comandos.",
+            "en": "That would be locking the database. Atomicity is about the block of commands."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "O que daria errado se o Norte perdesse 10 e o Sul não recebesse?",
+          "en": "What would go wrong if Norte lost 10 and Sul received nothing?"
+        },
+        {
+          "pt": "Dez unidades sumiriam do acervo. A operação não pode parar no meio.",
+          "en": "Ten units would vanish from the archive. The operation can't stop in the middle."
+        },
+        {
+          "pt": "Atômico: tudo ou nada.",
+          "en": "Atomic: all or nothing."
+        }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "flint",
+      "pedido": {
+        "pt": "Faça a transferência de 10 unidades do Norte para o Sul dentro de uma transação: abra, atualize os dois depósitos e confirme.",
+        "en": "Transfer 10 units from Norte to Sul inside a transaction: open it, update both storerooms and confirm."
+      },
+      "modo": "efeito",
+      "verificar": "SELECT nome, saldo FROM depositos ORDER BY id;",
+      "ordem": true,
+      "vazio": {
+        "pt": "A tabela depositos ficou vazia. Use “Restaurar o banco” e tente de novo.",
+        "en": "The depositos table ended up empty. Use “Restore the database” and try again."
+      },
+      "gabarito": "BEGIN;\nUPDATE depositos SET saldo = saldo - 10 WHERE nome = 'Norte';\nUPDATE depositos SET saldo = saldo + 10 WHERE nome = 'Sul';\nCOMMIT;",
+      "pistas": [
+        {
+          "pt": "Que três palavras abrem, mudam e fecham uma transação?",
+          "en": "Which keywords open, change and close a transaction?"
+        },
+        {
+          "pt": "BEGIN; dois UPDATE (saldo - 10 no Norte, saldo + 10 no Sul); COMMIT;",
+          "en": "BEGIN; two UPDATEs (saldo - 10 in Norte, saldo + 10 in Sul); COMMIT;"
+        },
+        {
+          "pt": "BEGIN;\nUPDATE depositos SET saldo = saldo - 10 WHERE nome = 'Norte';\nUPDATE depositos SET saldo = saldo + 10 WHERE nome = 'Sul';\nCOMMIT;",
+          "en": "BEGIN;\nUPDATE depositos SET saldo = saldo - 10 WHERE nome = 'Norte';\nUPDATE depositos SET saldo = saldo + 10 WHERE nome = 'Sul';\nCOMMIT;"
+        }
+      ],
+      "concluir": {
+        "pt": "Norte 30, Sul 35, Leste 30. O total continua 95: nada sumiu e nada apareceu.",
+        "en": "Norte 30, Sul 35, Leste 30. The total is still 95: nothing vanished and nothing appeared."
+      }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": {
+        "pt": "Teste o limite: tente tirar 50 unidades do Leste, que só tem 30.",
+        "en": "Test the limit: try to take 50 units from Leste, which only has 30."
+      },
+      "modo": "erro",
+      "erroEsperado": "CHECK",
+      "semErro": {
+        "pt": "O comando passou. Confira se tirou 50 e se foi do Leste.",
+        "en": "The command went through. Check you took 50 and from Leste."
+      },
+      "gabarito": "UPDATE depositos SET saldo = saldo - 50 WHERE nome = 'Leste';",
+      "pistas": [
+        {
+          "pt": "Que comando muda o saldo?",
+          "en": "Which command changes the balance?"
+        },
+        {
+          "pt": "UPDATE depositos SET saldo = saldo - 50 WHERE nome = 'Leste';",
+          "en": "UPDATE depositos SET saldo = saldo - 50 WHERE nome = 'Leste';"
+        },
+        {
+          "pt": "UPDATE depositos SET saldo = saldo - 50 WHERE nome = 'Leste';",
+          "en": "UPDATE depositos SET saldo = saldo - 50 WHERE nome = 'Leste';"
+        }
+      ],
+      "concluir": {
+        "pt": "O CHECK recusou: o saldo ficaria -20. A consistência (o C de ACID) também vem das regras do banco.",
+        "en": "The CHECK refused: the balance would be -20. Consistency (the C in ACID) also comes from the database's rules."
+      }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "mole",
+      "pergunta": {
+        "pt": "Imagine a transferência dentro de BEGIN: tirou do Norte, e ao pôr no Sul deu erro. O que fazer para o acervo ficar coerente?",
+        "en": "Picture the transfer inside BEGIN: it took from Norte, and adding to Sul failed. What do you do to keep the archive consistent?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "COMMIT, para guardar o que deu certo",
+            "en": "COMMIT, to keep what worked"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Guardaria o Norte com 10 a menos e o Sul sem receber: 10 unidades sumiriam.",
+            "en": "It would keep Norte 10 units short and Sul with nothing: 10 units would vanish."
+          }
+        },
+        {
+          "texto": {
+            "pt": "ROLLBACK, e tentar a transferência inteira de novo",
+            "en": "ROLLBACK, and retry the whole transfer"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Volta tudo ao estado anterior, que era coerente.",
+            "en": "Right. Everything goes back to the previous state, which was consistent."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Nada, o banco se ajusta sozinho",
+            "en": "Nothing, the database sorts itself out"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "A transação fica aberta esperando uma decisão: confirmar ou desfazer.",
+            "en": "The transaction stays open waiting for a decision: confirm or undo."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Qual dos dois estados é coerente: o de antes ou o do meio?",
+          "en": "Which state is consistent: the one before or the one in the middle?"
+        },
+        {
+          "pt": "O estado do meio perdeu 10 unidades. Volte ao de antes.",
+          "en": "The middle state lost 10 units. Go back to the one before."
+        },
+        {
+          "pt": "ROLLBACK desfaz tudo desde o BEGIN.",
+          "en": "ROLLBACK undoes everything since BEGIN."
+        }
+      ]
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "flint",
+    "pedido": {
+      "pt": "Aconteceu: uma transferência de 10 do Norte para o Sul foi interrompida. O Norte já perdeu 10, o Sul não recebeu nada e a transação continua aberta. Deixe o acervo coerente, confirmando a transferência completa ou desfazendo tudo. O total precisa voltar a 95.",
+      "en": "It happened: a transfer of 10 from Norte to Sul was interrupted. Norte has already lost 10, Sul got nothing and the transaction is still open. Make the archive consistent, either by completing the transfer or by undoing everything. The total must be back to 95."
+    },
+    "modo": "efeito",
+    "verificar": "SELECT SUM(saldo) FROM depositos;",
+    "vazio": {
+      "pt": "A tabela depositos ficou vazia. Use “Restaurar o banco” e tente de novo.",
+      "en": "The depositos table ended up empty. Use “Restore the database” and try again."
+    },
+    "esquema": "BEGIN;\nUPDATE depositos SET saldo = saldo - 10 WHERE nome = 'Norte';",
+    "gabarito": "ROLLBACK;",
+    "pistas": [
+      {
+        "pt": "Olhe o painel: quanto soma o saldo agora?",
+        "en": "Look at the panel: what do the balances add up to now?"
+      },
+      {
+        "pt": "Duas saídas valem: ROLLBACK, ou o UPDATE que falta no Sul seguido de COMMIT.",
+        "en": "Two ways out work: ROLLBACK, or the missing UPDATE on Sul followed by COMMIT."
+      },
+      {
+        "pt": "ROLLBACK;",
+        "en": "ROLLBACK;"
+      }
+    ],
+    "concluir": {
+      "pt": "O total voltou a 95. Confirmar ou reverter, o que importa é nunca deixar a operação pela metade.",
+      "en": "The total is back to 95. Confirm or revert, what matters is never leaving the operation halfway."
+    }
+  }
+}

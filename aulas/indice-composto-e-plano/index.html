@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/missoes/indice-tem-custo.json. Não edite à mão. -->
+<title>Índice composto em SQL e o custo dos índices · Mole.sql</title>
+<meta name="description" content="Entenda quanto um índice custa nas escritas, crie um índice composto e veja por que a ordem das colunas importa. Aula grátis de SQL.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/indice-composto-e-plano/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Índice composto em SQL e o custo dos índices · Mole.sql">
+<meta property="og:description" content="Entenda quanto um índice custa nas escritas, crie um índice composto e veja por que a ordem das colunas importa. Aula grátis de SQL.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/indice-composto-e-plano/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Índice composto em SQL e o custo dos índices",
+  "description": "Entenda quanto um índice custa nas escritas, crie um índice composto e veja por que a ordem das colunas importa. Aula grátis de SQL.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/indice-composto-e-plano/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Iniciante",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Índice composto",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <span data-pt="Laboratório 8" data-en="Lab 8">Laboratório 8</span>: <span data-pt="Índices e planos" data-en="Indexes and plans">Índices e planos</span></nav>
+  <h1 data-pt="Índice composto em SQL e o custo dos índices" data-en="Composite indexes in SQL and their cost">Índice composto em SQL e o custo dos índices</h1>
+  <p class="lead" data-pt="Entenda quanto um índice custa nas escritas, crie um índice composto e veja por que a ordem das colunas importa. Aula grátis de SQL." data-en="Understand what an index costs on writes, create a composite index and see why column order matters. Free SQL lesson.">Entenda quanto um índice custa nas escritas, crie um índice composto e veja por que a ordem das colunas importa. Aula grátis de SQL.</p>
+  <p class="cta"><a class="botao" href="../../#/licao/indice-tem-custo">▶ <span data-pt="Jogar a missão “Todo índice tem custo”" data-en="Play the mission “Every index has a cost”">Jogar a missão “Todo índice tem custo”</span></a></p>
+  <p class="nota"><span data-pt="Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador." data-en="Free, nothing to install and no account: the database runs in your browser.">Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador.</span></p>
+
+  <section aria-labelledby="t-ideia">
+    <h2 id="t-ideia"><span data-pt="A ideia" data-en="The idea">A ideia</span></h2>
+    <p><span data-pt="Um índice acelera leituras, mas cobra nas escritas: todo INSERT, UPDATE ou DELETE precisa atualizar também cada índice da tabela, e cada índice ocupa espaço. Um índice composto, como (setor, dia), ordena primeiro por setor e, dentro de cada setor, por dia. Ele serve para filtros que começam pela primeira coluna (setor, ou setor e dia), mas não para um filtro só por dia." data-en="An index speeds up reads but charges for writes: every INSERT, UPDATE or DELETE must also update each of the table&#39;s indexes, and each index takes up space. A composite index, like (setor, dia), sorts first by sector and, within each sector, by day. It helps filters that start with the first column (setor, or setor and dia), but not a filter on dia alone.">Um índice acelera leituras, mas cobra nas escritas: todo INSERT, UPDATE ou DELETE precisa atualizar também cada índice da tabela, e cada índice ocupa espaço. Um índice composto, como (setor, dia), ordena primeiro por setor e, dentro de cada setor, por dia. Ele serve para filtros que começam pela primeira coluna (setor, ou setor e dia), mas não para um filtro só por dia.</span></p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>SELECT setor, dia, valor FROM pedidos WHERE setor = &#39;Sul&#39; AND dia = &#39;2026-03-05&#39;;</code></pre>
+    <p><span data-pt="A busca usa as duas colunas juntas. É o caso perfeito para um índice composto (setor, dia)." data-en="The search uses both columns together. It&#39;s the perfect case for a composite index (setor, dia).">A busca usa as duas colunas juntas. É o caso perfeito para um índice composto (setor, dia).</span></p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica na missão" data-en="What you practise in the mission">O que você pratica na missão</span></h2>
+    <p><span data-pt="Depois do primeiro atalho, todo mundo quer um índice para tudo. Flint avisa: cada índice precisa ser atualizado a cada pedido novo. Atalho demais também atrapalha." data-en="After the first shortcut, everyone wants an index for everything. Flint warns: each index has to be updated with every new order. Too many shortcuts get in the way too.">Depois do primeiro atalho, todo mundo quer um índice para tudo. Flint avisa: cada índice precisa ser atualizado a cada pedido novo. Atalho demais também atrapalha.</span></p>
+    <ol class="etapas">
+        <li><b data-pt="Etapa 1" data-en="Step 1">Etapa 1</b> <span data-pt="Uma câmara recebe mil pedidos novos por minuto e é consultada uma vez por mês. Criar cinco índices nela é uma boa ideia?" data-en="A chamber gets a thousand new orders a minute and is queried once a month. Is creating five indexes on it a good idea?">Uma câmara recebe mil pedidos novos por minuto e é consultada uma vez por mês. Criar cinco índices nela é uma boa ideia?</span></li>
+        <li><b data-pt="Etapa 2" data-en="Step 2">Etapa 2</b> <span data-pt="A busca mais comum é WHERE setor = &#39;Sul&#39; AND dia = &#39;2026-03-05&#39;. Que índice serve melhor?" data-en="The most common search is WHERE setor = &#39;Sul&#39; AND dia = &#39;2026-03-05&#39;. Which index fits best?">A busca mais comum é WHERE setor = &#39;Sul&#39; AND dia = &#39;2026-03-05&#39;. Que índice serve melhor?</span></li>
+        <li><b data-pt="Etapa 3" data-en="Step 3">Etapa 3</b> <span data-pt="Crie o índice composto em pedidos, com setor primeiro e dia depois." data-en="Create the composite index on pedidos, with setor first and dia second.">Crie o índice composto em pedidos, com setor primeiro e dia depois.</span></li>
+        <li><b data-pt="Etapa 4" data-en="Step 4">Etapa 4</b> <span data-pt="Com o índice (setor, dia), uma busca só por WHERE dia = &#39;2026-03-05&#39; usa o índice para ir direto?" data-en="With the index (setor, dia), does a search on WHERE dia = &#39;2026-03-05&#39; alone use it to jump straight there?">Com o índice (setor, dia), uma busca só por WHERE dia = &#39;2026-03-05&#39; usa o índice para ir direto?</span></li>
+        <li><b data-pt="Transferência" data-en="Transfer">Transferência</b> <span data-pt="Use o caminho novo: qual é o valor total dos pedidos do Sul no dia 2026-03-05?" data-en="Use the new path: what is the total value of Sul&#39;s orders on 2026-03-05?">Use o caminho novo: qual é o valor total dos pedidos do Sul no dia 2026-03-05?</span></li>
+    </ol>
+    <p><span data-pt="Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português." data-en="Every query is checked by its result: any solution that returns the right rows counts. Before running, you predict how many rows will come back; hints come in three steps and every error is explained.">Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas da missão" data-en="Tables in this mission">Tabelas da missão</span></h2>
+    <ul>
+        <li><code>pedidos</code>: <span data-pt="300 pedidos de março, por setor e dia" data-en="300 orders from March, by sector and day">300 pedidos de março, por setor e dia</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/licao/indice-tem-custo">▶ <span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../indices-em-sql/">← <span data-pt="Índices em SQL e EXPLAIN QUERY PLAN: aula grátis" data-en="SQL indexes and EXPLAIN QUERY PLAN: free lesson">Índices em SQL e EXPLAIN QUERY PLAN: aula grátis</span></a>
+    <a href="../json-em-sql/"><span data-pt="JSON em SQL e bancos de documentos: aula grátis" data-en="JSON in SQL and document databases: free lesson">JSON em SQL e bancos de documentos: aula grátis</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=1"></script>
+</body>
+</html>

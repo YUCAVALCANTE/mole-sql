@@ -1,0 +1,452 @@
+{
+  "seo": {
+    "slug": "projeto-final-sql",
+    "titulo": {
+      "pt": "Projeto final de SQL: modele e consulte um acervo",
+      "en": "SQL final project: model and query an archive"
+    },
+    "descricao": {
+      "pt": "Modele empréstimos N:N, escreva o dicionário de dados, três consultas verificáveis, checagens de integridade e compare com um modelo de documentos.",
+      "en": "Model N:N loans, write the data dictionary, three verifiable queries, integrity checks and compare with a document model."
+    }
+  },
+  "id": "acervo-da-comunidade",
+  "laboratorio": "projeto",
+  "mundo": "Projeto final",
+  "titulo": {
+    "pt": "O acervo da comunidade",
+    "en": "The community archive"
+  },
+  "quem": "mole",
+  "abertura": {
+    "pt": "A comunidade da toca vai emprestar ferramentas entre vizinhos, e o acervo precisa aguentar. Esta é a sua câmara: modelar, consultar, proteger e explicar as escolhas. Mole, Luma e Flint vão conferir cada parte.",
+    "en": "The burrow community is going to lend tools between neighbors, and the archive has to hold up. This chamber is yours: model, query, protect and explain the choices. Mole, Luma and Flint will check each part."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "O projeto junta tudo da jornada. Um modelo relacional com chaves e restrições (mundos 03 e 07); um dicionário de dados que diz o que cada coluna significa; consultas com JOIN, GROUP BY, subconsultas e ordenação (mundos 02 a 06); integridade que o banco garante sozinho (mundo 08); e uma comparação honesta com outro modelo (mundo 10). Cada resultado precisa ser verificável: alguém deve poder rodar a mesma consulta e chegar ao mesmo número.",
+      "en": "The project brings the whole journey together. A relational model with keys and constraints (worlds 03 and 07); a data dictionary saying what each column means; queries with JOIN, GROUP BY, subqueries and ordering (worlds 02 to 06); integrity the database guarantees on its own (world 08); and an honest comparison with another model (world 10). Every result must be verifiable: anyone should be able to run the same query and get the same number."
+    },
+    "exemplo": {
+      "sql": "SELECT h.nome, i.nome, e.dia FROM emprestimos e JOIN habitantes h ON h.id = e.habitante_id JOIN itens i ON i.id = e.item_id ORDER BY e.dia;",
+      "explicacao": {
+        "pt": "Seis empréstimos, cada um ligando um habitante a um item num dia. A tabela emprestimos é a ponte entre as duas.",
+        "en": "Six loans, each linking a resident to an item on a day. The emprestimos table is the bridge between the two."
+      }
+    },
+    "confira": {
+      "pergunta": {
+        "pt": "Um setor sem nenhum empréstimo deve aparecer no relatório por setor?",
+        "en": "Should a sector with no loans appear in the per-sector report?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Não, só quem pegou algo",
+            "en": "No, only those who borrowed something"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Aí o Oeste sumiria, e o relatório pareceria ter só três setores.",
+            "en": "Then Oeste would vanish, and the report would look like it has only three sectors."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Sim, com zero: por isso o LEFT JOIN",
+            "en": "Yes, with zero: that's why LEFT JOIN"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Zero também é informação, e o LEFT JOIN preserva quem não tem par.",
+            "en": "Right. Zero is information too, and LEFT JOIN keeps those with no match."
+          }
+        }
+      ]
+    }
+  },
+  "tabelas": {
+    "setores": {
+      "pt": "as quatro regiões da toca",
+      "en": "the burrow's four regions"
+    },
+    "habitantes": {
+      "pt": "quem mora na toca e em que setor",
+      "en": "who lives in the burrow and in which sector"
+    },
+    "itens": {
+      "pt": "as ferramentas do acervo e quanto valem",
+      "en": "the archive's tools and what they're worth"
+    },
+    "emprestimos": {
+      "pt": "quem pegou qual item e em que dia (habitante_id e item_id apontam para as outras tabelas)",
+      "en": "who borrowed which item and on what day (habitante_id and item_id point to the other tables)"
+    }
+  },
+  "esquema": "PRAGMA foreign_keys = ON;\nCREATE TABLE setores (id INTEGER PRIMARY KEY, nome TEXT NOT NULL UNIQUE);\nINSERT INTO setores VALUES (1, 'Norte'), (2, 'Sul'), (3, 'Leste'), (4, 'Oeste');\nCREATE TABLE habitantes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, setor_id INTEGER NOT NULL REFERENCES setores(id));\nINSERT INTO habitantes VALUES (1, 'Tito', 1), (2, 'Bia', 2), (3, 'Nara', 1), (4, 'Odo', 3), (5, 'Ivo', 2);\nCREATE TABLE itens (id INTEGER PRIMARY KEY, nome TEXT NOT NULL UNIQUE, valor INTEGER NOT NULL CHECK (valor >= 0));\nINSERT INTO itens VALUES (1, 'pá', 25), (2, 'lanterna', 30), (3, 'corda', 12), (4, 'balde', 9), (5, 'mapa', 18);\nCREATE TABLE emprestimos (habitante_id INTEGER NOT NULL REFERENCES habitantes(id), item_id INTEGER NOT NULL REFERENCES itens(id), dia TEXT NOT NULL, PRIMARY KEY (habitante_id, item_id, dia));\nINSERT INTO emprestimos VALUES (1, 2, '2026-04-01'), (2, 2, '2026-04-02'), (1, 3, '2026-04-03'), (3, 2, '2026-04-04'), (4, 1, '2026-04-05'), (2, 3, '2026-04-06');",
+  "etapas": [
+    {
+      "tipo": "escolha",
+      "quem": "mole",
+      "pergunta": {
+        "pt": "Cada habitante pode pegar vários itens, e cada item passa por vários habitantes. Qual é a cardinalidade, e como o modelo a representa?",
+        "en": "Each resident can borrow many items, and each item passes through many residents. What is the cardinality, and how does the model represent it?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "1:N, com item_id dentro de habitantes",
+            "en": "1:N, with item_id inside habitantes"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Assim cada habitante só poderia ter um item.",
+            "en": "That way each resident could only have one item."
+          }
+        },
+        {
+          "texto": {
+            "pt": "N:N, com a tabela emprestimos no meio",
+            "en": "N:N, with the emprestimos table in the middle"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Uma tabela de ligação com as duas chaves estrangeiras.",
+            "en": "Right. A link table with both foreign keys."
+          }
+        },
+        {
+          "texto": {
+            "pt": "1:1, porque cada empréstimo é único",
+            "en": "1:1, because each loan is unique"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Cada empréstimo é único, mas habitantes e itens se repetem entre empréstimos.",
+            "en": "Each loan is unique, but residents and items repeat across loans."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Um habitante pode ter mais de um item? Um item pode ir para mais de um habitante?",
+          "en": "Can a resident have more than one item? Can an item go to more than one resident?"
+        },
+        {
+          "pt": "Os dois lados são “muitos”. Isso pede uma tabela no meio.",
+          "en": "Both sides are “many”. That calls for a table in the middle."
+        },
+        {
+          "pt": "N:N com tabela de ligação.",
+          "en": "N:N with a link table."
+        }
+      ]
+    },
+    {
+      "tipo": "escolha",
+      "quem": "luma",
+      "pergunta": {
+        "pt": "No dicionário de dados, qual é a melhor descrição para emprestimos.dia?",
+        "en": "In the data dictionary, what's the best description for emprestimos.dia?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "“dia”",
+            "en": "“day”"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Repetir o nome não ajuda quem chega depois.",
+            "en": "Repeating the name doesn't help whoever comes later."
+          }
+        },
+        {
+          "texto": {
+            "pt": "“Data em que o item saiu, AAAA-MM-DD, obrigatória”",
+            "en": "“Date the item went out, YYYY-MM-DD, required”"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso: significado, formato e regra. Quem lê sabe o que pode e o que não pode.",
+            "en": "Right: meaning, format and rule. The reader knows what's allowed and what isn't."
+          }
+        },
+        {
+          "texto": {
+            "pt": "“TEXT”",
+            "en": "“TEXT”"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "O tipo está no esquema; o dicionário diz o que o valor significa.",
+            "en": "The type is in the schema; the dictionary says what the value means."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Quem vai ler o dicionário daqui a um ano: o que essa pessoa precisa saber?",
+          "en": "Who will read the dictionary a year from now: what does that person need to know?"
+        },
+        {
+          "pt": "O que o valor significa, em que formato vem e se pode faltar.",
+          "en": "What the value means, what format it comes in and whether it can be missing."
+        },
+        {
+          "pt": "Significado, formato e regra.",
+          "en": "Meaning, format and rule."
+        }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": {
+        "pt": "Consulta 1: quantos empréstimos houve em cada setor? Mostre o nome do setor e a contagem, todos os setores, na ordem do id.",
+        "en": "Query 1: how many loans were there in each sector? Show the sector name and the count, every sector, in id order."
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Quantas linhas o relatório deve ter?",
+          "en": "How many rows should the report have?"
+        },
+        "resposta": 4
+      },
+      "ordem": true,
+      "gabarito": "SELECT s.nome, COUNT(e.item_id) FROM setores s LEFT JOIN habitantes h ON h.setor_id = s.id LEFT JOIN emprestimos e ON e.habitante_id = h.id GROUP BY s.id ORDER BY s.id;",
+      "pistas": [
+        {
+          "pt": "Setor liga a habitantes, que ligam a emprestimos. E o setor sem ninguém?",
+          "en": "Sector links to habitantes, which link to emprestimos. And the sector with nobody?"
+        },
+        {
+          "pt": "Dois LEFT JOIN, COUNT(e.item_id) e GROUP BY s.id.",
+          "en": "Two LEFT JOINs, COUNT(e.item_id) and GROUP BY s.id."
+        },
+        {
+          "pt": "SELECT s.nome, COUNT(e.item_id) FROM setores s LEFT JOIN habitantes h ON h.setor_id = s.id LEFT JOIN emprestimos e ON e.habitante_id = h.id GROUP BY s.id ORDER BY s.id;",
+          "en": "SELECT s.nome, COUNT(e.item_id) FROM setores s LEFT JOIN habitantes h ON h.setor_id = s.id LEFT JOIN emprestimos e ON e.habitante_id = h.id GROUP BY s.id ORDER BY s.id;"
+        }
+      ],
+      "concluir": {
+        "pt": "Norte 3, Sul 2, Leste 1, Oeste 0. COUNT(e.item_id) não conta o NULL, então o Oeste fica com zero.",
+        "en": "Norte 3, Sul 2, Leste 1, Oeste 0. COUNT(e.item_id) doesn't count NULL, so Oeste stays at zero."
+      }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "mole",
+      "pedido": {
+        "pt": "Consulta 2: quais itens nunca foram emprestados? Mostre o nome.",
+        "en": "Query 2: which items have never been borrowed? Show the name."
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Quantos itens nunca saíram?",
+          "en": "How many items never went out?"
+        },
+        "resposta": 2
+      },
+      "gabarito": "SELECT nome FROM itens WHERE id NOT IN (SELECT item_id FROM emprestimos);",
+      "pistas": [
+        {
+          "pt": "Pense em duas listas: todos os itens e os itens que aparecem em emprestimos.",
+          "en": "Think of two lists: every item, and the items that appear in emprestimos."
+        },
+        {
+          "pt": "WHERE id NOT IN (SELECT item_id FROM emprestimos).",
+          "en": "WHERE id NOT IN (SELECT item_id FROM emprestimos)."
+        },
+        {
+          "pt": "SELECT nome FROM itens WHERE id NOT IN (SELECT item_id FROM emprestimos);",
+          "en": "SELECT nome FROM itens WHERE id NOT IN (SELECT item_id FROM emprestimos);"
+        }
+      ],
+      "concluir": {
+        "pt": "Balde e mapa. São candidatos a sair do acervo, ou a ganhar um cartaz.",
+        "en": "Bucket and map. Candidates to leave the archive, or to get a poster."
+      }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "flint",
+      "pedido": {
+        "pt": "Consulta 3: os 2 itens mais emprestados, com o nome e quantas vezes saíram, do mais para o menos.",
+        "en": "Query 3: the 2 most borrowed items, with the name and how many times they went out, from most to least."
+      },
+      "ordem": true,
+      "gabarito": "SELECT i.nome, COUNT(*) AS vezes FROM emprestimos e JOIN itens i ON i.id = e.item_id GROUP BY i.id ORDER BY vezes DESC LIMIT 2;",
+      "pistas": [
+        {
+          "pt": "Agrupe os empréstimos por item e conte.",
+          "en": "Group the loans by item and count."
+        },
+        {
+          "pt": "JOIN itens, GROUP BY i.id, ORDER BY vezes DESC e LIMIT 2.",
+          "en": "JOIN itens, GROUP BY i.id, ORDER BY vezes DESC and LIMIT 2."
+        },
+        {
+          "pt": "SELECT i.nome, COUNT(*) AS vezes FROM emprestimos e JOIN itens i ON i.id = e.item_id GROUP BY i.id ORDER BY vezes DESC LIMIT 2;",
+          "en": "SELECT i.nome, COUNT(*) AS vezes FROM emprestimos e JOIN itens i ON i.id = e.item_id GROUP BY i.id ORDER BY vezes DESC LIMIT 2;"
+        }
+      ],
+      "concluir": {
+        "pt": "Lanterna 3, corda 2. Sem empate no corte, então o resultado é estável e verificável.",
+        "en": "Lantern 3, rope 2. No tie at the cut, so the result is stable and verifiable."
+      }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "flint",
+      "pedido": {
+        "pt": "Verificação de integridade: tente registrar um empréstimo para o habitante 99, que não existe.",
+        "en": "Integrity check: try to record a loan for resident 99, who doesn't exist."
+      },
+      "modo": "erro",
+      "erroEsperado": "FOREIGN KEY",
+      "semErro": {
+        "pt": "O comando passou. Confira se usou o habitante 99.",
+        "en": "The command went through. Check you used resident 99."
+      },
+      "gabarito": "INSERT INTO emprestimos VALUES (99, 1, '2026-04-07');",
+      "pistas": [
+        {
+          "pt": "Que regra do esquema protege habitante_id?",
+          "en": "Which schema rule protects habitante_id?"
+        },
+        {
+          "pt": "Um INSERT em emprestimos com habitante_id 99.",
+          "en": "An INSERT into emprestimos with habitante_id 99."
+        },
+        {
+          "pt": "INSERT INTO emprestimos VALUES (99, 1, '2026-04-07');",
+          "en": "INSERT INTO emprestimos VALUES (99, 1, '2026-04-07');"
+        }
+      ],
+      "concluir": {
+        "pt": "Recusado pela chave estrangeira. O acervo nunca registra empréstimo de alguém que não existe.",
+        "en": "Refused by the foreign key. The archive never records a loan for someone who doesn't exist."
+      }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "mole",
+      "pedido": {
+        "pt": "Amplie o modelo: crie a tabela manutencoes com id (INTEGER PRIMARY KEY), item_id (INTEGER NOT NULL, referência a itens), dia (TEXT NOT NULL) e nota (TEXT).",
+        "en": "Extend the model: create the manutencoes table with id (INTEGER PRIMARY KEY), item_id (INTEGER NOT NULL, referencing itens), dia (TEXT NOT NULL) and nota (TEXT)."
+      },
+      "modo": "efeito",
+      "verificar": "SELECT p.name, p.type, p.\"notnull\" FROM sqlite_master m, pragma_table_info(m.name) p WHERE m.name = 'manutencoes' ORDER BY p.cid;",
+      "ordem": true,
+      "vazio": {
+        "pt": "Não achei a tabela manutencoes. Confira o nome.",
+        "en": "Couldn't find the manutencoes table. Check the name."
+      },
+      "gabarito": "CREATE TABLE manutencoes (id INTEGER PRIMARY KEY, item_id INTEGER NOT NULL REFERENCES itens(id), dia TEXT NOT NULL, nota TEXT);",
+      "pistas": [
+        {
+          "pt": "Cada manutenção é de um item. Como ligar as tabelas?",
+          "en": "Each maintenance is for one item. How do you link the tables?"
+        },
+        {
+          "pt": "item_id INTEGER NOT NULL REFERENCES itens(id), e dia TEXT NOT NULL.",
+          "en": "item_id INTEGER NOT NULL REFERENCES itens(id), and dia TEXT NOT NULL."
+        },
+        {
+          "pt": "CREATE TABLE manutencoes (id INTEGER PRIMARY KEY, item_id INTEGER NOT NULL REFERENCES itens(id), dia TEXT NOT NULL, nota TEXT);",
+          "en": "CREATE TABLE manutencoes (id INTEGER PRIMARY KEY, item_id INTEGER NOT NULL REFERENCES itens(id), dia TEXT NOT NULL, nota TEXT);"
+        }
+      ],
+      "concluir": {
+        "pt": "Tabela criada, ligada a itens e com as colunas obrigatórias marcadas. O modelo cresceu sem repetir dados.",
+        "en": "Table created, linked to itens and with the required columns marked. The model grew without repeating data."
+      }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "luma",
+      "pergunta": {
+        "pt": "Alguém sugere guardar o acervo como documentos JSON, um por habitante, com os empréstimos dentro. O que se perde?",
+        "en": "Someone suggests storing the archive as JSON documents, one per resident, with the loans inside. What's lost?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Nada, é só outro formato",
+            "en": "Nothing, it's just another format"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "O formato muda as garantias e as perguntas fáceis.",
+            "en": "The format changes the guarantees and which questions are easy."
+          }
+        },
+        {
+          "texto": {
+            "pt": "As garantias de chave e a facilidade de perguntar por item",
+            "en": "The key guarantees and the ease of asking per item"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. “Quais itens nunca saíram?” fica difícil, e nada impede um item inexistente. O relacional serve melhor aqui.",
+            "en": "Right. “Which items never went out?” gets hard, and nothing stops a nonexistent item. Relational fits better here."
+          }
+        },
+        {
+          "texto": {
+            "pt": "A possibilidade de guardar datas",
+            "en": "The ability to store dates"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "JSON guarda datas como texto sem problema.",
+            "en": "JSON stores dates as text just fine."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Refaça mentalmente a consulta 2 com documentos por habitante.",
+          "en": "Mentally redo query 2 with per-resident documents."
+        },
+        {
+          "pt": "Seria preciso abrir todos os documentos, e nada garante que o item exista.",
+          "en": "You'd have to open every document, and nothing guarantees the item exists."
+        },
+        {
+          "pt": "Perde integridade referencial e consultas por item.",
+          "en": "It loses referential integrity and per-item queries."
+        }
+      ]
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "mole",
+    "pedido": {
+      "pt": "Entrega final: quantos empréstimos cada habitante fez? Mostre o nome e a contagem só de quem pegou algo, na ordem do id do habitante.",
+      "en": "Final delivery: how many loans did each resident make? Show the name and count only for those who borrowed something, in resident id order."
+    },
+    "ordem": true,
+    "gabarito": "SELECT h.nome, COUNT(*) FROM habitantes h JOIN emprestimos e ON e.habitante_id = h.id GROUP BY h.id ORDER BY h.id;",
+    "pistas": [
+      {
+        "pt": "Aqui o habitante sem empréstimo não deve aparecer. JOIN ou LEFT JOIN?",
+        "en": "Here a resident with no loans should not appear. JOIN or LEFT JOIN?"
+      },
+      {
+        "pt": "JOIN emprestimos, GROUP BY h.id e ORDER BY h.id.",
+        "en": "JOIN emprestimos, GROUP BY h.id and ORDER BY h.id."
+      },
+      {
+        "pt": "SELECT h.nome, COUNT(*) FROM habitantes h JOIN emprestimos e ON e.habitante_id = h.id GROUP BY h.id ORDER BY h.id;",
+        "en": "SELECT h.nome, COUNT(*) FROM habitantes h JOIN emprestimos e ON e.habitante_id = h.id GROUP BY h.id ORDER BY h.id;"
+      }
+    ],
+    "concluir": {
+      "pt": "Tito 2, Bia 2, Nara 1, Odo 1. O Ivo fica de fora, como pedido. Projeto entregue: modelo, consultas, integridade e escolhas explicadas.",
+      "en": "Tito 2, Bia 2, Nara 1, Odo 1. Ivo is left out, as asked. Project delivered: model, queries, integrity and choices explained."
+    }
+  }
+}

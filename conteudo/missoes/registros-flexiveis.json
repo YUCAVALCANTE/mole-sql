@@ -1,0 +1,211 @@
+{
+  "seo": {
+    "slug": "json-em-sql",
+    "titulo": {
+      "pt": "JSON em SQL e bancos de documentos: aula grátis",
+      "en": "JSON in SQL and document databases: free lesson"
+    },
+    "descricao": {
+      "pt": "Leia campos de dentro de JSON com json_extract, filtre por eles e entenda o que um modelo flexível ganha e o que ele perde.",
+      "en": "Read fields inside JSON with json_extract, filter on them and understand what a flexible model gains and what it gives up."
+    }
+  },
+  "id": "registros-flexiveis",
+  "laboratorio": "alem",
+  "mundo": "10 Beyond SQL",
+  "titulo": {
+    "pt": "Registros flexíveis",
+    "en": "Flexible records"
+  },
+  "quem": "luma",
+  "abertura": {
+    "pt": "Chegaram achados de todo tipo: pedras com peso, conchas com espiral, sementes sem peso. Cada um tem campos diferentes. Luma guardou cada ficha inteira numa coluna só, em JSON, como um banco de documentos faria.",
+    "en": "Finds of every kind arrived: stones with a weight, shells with a spiral, seeds with no weight. Each has different fields. Luma stored each card whole in a single column, as JSON, the way a document database would."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "Nem todo dado cabe em colunas fixas. Bancos de documentos guardam cada registro como um objeto com os campos que ele tiver. O SQLite lê JSON com json_extract(coluna, '$.campo'): se o campo existe, devolve o valor; se não existe, devolve NULL. A flexibilidade tem preço: o banco não garante que todo achado tenha nome, nem que o peso seja número. Essas regras passam a morar no código de quem grava.",
+      "en": "Not all data fits fixed columns. Document databases store each record as an object with whatever fields it has. SQLite reads JSON with json_extract(column, '$.field'): if the field exists it returns the value; if not, it returns NULL. Flexibility has a price: the database doesn't guarantee every find has a name, or that the weight is a number. Those rules move into the code of whoever writes."
+    },
+    "exemplo": {
+      "sql": "SELECT id, json_extract(dados, '$.cor') FROM achados;",
+      "explicacao": {
+        "pt": "Cada linha traz a cor tirada de dentro do JSON. Todo achado tem cor, então nenhum NULL.",
+        "en": "Each row brings the color pulled from inside the JSON. Every find has a color, so no NULLs."
+      }
+    },
+    "confira": {
+      "pergunta": {
+        "pt": "O achado 2 não tem peso. O que json_extract(dados, '$.peso') devolve para ele?",
+        "en": "Find 2 has no weight. What does json_extract(dados, '$.peso') return for it?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Um erro",
+            "en": "An error"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Não dá erro: campo ausente vira NULL.",
+            "en": "There's no error: a missing field becomes NULL."
+          }
+        },
+        {
+          "texto": {
+            "pt": "NULL",
+            "en": "NULL"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Campo que não existe vira NULL, e dá para filtrar com IS NULL.",
+            "en": "Right. A field that doesn't exist becomes NULL, and you can filter it with IS NULL."
+          }
+        }
+      ]
+    }
+  },
+  "tabelas": {
+    "achados": {
+      "pt": "cada achado com tipo e uma ficha JSON com campos variados",
+      "en": "each find with a type and a JSON card with varying fields"
+    }
+  },
+  "esquema": "CREATE TABLE achados (id INTEGER PRIMARY KEY, tipo TEXT, dados TEXT);\nINSERT INTO achados VALUES\n (1, 'pedra', '{\"nome\": \"quartzo\", \"cor\": \"branca\", \"peso\": 12}'),\n (2, 'semente', '{\"nome\": \"bolota\", \"cor\": \"marrom\"}'),\n (3, 'pedra', '{\"nome\": \"basalto\", \"cor\": \"cinza\", \"peso\": 30}'),\n (4, 'concha', '{\"nome\": \"caracol\", \"cor\": \"cinza\", \"espiral\": true}'),\n (5, 'semente', '{\"nome\": \"ipê\", \"cor\": \"amarela\", \"peso\": 1}');",
+  "etapas": [
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": {
+        "pt": "Mostre o id e o nome de cada achado, tirando o nome de dentro do JSON.",
+        "en": "Show each find's id and name, pulling the name out of the JSON."
+      },
+      "gabarito": "SELECT id, json_extract(dados, '$.nome') FROM achados;",
+      "pistas": [
+        {
+          "pt": "Que função lê um campo de dentro do JSON?",
+          "en": "Which function reads a field inside the JSON?"
+        },
+        {
+          "pt": "json_extract(dados, '$.nome').",
+          "en": "json_extract(dados, '$.nome')."
+        },
+        {
+          "pt": "SELECT id, json_extract(dados, '$.nome') FROM achados;",
+          "en": "SELECT id, json_extract(dados, '$.nome') FROM achados;"
+        }
+      ],
+      "concluir": {
+        "pt": "Cinco nomes, cada um lido de dentro da sua ficha.",
+        "en": "Five names, each read from inside its card."
+      }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "mole",
+      "pedido": {
+        "pt": "Quais achados são cinza? Mostre o id e o nome.",
+        "en": "Which finds are gray? Show the id and name."
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Quantos achados são cinza?",
+          "en": "How many finds are gray?"
+        },
+        "resposta": 2
+      },
+      "gabarito": "SELECT id, json_extract(dados, '$.nome') FROM achados WHERE json_extract(dados, '$.cor') = 'cinza';",
+      "pistas": [
+        {
+          "pt": "Dá para usar json_extract também no WHERE?",
+          "en": "Can you use json_extract in the WHERE too?"
+        },
+        {
+          "pt": "WHERE json_extract(dados, '$.cor') = 'cinza'.",
+          "en": "WHERE json_extract(dados, '$.cor') = 'cinza'."
+        },
+        {
+          "pt": "SELECT id, json_extract(dados, '$.nome') FROM achados WHERE json_extract(dados, '$.cor') = 'cinza';",
+          "en": "SELECT id, json_extract(dados, '$.nome') FROM achados WHERE json_extract(dados, '$.cor') = 'cinza';"
+        }
+      ],
+      "concluir": {
+        "pt": "O basalto e o caracol. Filtrar dentro do documento funciona igual a filtrar uma coluna.",
+        "en": "The basalt and the snail. Filtering inside the document works just like filtering a column."
+      }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "flint",
+      "pergunta": {
+        "pt": "Alguém gravou um achado com {\"nome\": 7}. O banco aceita?",
+        "en": "Someone saved a find with {\"nome\": 7}. Does the database accept it?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Não, o nome tem de ser texto",
+            "en": "No, the name must be text"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Ninguém disse isso ao banco: a coluna dados aceita qualquer JSON.",
+            "en": "Nobody told the database that: the dados column accepts any JSON."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Aceita: a flexibilidade tira essa garantia do banco",
+            "en": "It does: flexibility takes that guarantee away from the database"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Com colunas e tipos, o banco recusaria; com documento, a regra é sua.",
+            "en": "Right. With columns and types the database would refuse; with a document, the rule is yours."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Que regra a coluna dados tem sobre o que vai dentro?",
+          "en": "What rule does the dados column have about what goes inside?"
+        },
+        {
+          "pt": "Nenhuma: é só texto JSON.",
+          "en": "None: it's just JSON text."
+        },
+        {
+          "pt": "Flexível também quer dizer menos garantias.",
+          "en": "Flexible also means fewer guarantees."
+        }
+      ]
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "mole",
+    "pedido": {
+      "pt": "Quais achados não têm peso registrado? Mostre o id e o tipo.",
+      "en": "Which finds have no recorded weight? Show the id and type."
+    },
+    "gabarito": "SELECT id, tipo FROM achados WHERE json_extract(dados, '$.peso') IS NULL;",
+    "pistas": [
+      {
+        "pt": "O que json_extract devolve quando o campo não existe?",
+        "en": "What does json_extract return when the field doesn't exist?"
+      },
+      {
+        "pt": "WHERE json_extract(dados, '$.peso') IS NULL.",
+        "en": "WHERE json_extract(dados, '$.peso') IS NULL."
+      },
+      {
+        "pt": "SELECT id, tipo FROM achados WHERE json_extract(dados, '$.peso') IS NULL;",
+        "en": "SELECT id, tipo FROM achados WHERE json_extract(dados, '$.peso') IS NULL;"
+      }
+    ],
+    "concluir": {
+      "pt": "A bolota e o caracol. Num modelo flexível, saber o que falta é parte do trabalho.",
+      "en": "The acorn and the snail. In a flexible model, knowing what's missing is part of the job."
+    }
+  }
+}

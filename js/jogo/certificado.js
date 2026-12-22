@@ -1,4 +1,4 @@
-// Mole.sql: certificado do MVP (três laboratórios), com código de validação e QR pela base comum do hub
+// Mole.sql: certificado do curso completo (dez câmaras e projeto final), com código de validação e QR pela base comum do hub
 // (docs/certificados.md da Code Fauna: sigla MSQ, emissão só para quem entrou e concluiu, conferida no banco).
 // Sem conta, o certificado aparece sem código, com o aviso de que só o emitido pela conta é validável.
 import { t, tx, L, getLang } from './i18n.js';
@@ -79,7 +79,7 @@ export function telaCertificado(C, raiz) {
   const blocoEmitir = usuario()
     ? h('section', { class: 'cartao cert-emitir' },
         h('h2', {}, L('Certificado com código de validação', 'Certificate with verification code')),
-        h('p', {}, L('O banco confere no progresso salvo na sua conta se as seis missões foram concluídas e gera um código único, com QR code.', 'The database checks the progress saved in your account for all six missions and generates a unique code, with a QR code.')),
+        h('p', {}, L('O banco confere no progresso salvo na sua conta se todas as missões e o projeto final foram concluídos e gera um código único, com QR code.', 'The database checks the progress saved in your account for every mission and the final project and generates a unique code, with a QR code.')),
         h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Nome no certificado', 'Name on the certificate')), campo,
           h('small', {}, L('Pode ser diferente do nome da conta. Emitir de novo corrige o nome e mantém o código.', 'It can differ from the account name. Issuing again fixes the name and keeps the code.'))),
         h('div', { class: 'acoes esq' }, emitir), status)
@@ -96,7 +96,7 @@ export function telaCertificado(C, raiz) {
     h('p', { class: 'cert-marca' }, 'Code Fauna · Mole.sql'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
-      L(`concluiu as ${total} missões dos três laboratórios de Mole.sql · Bancos de dados e SQL, escrevendo consultas SQL de verdade e resolvendo cada transferência.`, `completed all ${total} missions in the three labs of Mole.sql · Databases and SQL, writing real SQL queries and solving each transfer task.`)),
+      L(`concluiu as ${total} missões dos ${C.labs.length} laboratórios de Mole.sql, incluindo o projeto final, · Bancos de dados e SQL, escrevendo consultas SQL de verdade e resolvendo cada transferência.`, `completed all ${total} missions in the ${C.labs.length} labs of Mole.sql, including the final project, · Databases and SQL, writing real SQL queries and solving each transfer task.`)),
     h('ul', { class: 'cert-labs' }, C.labs.map(lab => h('li', {}, h('b', {}, L(`Laboratório ${lab.numero}`, `Lab ${lab.numero}`)), ` · ${tx(lab.nome)}`))),
     carga,
     conquistas.length ? h('div', { class: 'cert-selos' }, conquistas.map(c => h('span', { class: 'selo' }, seloSVG(c, true), h('small', {}, L(c.nome.pt, c.nome.en))))) : null,

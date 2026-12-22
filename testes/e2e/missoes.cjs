@@ -65,7 +65,7 @@ const FOTOS = process.env.FOTOS;
   await p.goto(`${BASE}/#/mapa`);
   await p.waitForSelector('.missao-link.concluida'); await p.waitForTimeout(800);
   if (await p.locator('.ficha.trancada').count()) throw new Error('missão trancada depois de concluir tudo');
-  if ((await p.locator('.camara.feita').count()) !== 4) throw new Error('as 4 câmaras com missões deviam estar escavadas');
+  if ((await p.locator('.camara.feita').count()) !== 11) throw new Error('as 10 câmaras e o projeto final deviam estar escavados');
   await foto('05-mapa');
   await p.goto(`${BASE}/#/`);
   await p.waitForSelector('.inicio-cartao .placar');

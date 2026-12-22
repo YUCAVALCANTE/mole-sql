@@ -10,7 +10,7 @@ import { compararResultados, padraoEncontrado, traduzirErro, nivel, xp, vazio } 
 import { reagir, toupeiraSVG, prepararPersonagem } from './mascote.js';
 import { som } from './som.js';
 import { cabecaFoco } from './foco.js';
-import { mundoDe, mundoFeito } from './jornada.js';
+import { mundoDe, mundoFeito, rotuloCamara } from './jornada.js';
 
 // Reação do personagem que está falando na etapa (o retrato do balão) + som
 const reage = (area, estado, s) => { reagir(area.querySelector('.fala .personagem'), estado); if (s) som(s); };
@@ -88,7 +88,7 @@ export function mostrarLicao(C, id, raiz, { aoComecar, aoVoltar }) {
   limpar(raiz).append(h('article', { class: 'foco licao' },
     cabecaFoco(0.05, { aoSair: () => banco?.encerrar() }),
     h('div', { class: 'foco-palco envelope-estreito' },
-    h('p', { class: 'sobre' }, m ? L(`Câmara ${String(m.numero).padStart(2, '0')} · ${tx(m.nome)} · `, `Chamber ${String(m.numero).padStart(2, '0')} · ${tx(m.nome)} · `) : '', t('licaoTitulo')),
+    h('p', { class: 'sobre' }, m ? `${rotuloCamara(m)} · ${tx(m.nome)} · ` : '', t('licaoTitulo')),
     h('h1', { tabindex: '-1' }, tx(def.titulo)),
     h('section', { class: 'cartao' }, h('h2', {}, t('licaoIdeia')), fala(def.quem, h('p', {}, tx(L0.ideia)))),
     h('section', { class: 'cartao' }, h('h2', {}, t('exemploResolvido')), codigo(L0.exemplo.sql),

@@ -1,0 +1,272 @@
+{
+  "seo": {
+    "slug": "having-e-where",
+    "titulo": {
+      "pt": "HAVING e WHERE em SQL: aula grátis",
+      "en": "HAVING and WHERE in SQL: free lesson"
+    },
+    "descricao": {
+      "pt": "Entenda a diferença entre filtrar linhas com WHERE e filtrar grupos com HAVING, e confira se os totais do resumo batem com o geral.",
+      "en": "Understand the difference between filtering rows with WHERE and groups with HAVING, and check the summary totals add up to the grand total."
+    }
+  },
+  "id": "contas-que-batem",
+  "laboratorio": "resumos",
+  "mundo": "05 Aggregate",
+  "titulo": {
+    "pt": "As contas que batem",
+    "en": "Totals that add up"
+  },
+  "quem": "flint",
+  "abertura": {
+    "pt": "Dois pedidos foram cancelados e não podem entrar no balanço. Flint quer o resumo só do que foi entregue, e quer conferir que as contas fecham.",
+    "en": "Two orders were cancelled and can't go into the balance. Flint wants the summary of delivered orders only, and wants to check the totals add up."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "Há dois filtros diferentes. WHERE filtra linhas antes de agrupar: decide quais pedidos entram. HAVING filtra grupos depois de agrupar: decide quais resumos aparecem, e pode usar agregações como SUM(valor). A ordem é FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY.",
+      "en": "There are two different filters. WHERE filters rows before grouping: it decides which orders go in. HAVING filters groups after grouping: it decides which summaries show up, and can use aggregates like SUM(valor). The order is FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY."
+    },
+    "exemplo": {
+      "sql": "SELECT setor, SUM(valor) FROM pedidos WHERE situacao = 'entregue' GROUP BY setor HAVING SUM(valor) > 40;",
+      "explicacao": {
+        "pt": "O WHERE tirou os cancelados antes da soma; o HAVING mostrou só os setores cujo total passou de 40.",
+        "en": "WHERE removed the cancelled orders before adding up; HAVING showed only the sectors whose total went above 40."
+      }
+    },
+    "confira": {
+      "pergunta": {
+        "pt": "Por que WHERE SUM(valor) > 40 não funciona?",
+        "en": "Why doesn't WHERE SUM(valor) > 40 work?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Porque o WHERE roda antes de existirem grupos e somas",
+            "en": "Because WHERE runs before groups and sums exist"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Na hora do WHERE ainda há só linhas soltas; a soma do grupo só existe depois do GROUP BY.",
+            "en": "Right. At WHERE time there are only loose rows; the group's sum only exists after GROUP BY."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Porque SUM só funciona no SELECT",
+            "en": "Because SUM only works in SELECT"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "SUM também funciona no HAVING e no ORDER BY. O problema é o momento do WHERE.",
+            "en": "SUM also works in HAVING and ORDER BY. The problem is when WHERE runs."
+          }
+        }
+      ]
+    }
+  },
+  "tabelas": {
+    "pedidos": {
+      "pt": "os pedidos, com a situação: entregue ou cancelado",
+      "en": "the orders, with their status: entregue (delivered) or cancelado (cancelled)"
+    }
+  },
+  "esquema": "CREATE TABLE pedidos (id INTEGER PRIMARY KEY, setor TEXT, item TEXT, valor REAL, situacao TEXT);\nINSERT INTO pedidos VALUES (1, 'Norte', 'lanterna', 30, 'entregue'), (2, 'Norte', 'corda', 12, 'entregue'), (3, 'Sul', 'pá', 25, 'entregue'), (4, 'Norte', 'óleo', 8, 'cancelado'), (5, 'Leste', 'mapa', 18, 'entregue'), (6, 'Sul', 'vela', 6, 'entregue'), (7, 'Norte', 'picareta', 44, 'entregue'), (8, 'Leste', 'cesto', 15, 'cancelado'), (9, 'Sul', 'corda', 20, 'entregue'), (10, 'Oeste', 'balde', 9, 'entregue');",
+  "etapas": [
+    {
+      "tipo": "escolha",
+      "quem": "flint",
+      "pergunta": {
+        "pt": "Queremos só pedidos entregues e só setores com total acima de 40. Onde vai cada filtro?",
+        "en": "We want only delivered orders and only sectors with a total above 40. Where does each filter go?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Os dois no WHERE",
+            "en": "Both in WHERE"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "O total do setor ainda não existe no WHERE: ele vem do agrupamento.",
+            "en": "The sector total doesn't exist yet in WHERE: it comes from grouping."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Situação no WHERE, total no HAVING",
+            "en": "Status in WHERE, total in HAVING"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. A situação é de cada linha; o total é de cada grupo.",
+            "en": "Right. Status belongs to each row; the total belongs to each group."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Os dois no HAVING",
+            "en": "Both in HAVING"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Funcionaria em alguns bancos, mas a situação é um filtro de linha: no WHERE ela tira os cancelados antes de somar, que é o que o pedido quer.",
+            "en": "It might work in some databases, but status is a row filter: in WHERE it removes the cancelled orders before adding, which is what the request wants."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Qual dos filtros olha uma linha só, e qual olha um grupo inteiro?",
+          "en": "Which filter looks at a single row, and which looks at a whole group?"
+        },
+        {
+          "pt": "situacao é de cada pedido; o total só existe depois de agrupar.",
+          "en": "situacao belongs to each order; the total only exists after grouping."
+        },
+        {
+          "pt": "WHERE situacao = 'entregue' ... GROUP BY setor HAVING SUM(valor) > 40",
+          "en": "WHERE situacao = 'entregue' ... GROUP BY setor HAVING SUM(valor) > 40"
+        }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": {
+        "pt": "Total entregue de cada setor: mostre o setor e a soma dos valores, sem os cancelados.",
+        "en": "Delivered total per sector: show the sector and the sum of values, without the cancelled ones."
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Quantos setores aparecem?",
+          "en": "How many sectors show up?"
+        },
+        "resposta": 4
+      },
+      "gabarito": "SELECT setor, SUM(valor) FROM pedidos WHERE situacao = 'entregue' GROUP BY setor;",
+      "pistas": [
+        {
+          "pt": "Que linhas precisam sair antes de somar?",
+          "en": "Which rows must go before adding up?"
+        },
+        {
+          "pt": "WHERE situacao = 'entregue', depois GROUP BY setor.",
+          "en": "WHERE situacao = 'entregue', then GROUP BY setor."
+        },
+        {
+          "pt": "SELECT setor, SUM(valor) FROM pedidos WHERE situacao = 'entregue' GROUP BY setor;",
+          "en": "SELECT setor, SUM(valor) FROM pedidos WHERE situacao = 'entregue' GROUP BY setor;"
+        }
+      ],
+      "concluir": {
+        "pt": "Norte 86, Sul 51, Leste 18, Oeste 9. O óleo do Norte e o cesto do Leste ficaram de fora.",
+        "en": "Norte 86, Sul 51, Leste 18, Oeste 9. Norte's oil and Leste's basket stayed out."
+      }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "flint",
+      "pedido": {
+        "pt": "Agora só os setores cujo total entregue passa de 40. Mostre o setor e o total.",
+        "en": "Now only the sectors whose delivered total is above 40. Show the sector and the total."
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Quantos setores passam de 40?",
+          "en": "How many sectors are above 40?"
+        },
+        "resposta": 2
+      },
+      "padroes": [
+        {
+          "re": "WHERE[^;]*\\b(SUM|COUNT|AVG|MAX|MIN)\\s*\\(",
+          "fb": {
+            "pt": "Agregação no WHERE não funciona: o WHERE roda antes dos grupos. Use HAVING.",
+            "en": "Aggregates in WHERE don't work: WHERE runs before the groups. Use HAVING."
+          }
+        }
+      ],
+      "gabarito": "SELECT setor, SUM(valor) FROM pedidos WHERE situacao = 'entregue' GROUP BY setor HAVING SUM(valor) > 40;",
+      "pistas": [
+        {
+          "pt": "Esse filtro olha uma linha ou um grupo?",
+          "en": "Does this filter look at a row or a group?"
+        },
+        {
+          "pt": "Mantenha o WHERE e acrescente HAVING SUM(valor) > 40 depois do GROUP BY.",
+          "en": "Keep the WHERE and add HAVING SUM(valor) > 40 after the GROUP BY."
+        },
+        {
+          "pt": "SELECT setor, SUM(valor) FROM pedidos WHERE situacao = 'entregue' GROUP BY setor HAVING SUM(valor) > 40;",
+          "en": "SELECT setor, SUM(valor) FROM pedidos WHERE situacao = 'entregue' GROUP BY setor HAVING SUM(valor) > 40;"
+        }
+      ],
+      "concluir": {
+        "pt": "Norte e Sul. Leste e Oeste existem, mas o grupo deles não passou no HAVING.",
+        "en": "Norte and Sul. Leste and Oeste exist, but their group didn't pass the HAVING."
+      }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": {
+        "pt": "Para conferir: qual é a soma de todos os pedidos entregues, sem agrupar?",
+        "en": "To check: what is the sum of all delivered orders, without grouping?"
+      },
+      "gabarito": "SELECT SUM(valor) FROM pedidos WHERE situacao = 'entregue';",
+      "pistas": [
+        {
+          "pt": "Sem GROUP BY, quantas linhas uma agregação devolve?",
+          "en": "With no GROUP BY, how many rows does an aggregate return?"
+        },
+        {
+          "pt": "SUM(valor) com o mesmo WHERE da etapa 2.",
+          "en": "SUM(valor) with the same WHERE as step 2."
+        },
+        {
+          "pt": "SELECT SUM(valor) FROM pedidos WHERE situacao = 'entregue';",
+          "en": "SELECT SUM(valor) FROM pedidos WHERE situacao = 'entregue';"
+        }
+      ],
+      "concluir": {
+        "pt": "164. E 86 + 51 + 18 + 9 = 164: o resumo por setor bate com o total geral. Reconciliar assim pega filtros esquecidos.",
+        "en": "164. And 86 + 51 + 18 + 9 = 164: the per-sector summary matches the grand total. Reconciling like this catches forgotten filters."
+      }
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "flint",
+    "pedido": {
+      "pt": "Quais itens entregues foram pedidos mais de uma vez? Mostre o item e quantas vezes.",
+      "en": "Which delivered items were ordered more than once? Show the item and how many times."
+    },
+    "previsao": {
+      "pergunta": {
+        "pt": "Quantas linhas você espera?",
+        "en": "How many rows do you expect?"
+      },
+      "resposta": 1
+    },
+    "gabarito": "SELECT item, COUNT(*) FROM pedidos WHERE situacao = 'entregue' GROUP BY item HAVING COUNT(*) > 1;",
+    "pistas": [
+      {
+        "pt": "Os dois filtros de novo: um de linha e um de grupo.",
+        "en": "Both filters again: one for rows and one for groups."
+      },
+      {
+        "pt": "WHERE para entregues, GROUP BY item, HAVING COUNT(*) > 1.",
+        "en": "WHERE for delivered, GROUP BY item, HAVING COUNT(*) > 1."
+      },
+      {
+        "pt": "SELECT item, COUNT(*) FROM pedidos WHERE situacao = 'entregue' GROUP BY item HAVING COUNT(*) > 1;",
+        "en": "SELECT item, COUNT(*) FROM pedidos WHERE situacao = 'entregue' GROUP BY item HAVING COUNT(*) > 1;"
+      }
+    ],
+    "concluir": {
+      "pt": "Só a corda, duas vezes. A lanterna só foi pedida uma vez.",
+      "en": "Only the rope, twice. The lantern was only ordered once."
+    }
+  }
+}

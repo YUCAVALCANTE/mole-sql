@@ -148,7 +148,7 @@ function blocoLd() {
   const ld = {
     '@context': 'https://schema.org', '@type': 'Course',
     name: 'Curso de SQL grátis e jogando · Mole.sql',
-    description: 'Aprenda SQL e bancos de dados do zero jogando: três laboratórios e seis missões, do primeiro SELECT aos JOINs, com um banco de dados de verdade no navegador.',
+    description: 'Aprenda SQL e bancos de dados do zero jogando: dez câmaras e um projeto final, do primeiro SELECT a transações, índices e busca vetorial, com um banco de dados de verdade no navegador.',
     url: SITE, inLanguage: ['pt-BR', 'en'], isAccessibleForFree: true, educationalLevel: 'Iniciante',
     teaches: ['SQL', 'bancos de dados relacionais', 'SELECT', 'WHERE', 'ORDER BY', 'JOIN', 'GROUP BY', 'chaves primárias e estrangeiras'],
     image: `${SITE}img/og.png`,

@@ -1,0 +1,295 @@
+{
+  "seo": {
+    "slug": "restricoes-e-chaves",
+    "titulo": {
+      "pt": "Restrições em SQL: UNIQUE, CHECK e FOREIGN KEY",
+      "en": "SQL constraints: UNIQUE, CHECK and FOREIGN KEY"
+    },
+    "descricao": {
+      "pt": "Teste NOT NULL, UNIQUE, CHECK e chave estrangeira num banco de verdade e veja o banco recusar dados impossíveis. Aula grátis.",
+      "en": "Test NOT NULL, UNIQUE, CHECK and foreign keys on a real database and watch it refuse impossible data. Free lesson."
+    }
+  },
+  "id": "planta-das-camaras",
+  "laboratorio": "planta",
+  "mundo": "07 Blueprint",
+  "titulo": {
+    "pt": "A planta das câmaras",
+    "en": "The chambers' blueprint"
+  },
+  "quem": "flint",
+  "abertura": {
+    "pt": "Flint desenhou a planta das câmaras com regras escritas no próprio banco: setor com nome único, habitante sempre num setor que existe, idade nunca negativa. Agora é hora de testar se as regras seguram.",
+    "en": "Flint drew the chambers' blueprint with rules written into the database itself: unique sector names, every resident in a sector that exists, age never negative. Now it's time to test whether the rules hold."
+  },
+  "licao": {
+    "ideia": {
+      "pt": "Restrições são regras que o banco faz valer sozinho, venha o dado de onde vier. NOT NULL proíbe a ausência; UNIQUE proíbe repetição; CHECK testa uma condição em cada linha; REFERENCES (chave estrangeira) só aceita valores que existem na outra tabela. No SQLite, a checagem de chave estrangeira precisa ser ligada com PRAGMA foreign_keys = ON, como nesta câmara.",
+      "en": "Constraints are rules the database enforces on its own, wherever the data comes from. NOT NULL forbids absence; UNIQUE forbids repeats; CHECK tests a condition on each row; REFERENCES (foreign key) only accepts values that exist in the other table. In SQLite, foreign key checks must be switched on with PRAGMA foreign_keys = ON, as in this chamber."
+    },
+    "exemplo": {
+      "sql": "INSERT INTO setores (nome) VALUES ('Norte');",
+      "explicacao": {
+        "pt": "O banco recusa: já existe um setor Norte, e a coluna nome é UNIQUE. A regra está no banco, não na boa vontade de quem cadastra.",
+        "en": "The database refuses: there's already a Norte sector, and the nome column is UNIQUE. The rule lives in the database, not in the goodwill of whoever records the data."
+      }
+    },
+    "confira": {
+      "pergunta": {
+        "pt": "Por que escrever a regra no banco, e não só no formulário de cadastro?",
+        "en": "Why write the rule in the database, and not just in the sign-up form?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Porque o banco protege os dados venham de onde vierem",
+            "en": "Because the database protects the data wherever it comes from"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Um script, uma importação ou outro sistema também passam pela regra.",
+            "en": "Right. A script, an import or another system also go through the rule."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Porque fica mais rápido",
+            "en": "Because it's faster"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "A vantagem é a garantia, não a velocidade.",
+            "en": "The benefit is the guarantee, not speed."
+          }
+        }
+      ]
+    }
+  },
+  "tabelas": {
+    "setores": {
+      "pt": "os setores da comunidade; o nome não se repete",
+      "en": "the community's sectors; names don't repeat"
+    },
+    "habitantes": {
+      "pt": "quem vive em cada setor, com idade",
+      "en": "who lives in each sector, with age"
+    }
+  },
+  "esquema": "PRAGMA foreign_keys = ON;\nCREATE TABLE setores (id INTEGER PRIMARY KEY, nome TEXT NOT NULL UNIQUE);\nINSERT INTO setores VALUES (1, 'Norte'), (2, 'Sul'), (3, 'Leste');\nCREATE TABLE habitantes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, setor_id INTEGER NOT NULL REFERENCES setores(id), idade INTEGER CHECK (idade >= 0));\nINSERT INTO habitantes VALUES (1, 'Tito', 1, 34), (2, 'Bia', 2, 27), (3, 'Nara', 1, 41), (4, 'Odo', 3, 19);",
+  "etapas": [
+    {
+      "tipo": "escolha",
+      "quem": "flint",
+      "pergunta": {
+        "pt": "Que restrição impede dois setores com o mesmo nome?",
+        "en": "Which constraint stops two sectors having the same name?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "NOT NULL",
+            "en": "NOT NULL"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "NOT NULL impede o nome vazio, não o repetido.",
+            "en": "NOT NULL stops an empty name, not a repeated one."
+          }
+        },
+        {
+          "texto": {
+            "pt": "UNIQUE",
+            "en": "UNIQUE"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. Está na coluna nome de setores.",
+            "en": "Right. It's on the nome column of setores."
+          }
+        },
+        {
+          "texto": {
+            "pt": "CHECK",
+            "en": "CHECK"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "CHECK testa cada linha sozinha; não compara com as outras.",
+            "en": "CHECK tests each row on its own; it doesn't compare with the others."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "Qual regra olha para as outras linhas da tabela?",
+          "en": "Which rule looks at the table's other rows?"
+        },
+        {
+          "pt": "Olhe a definição da coluna nome em setores.",
+          "en": "Look at the definition of the nome column in setores."
+        },
+        {
+          "pt": "UNIQUE: nenhum valor pode aparecer duas vezes.",
+          "en": "UNIQUE: no value may appear twice."
+        }
+      ]
+    },
+    {
+      "tipo": "consulta",
+      "quem": "flint",
+      "pedido": {
+        "pt": "Teste a chave estrangeira: tente cadastrar Ivo, de 20 anos, no setor 9, que não existe.",
+        "en": "Test the foreign key: try to register Ivo, aged 20, in sector 9, which doesn't exist."
+      },
+      "modo": "erro",
+      "erroEsperado": "FOREIGN KEY",
+      "semErro": {
+        "pt": "O cadastro entrou, então o setor usado existe. O teste pede o setor 9.",
+        "en": "The insert went through, so the sector you used exists. The test asks for sector 9."
+      },
+      "gabarito": "INSERT INTO habitantes (nome, setor_id, idade) VALUES ('Ivo', 9, 20);",
+      "pistas": [
+        {
+          "pt": "Que comando cadastra uma linha?",
+          "en": "Which command adds a row?"
+        },
+        {
+          "pt": "INSERT INTO habitantes (nome, setor_id, idade) VALUES (...), com setor_id 9.",
+          "en": "INSERT INTO habitantes (nome, setor_id, idade) VALUES (...), with setor_id 9."
+        },
+        {
+          "pt": "INSERT INTO habitantes (nome, setor_id, idade) VALUES ('Ivo', 9, 20);",
+          "en": "INSERT INTO habitantes (nome, setor_id, idade) VALUES ('Ivo', 9, 20);"
+        }
+      ],
+      "concluir": {
+        "pt": "O banco recusou: não há setor 9. Nenhum habitante órfão entra por essa porta.",
+        "en": "The database refused: there is no sector 9. No orphan resident gets in this way."
+      }
+    },
+    {
+      "tipo": "consulta",
+      "quem": "luma",
+      "pedido": {
+        "pt": "Agora teste o CHECK: tente cadastrar Ivo no setor 1 com idade -5.",
+        "en": "Now test the CHECK: try to register Ivo in sector 1 with age -5."
+      },
+      "modo": "erro",
+      "erroEsperado": "CHECK",
+      "semErro": {
+        "pt": "O cadastro entrou. Confira se a idade era -5 e se o setor era o 1.",
+        "en": "The insert went through. Check that the age was -5 and the sector was 1."
+      },
+      "gabarito": "INSERT INTO habitantes (nome, setor_id, idade) VALUES ('Ivo', 1, -5);",
+      "pistas": [
+        {
+          "pt": "Qual valor faz a condição idade >= 0 falhar?",
+          "en": "Which value makes the condition idade >= 0 fail?"
+        },
+        {
+          "pt": "O mesmo INSERT, com setor 1 e idade -5.",
+          "en": "The same INSERT, with sector 1 and age -5."
+        },
+        {
+          "pt": "INSERT INTO habitantes (nome, setor_id, idade) VALUES ('Ivo', 1, -5);",
+          "en": "INSERT INTO habitantes (nome, setor_id, idade) VALUES ('Ivo', 1, -5);"
+        }
+      ],
+      "concluir": {
+        "pt": "Recusado pelo CHECK. Um erro de digitação não vira um dado impossível.",
+        "en": "Refused by the CHECK. A typo doesn't become an impossible value."
+      }
+    },
+    {
+      "tipo": "escolha",
+      "quem": "mole",
+      "pergunta": {
+        "pt": "Por que setor_id também é NOT NULL, se já tem a chave estrangeira?",
+        "en": "Why is setor_id also NOT NULL, if it already has the foreign key?"
+      },
+      "opcoes": [
+        {
+          "texto": {
+            "pt": "Porque a chave estrangeira aceita NULL: sem NOT NULL, daria para cadastrar alguém sem setor",
+            "en": "Because the foreign key accepts NULL: without NOT NULL, someone could be registered with no sector"
+          },
+          "ok": true,
+          "fb": {
+            "pt": "Isso. NULL não aponta para nada, e a chave estrangeira deixa passar. O NOT NULL fecha essa porta.",
+            "en": "Right. NULL points to nothing, and the foreign key lets it through. NOT NULL closes that door."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Não precisava, é redundante",
+            "en": "It wasn't needed, it's redundant"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "Experimente na cabeça: setor_id NULL não fere a chave estrangeira.",
+            "en": "Think it through: a NULL setor_id doesn't break the foreign key."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Para o banco ficar mais rápido",
+            "en": "To make the database faster"
+          },
+          "ok": false,
+          "fb": {
+            "pt": "É uma regra de significado: todo habitante mora em algum setor.",
+            "en": "It's a rule about meaning: every resident lives in some sector."
+          }
+        }
+      ],
+      "pistas": [
+        {
+          "pt": "A chave estrangeira confere valores que existem. NULL é um valor que existe?",
+          "en": "The foreign key checks values that exist. Is NULL a value that exists?"
+        },
+        {
+          "pt": "Uma chave estrangeira com NULL é aceita: ela não aponta para nada.",
+          "en": "A foreign key holding NULL is accepted: it points to nothing."
+        },
+        {
+          "pt": "Só NOT NULL obriga todo habitante a ter um setor.",
+          "en": "Only NOT NULL forces every resident to have a sector."
+        }
+      ]
+    }
+  ],
+  "transferencia": {
+    "tipo": "consulta",
+    "quem": "flint",
+    "pedido": {
+      "pt": "Desenhe uma câmara nova, ferramentas: id (INTEGER, chave primária), nome (TEXT, obrigatório e sem repetição) e setor_id (INTEGER, chave estrangeira para setores).",
+      "en": "Draw a new chamber, ferramentas: id (INTEGER, primary key), nome (TEXT, required and unique) and setor_id (INTEGER, foreign key to setores)."
+    },
+    "modo": "efeito",
+    "verificar": "SELECT (SELECT group_concat(lower(name) || ':' || upper(type) || ':' || pk || ':' || \"notnull\", ' ') FROM pragma_table_info('ferramentas')), (SELECT count(*) FROM pragma_index_list('ferramentas') WHERE \"unique\" = 1), (SELECT group_concat(\"table\") FROM pragma_foreign_key_list('ferramentas')) WHERE EXISTS (SELECT 1 FROM sqlite_master WHERE name = 'ferramentas');",
+    "ordem": true,
+    "vazio": {
+      "pt": "A tabela ferramentas não apareceu. Confira o nome e se o comando terminou sem erro.",
+      "en": "The ferramentas table didn't show up. Check the name and whether the command finished without errors."
+    },
+    "gabarito": "CREATE TABLE ferramentas (id INTEGER PRIMARY KEY, nome TEXT NOT NULL UNIQUE, setor_id INTEGER REFERENCES setores(id));",
+    "pistas": [
+      {
+        "pt": "Que três regras a coluna nome e a coluna setor_id pedem?",
+        "en": "Which three rules do the nome and setor_id columns need?"
+      },
+      {
+        "pt": "nome TEXT NOT NULL UNIQUE e setor_id INTEGER REFERENCES setores(id).",
+        "en": "nome TEXT NOT NULL UNIQUE and setor_id INTEGER REFERENCES setores(id)."
+      },
+      {
+        "pt": "CREATE TABLE ferramentas (id INTEGER PRIMARY KEY, nome TEXT NOT NULL UNIQUE, setor_id INTEGER REFERENCES setores(id));",
+        "en": "CREATE TABLE ferramentas (id INTEGER PRIMARY KEY, nome TEXT NOT NULL UNIQUE, setor_id INTEGER REFERENCES setores(id));"
+      }
+    ],
+    "concluir": {
+      "pt": "A câmara nova já nasce com as regras: nome obrigatório e único, e setor que existe.",
+      "en": "The new chamber is born with its rules: required, unique name and a sector that exists."
+    }
+  }
+}

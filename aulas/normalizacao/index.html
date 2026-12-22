@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/missoes/arquivo-repetido.json. Não edite à mão. -->
+<title>Normalização de banco de dados: aula grátis · Mole.sql</title>
+<meta name="description" content="Veja a anomalia de atualização num arquivo com dados repetidos, separe clientes de pedidos e ligue as tabelas com uma chave estrangeira.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/normalizacao/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Normalização de banco de dados: aula grátis · Mole.sql">
+<meta property="og:description" content="Veja a anomalia de atualização num arquivo com dados repetidos, separe clientes de pedidos e ligue as tabelas com uma chave estrangeira.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/normalizacao/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Normalização de banco de dados: aula grátis",
+  "description": "Veja a anomalia de atualização num arquivo com dados repetidos, separe clientes de pedidos e ligue as tabelas com uma chave estrangeira.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/normalizacao/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Iniciante",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Normalização de banco de dados: aula grátis",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <span data-pt="Laboratório 6" data-en="Lab 6">Laboratório 6</span>: <span data-pt="A planta do banco" data-en="The database blueprint">A planta do banco</span></nav>
+  <h1 data-pt="Normalização de banco de dados: aula grátis" data-en="Database normalisation: free lesson">Normalização de banco de dados: aula grátis</h1>
+  <p class="lead" data-pt="Veja a anomalia de atualização num arquivo com dados repetidos, separe clientes de pedidos e ligue as tabelas com uma chave estrangeira." data-en="See the update anomaly in an archive with repeated data, split customers from orders and link the tables with a foreign key.">Veja a anomalia de atualização num arquivo com dados repetidos, separe clientes de pedidos e ligue as tabelas com uma chave estrangeira.</p>
+  <p class="cta"><a class="botao" href="../../#/licao/arquivo-repetido">▶ <span data-pt="Jogar a missão “O arquivo repetido”" data-en="Play the mission “The repeated archive”">Jogar a missão “O arquivo repetido”</span></a></p>
+  <p class="nota"><span data-pt="Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador." data-en="Free, nothing to install and no account: the database runs in your browser.">Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador.</span></p>
+
+  <section aria-labelledby="t-ideia">
+    <h2 id="t-ideia"><span data-pt="A ideia" data-en="The idea">A ideia</span></h2>
+    <p><span data-pt="Normalizar é guardar cada fato num lugar só. Se o endereço de um cliente aparece em vários pedidos, mudar o endereço exige mexer em várias linhas, e basta esquecer uma para o arquivo se contradizer (anomalia de atualização). A saída é separar as entidades: uma tabela clientes, com cada cliente uma vez, e pedidos apontando para ela por uma chave estrangeira." data-en="Normalising means storing each fact in one place. If a customer&#39;s address appears in several orders, changing it means editing several rows, and missing one is enough for the archive to contradict itself (an update anomaly). The fix is to separate the entities: a clientes table, with each customer once, and pedidos pointing to it through a foreign key.">Normalizar é guardar cada fato num lugar só. Se o endereço de um cliente aparece em vários pedidos, mudar o endereço exige mexer em várias linhas, e basta esquecer uma para o arquivo se contradizer (anomalia de atualização). A saída é separar as entidades: uma tabela clientes, com cada cliente uma vez, e pedidos apontando para ela por uma chave estrangeira.</span></p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>SELECT DISTINCT cliente_nome, cliente_endereco FROM pedidos_antigos;</code></pre>
+    <p><span data-pt="DISTINCT mostra cada combinação uma vez. Se cada cliente tivesse um endereço só, veríamos uma linha por cliente." data-en="DISTINCT shows each combination once. If each customer had a single address, we&#39;d see one row per customer.">DISTINCT mostra cada combinação uma vez. Se cada cliente tivesse um endereço só, veríamos uma linha por cliente.</span></p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica na missão" data-en="What you practise in the mission">O que você pratica na missão</span></h2>
+    <p><span data-pt="Um arquivo antigo guarda nome e endereço do cliente em cada pedido. O Tito mudou de casa uma vez e ninguém sabe mais qual endereço é o certo. Mole quer reorganizar o arquivo para isso não acontecer de novo." data-en="An old archive stores the customer&#39;s name and address in every order. Tito moved house once and now nobody knows which address is right. Mole wants to reorganise the archive so it can&#39;t happen again.">Um arquivo antigo guarda nome e endereço do cliente em cada pedido. O Tito mudou de casa uma vez e ninguém sabe mais qual endereço é o certo. Mole quer reorganizar o arquivo para isso não acontecer de novo.</span></p>
+    <ol class="etapas">
+        <li><b data-pt="Etapa 1" data-en="Step 1">Etapa 1</b> <span data-pt="Liste cada combinação diferente de nome e endereço de cliente." data-en="List each different combination of customer name and address.">Liste cada combinação diferente de nome e endereço de cliente.</span></li>
+        <li><b data-pt="Etapa 2" data-en="Step 2">Etapa 2</b> <span data-pt="Ao separar clientes de pedidos, onde fica a ligação entre eles?" data-en="When you split customers from orders, where does the link between them go?">Ao separar clientes de pedidos, onde fica a ligação entre eles?</span></li>
+        <li><b data-pt="Etapa 3" data-en="Step 3">Etapa 3</b> <span data-pt="Crie a tabela clientes com: id (INTEGER, chave primária), nome (TEXT, obrigatório) e endereco (TEXT)." data-en="Create the clientes table with: id (INTEGER, primary key), nome (TEXT, required) and endereco (TEXT).">Crie a tabela clientes com: id (INTEGER, chave primária), nome (TEXT, obrigatório) e endereco (TEXT).</span></li>
+        <li><b data-pt="Transferência" data-en="Transfer">Transferência</b> <span data-pt="O arquivo foi reorganizado em clientes e pedidos. Remonte a lista antiga: item, valor e nome do cliente de cada pedido." data-en="The archive was reorganised into clientes and pedidos. Rebuild the old list: item, value and customer name for each order.">O arquivo foi reorganizado em clientes e pedidos. Remonte a lista antiga: item, valor e nome do cliente de cada pedido.</span></li>
+    </ol>
+    <p><span data-pt="Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português." data-en="Every query is checked by its result: any solution that returns the right rows counts. Before running, you predict how many rows will come back; hints come in three steps and every error is explained.">Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas da missão" data-en="Tables in this mission">Tabelas da missão</span></h2>
+    <ul>
+        <li><code>pedidos_antigos</code>: <span data-pt="o arquivo antigo, com nome e endereço repetidos em cada pedido" data-en="the old archive, with name and address repeated in every order">o arquivo antigo, com nome e endereço repetidos em cada pedido</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/licao/arquivo-repetido">▶ <span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../funcoes-de-janela/">← <span data-pt="Funções de janela em SQL (ROW_NUMBER, RANK)" data-en="Window functions in SQL (ROW_NUMBER, RANK)">Funções de janela em SQL (ROW_NUMBER, RANK)</span></a>
+    <a href="../restricoes-e-chaves/"><span data-pt="Restrições em SQL: UNIQUE, CHECK e FOREIGN KEY" data-en="SQL constraints: UNIQUE, CHECK and FOREIGN KEY">Restrições em SQL: UNIQUE, CHECK e FOREIGN KEY</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=1"></script>
+</body>
+</html>

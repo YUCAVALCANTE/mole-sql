@@ -552,6 +552,9 @@ a.ficha:hover { transform: translateY(-2px) rotate(0) !important; }
 .camara.soterrada .camara-forma > :not(.rochas) { position: relative; z-index: 1; }
 .camara.soterrada .camara-forma > .camara-prof { position: absolute; }
 .camara.soterrada .camara-n { color: #c9b28f; }
+/* a última câmara é o projeto final: estrela no lugar do número e moldura dourada */
+.camara.projeto .camara-forma { border-style: double; border-width: 4px; }
+.camara.projeto .camara-n { font-size: 1.4rem; }
 .selo-breve { margin: 0; }
 .mapa-mole { position: absolute; left: 4px; top: -58px; width: 120px; z-index: 3; pointer-events: none; }
 .camara.dir .mapa-mole { left: auto; right: 4px; }

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/missoes/operacao-interrompida.json. Não edite à mão. -->
+<title>Transações em SQL: BEGIN, COMMIT e ROLLBACK · Mole.sql</title>
+<meta name="description" content="Transfira unidades entre depósitos numa transação, simule uma interrupção e desfaça tudo com ROLLBACK. Atomicidade na prática.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/transacoes-commit-rollback/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Transações em SQL: BEGIN, COMMIT e ROLLBACK · Mole.sql">
+<meta property="og:description" content="Transfira unidades entre depósitos numa transação, simule uma interrupção e desfaça tudo com ROLLBACK. Atomicidade na prática.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/transacoes-commit-rollback/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Transações em SQL: BEGIN, COMMIT e ROLLBACK",
+  "description": "Transfira unidades entre depósitos numa transação, simule uma interrupção e desfaça tudo com ROLLBACK. Atomicidade na prática.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/transacoes-commit-rollback/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Iniciante",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Transações",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <span data-pt="Laboratório 7" data-en="Lab 7">Laboratório 7</span>: <span data-pt="Integridade e transações" data-en="Integrity and transactions">Integridade e transações</span></nav>
+  <h1 data-pt="Transações em SQL: BEGIN, COMMIT e ROLLBACK" data-en="SQL transactions: BEGIN, COMMIT and ROLLBACK">Transações em SQL: BEGIN, COMMIT e ROLLBACK</h1>
+  <p class="lead" data-pt="Transfira unidades entre depósitos numa transação, simule uma interrupção e desfaça tudo com ROLLBACK. Atomicidade na prática." data-en="Move units between storerooms in a transaction, simulate an interruption and undo it all with ROLLBACK. Atomicity in practice.">Transfira unidades entre depósitos numa transação, simule uma interrupção e desfaça tudo com ROLLBACK. Atomicidade na prática.</p>
+  <p class="cta"><a class="botao" href="../../#/licao/operacao-interrompida">▶ <span data-pt="Jogar a missão “A operação interrompida”" data-en="Play the mission “The interrupted operation”">Jogar a missão “A operação interrompida”</span></a></p>
+  <p class="nota"><span data-pt="Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador." data-en="Free, nothing to install and no account: the database runs in your browser.">Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador.</span></p>
+
+  <section aria-labelledby="t-ideia">
+    <h2 id="t-ideia"><span data-pt="A ideia" data-en="The idea">A ideia</span></h2>
+    <p><span data-pt="Uma transação junta vários comandos num bloco só: ou tudo vale, ou nada vale (atomicidade, o A de ACID). BEGIN abre o bloco; COMMIT confirma tudo; ROLLBACK desfaz tudo desde o BEGIN. Enquanto a transação está aberta, as mudanças ainda não foram confirmadas, e qualquer interrupção pode ser revertida sem deixar saldo pela metade." data-en="A transaction groups several commands into a single block: either all of it counts, or none of it does (atomicity, the A in ACID). BEGIN opens the block; COMMIT confirms everything; ROLLBACK undoes everything since BEGIN. While the transaction is open, the changes aren&#39;t confirmed yet, and any interruption can be reverted without leaving a half-done balance.">Uma transação junta vários comandos num bloco só: ou tudo vale, ou nada vale (atomicidade, o A de ACID). BEGIN abre o bloco; COMMIT confirma tudo; ROLLBACK desfaz tudo desde o BEGIN. Enquanto a transação está aberta, as mudanças ainda não foram confirmadas, e qualquer interrupção pode ser revertida sem deixar saldo pela metade.</span></p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>BEGIN;
+UPDATE depositos SET saldo = saldo - 5 WHERE nome = &#39;Leste&#39;;
+ROLLBACK;
+SELECT nome, saldo FROM depositos;</code></pre>
+    <p><span data-pt="O UPDATE rodou, mas o ROLLBACK desfez: o Leste continua com 30. Foi como se nada tivesse acontecido." data-en="The UPDATE ran, but ROLLBACK undid it: Leste still has 30. It&#39;s as if nothing happened.">O UPDATE rodou, mas o ROLLBACK desfez: o Leste continua com 30. Foi como se nada tivesse acontecido.</span></p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica na missão" data-en="What you practise in the mission">O que você pratica na missão</span></h2>
+    <p><span data-pt="Dez unidades precisam ir do depósito Norte para o Sul. São dois passos: tirar de um e pôr no outro. Flint teme o pior: e se algo cair bem no meio?" data-en="Ten units must go from the Norte storeroom to Sul. It takes two steps: take from one and add to the other. Flint fears the worst: what if something fails right in the middle?">Dez unidades precisam ir do depósito Norte para o Sul. São dois passos: tirar de um e pôr no outro. Flint teme o pior: e se algo cair bem no meio?</span></p>
+    <ol class="etapas">
+        <li><b data-pt="Etapa 1" data-en="Step 1">Etapa 1</b> <span data-pt="O que significa dizer que a transferência deve ser atômica?" data-en="What does it mean to say the transfer must be atomic?">O que significa dizer que a transferência deve ser atômica?</span></li>
+        <li><b data-pt="Etapa 2" data-en="Step 2">Etapa 2</b> <span data-pt="Faça a transferência de 10 unidades do Norte para o Sul dentro de uma transação: abra, atualize os dois depósitos e confirme." data-en="Transfer 10 units from Norte to Sul inside a transaction: open it, update both storerooms and confirm.">Faça a transferência de 10 unidades do Norte para o Sul dentro de uma transação: abra, atualize os dois depósitos e confirme.</span></li>
+        <li><b data-pt="Etapa 3" data-en="Step 3">Etapa 3</b> <span data-pt="Teste o limite: tente tirar 50 unidades do Leste, que só tem 30." data-en="Test the limit: try to take 50 units from Leste, which only has 30.">Teste o limite: tente tirar 50 unidades do Leste, que só tem 30.</span></li>
+        <li><b data-pt="Etapa 4" data-en="Step 4">Etapa 4</b> <span data-pt="Imagine a transferência dentro de BEGIN: tirou do Norte, e ao pôr no Sul deu erro. O que fazer para o acervo ficar coerente?" data-en="Picture the transfer inside BEGIN: it took from Norte, and adding to Sul failed. What do you do to keep the archive consistent?">Imagine a transferência dentro de BEGIN: tirou do Norte, e ao pôr no Sul deu erro. O que fazer para o acervo ficar coerente?</span></li>
+        <li><b data-pt="Transferência" data-en="Transfer">Transferência</b> <span data-pt="Aconteceu: uma transferência de 10 do Norte para o Sul foi interrompida. O Norte já perdeu 10, o Sul não recebeu nada e a transação continua aberta. Deixe o acervo coerente, confirmando a transferência completa ou desfazendo tudo. O total precisa voltar a 95." data-en="It happened: a transfer of 10 from Norte to Sul was interrupted. Norte has already lost 10, Sul got nothing and the transaction is still open. Make the archive consistent, either by completing the transfer or by undoing everything. The total must be back to 95.">Aconteceu: uma transferência de 10 do Norte para o Sul foi interrompida. O Norte já perdeu 10, o Sul não recebeu nada e a transação continua aberta. Deixe o acervo coerente, confirmando a transferência completa ou desfazendo tudo. O total precisa voltar a 95.</span></li>
+    </ol>
+    <p><span data-pt="Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português." data-en="Every query is checked by its result: any solution that returns the right rows counts. Before running, you predict how many rows will come back; hints come in three steps and every error is explained.">Cada consulta é corrigida pelo resultado: vale qualquer solução que traga as linhas certas. Antes de rodar, você prevê quantas linhas vão voltar; as pistas vêm em três degraus e cada erro é explicado em português.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas da missão" data-en="Tables in this mission">Tabelas da missão</span></h2>
+    <ul>
+        <li><code>depositos</code>: <span data-pt="os depósitos e quantas unidades cada um guarda; o saldo nunca pode ser negativo" data-en="the storerooms and how many units each holds; the balance can never be negative">os depósitos e quantas unidades cada um guarda; o saldo nunca pode ser negativo</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/licao/operacao-interrompida">▶ <span data-pt="Jogar agora" data-en="Play now">Jogar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../restricoes-e-chaves/">← <span data-pt="Restrições em SQL: UNIQUE, CHECK e FOREIGN KEY" data-en="SQL constraints: UNIQUE, CHECK and FOREIGN KEY">Restrições em SQL: UNIQUE, CHECK e FOREIGN KEY</span></a>
+    <a href="../acid-e-concorrencia/"><span data-pt="ACID e concorrência em SQL: aula grátis" data-en="ACID and concurrency in SQL: free lesson">ACID e concorrência em SQL: aula grátis</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=1"></script>
+</body>
+</html>
