@@ -26,13 +26,19 @@ export class Banco {
     const id = ++this.seq;
     return new Promise((ok, falha) => {
       const t = setTimeout(() => {
-        this.esperando.delete(id);
-        this.w.terminate(); this.w = null;
-        falha(new Error('tempo'));
+        // passou do tempo: encerra o worker e avisa todos os pedidos que estavam com ele,
+        // para nenhum ficar esperando uma resposta que não vem mais
+        this.w?.terminate(); this.w = null;
+        this.#falharTodos(new Error('tempo'));
       }, LIMITE_MS);
       this.esperando.set(id, { ok, falha, t });
       this.w.postMessage({ id, ...msg });
     });
+  }
+
+  #falharTodos(erro) {
+    for (const p of this.esperando.values()) { clearTimeout(p.t); p.falha(erro); }
+    this.esperando.clear();
   }
 
   // Abre um banco novo com o esquema da missão (tabelas e dados).
@@ -83,5 +89,5 @@ export class Banco {
     return tabelas;
   }
 
-  encerrar() { this.w?.terminate(); this.w = null; }
+  encerrar() { this.w?.terminate(); this.w = null; this.#falharTodos(new Error('encerrado')); }
 }

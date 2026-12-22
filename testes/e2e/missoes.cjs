@@ -13,6 +13,9 @@ const FOTOS = process.env.FOTOS;
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1366, height: 900 }, locale: 'pt-BR' });
   const erros = [];
+  let onde = '';
+  // se travar, diz onde parou e o que o navegador reclamou até ali
+  global.diag = () => ({ onde, erros });
   p.on('pageerror', e => erros.push(e.message));
   p.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
   const foto = async n => { if (FOTOS) await p.screenshot({ path: path.join(FOTOS, n + '.png'), fullPage: true }); };
@@ -36,6 +39,7 @@ const FOTOS = process.env.FOTOS;
     for (const [i, et] of etapas.entries()) {
       // espera a etapa nova entrar na tela, para não mexer na anterior
       await p.waitForSelector(`.passos li:nth-child(${i + 1})[aria-current="step"]`);
+      onde = `${id}, etapa ${i + 1} (${et.tipo})`;
       if (et.tipo === 'escolha') {
         const erradaIdx = et.opcoes.findIndex(o => !o.ok);
         await p.locator('.opcao').nth(erradaIdx).click();
@@ -72,4 +76,4 @@ const FOTOS = process.env.FOTOS;
   await foto('06-toca-de-volta');
   if (erros.length) { console.error('erros no console:\n' + erros.join('\n')); process.exit(1); }
   await b.close();
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(e => { console.error(e); const d = global.diag?.(); if (d) console.error('parou em:', d.onde, '\nerros no console:', d.erros.join('\n') || 'nenhum'); process.exit(1); });

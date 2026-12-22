@@ -108,6 +108,9 @@ export function mostrarLicao(C, id, raiz, { aoComecar, aoVoltar }) {
 }
 
 // ---------- missão ----------
+// Frase da comemoração ao fechar uma câmara (ou ao entregar o projeto final).
+const celebra = m => m.projeto ? L('Projeto final entregue!', 'Final project delivered!') : L(`Câmara ${String(m.numero).padStart(2, '0')} escavada!`, `Chamber ${String(m.numero).padStart(2, '0')} dug out!`);
+
 export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
   const def = C.missoes[id];
   const etapas = [...def.etapas, { ...def.transferencia, transferencia: true }];
@@ -128,7 +131,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
   limpar(raiz).append(h('div', { class: 'foco missao' },
     cabecaFoco(progresso, { aoSair: () => encerrar() }),
     h('header', { class: 'missao-topo' },
-      h('p', { class: 'sobre' }, mundo ? L(`Câmara ${String(mundo.numero).padStart(2, '0')} · ${tx(mundo.nome)}`, `Chamber ${String(mundo.numero).padStart(2, '0')} · ${tx(mundo.nome)}`) : ''),
+      h('p', { class: 'sobre' }, mundo ? `${rotuloCamara(mundo)} · ${tx(mundo.nome)}` : ''),
       h('h1', { tabindex: '-1' }, tx(def.titulo))),
     h('div', { class: 'missao-grade' }, area, painel),
     barra));
@@ -232,7 +235,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
       if (vazio(sql)) { limpar(ret).append(retorno('info', t('aviso'), t('vazioSql'))); editor.focus(); return; }
       if (et.previsao && previsto == null) { limpar(ret).append(retorno('info', t('previsao'), t('previsaoPede'))); blocoPrev.querySelector('input').focus(); return; }
       executar.disabled = true; executar.lastChild.textContent = t('executando');
-      try { await avaliar(sql); } finally { executar.disabled = false; executar.lastChild.textContent = t('executar'); }
+      try { await avaliar(sql); } catch { limpar(ret).append(retorno('nao', t('nao'), t('erroBanco'))); } finally { executar.disabled = false; executar.lastChild.textContent = t('executar'); }
     }
 
     async function esperado(sqlVerif) {
@@ -325,7 +328,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
     limpar(area).append(h('div', { class: `resultado ${fimDeMundo ? 'fim-de-mundo' : ''}` },
       fimDeMundo
         ? h('div', { class: 'festa' }, h('div', { class: 'festa-cena', 'aria-hidden': 'true' }, moleFesta, h('span', { class: 'confete' }, ...Array.from({ length: 14 }, () => h('i')))),
-            h('div', {}, h('p', { class: 'sobre' }, L(`Câmara ${String(mundo.numero).padStart(2, '0')} escavada!`, `Chamber ${String(mundo.numero).padStart(2, '0')} dug out!`)),
+            h('div', {}, h('p', { class: 'sobre' }, celebra(mundo)),
               mundo.aprendeu ? h('p', { class: 'festa-aprendeu' }, h('b', {}, L('Você aprendeu: ', 'You learned: ')), tx(mundo.aprendeu)) : null))
         : h('div', { class: 'festa festa-pequena', 'aria-hidden': 'true' }, moleFesta),
       h('h2', { tabindex: '-1' }, t('resultadoTitulo')),
@@ -340,7 +343,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
       h('button', { class: 'btn alt', type: 'button', onclick: () => { encerrar(); aoTerminar(); } }, t('voltarMapa')),
       h('button', { class: 'btn alt', type: 'button', onclick: async () => { passo = 0; await banco.abrir(esquemaCompleto(def, false)); await recarregarPainel(); mostrar(0); } }, t('jogarDeNovo')));
     area.querySelector('h2').focus();
-    anunciar(fimDeMundo ? L(`Câmara ${mundo.numero} escavada! ${t('resultadoTitulo')}`, `Chamber ${mundo.numero} dug out! ${t('resultadoTitulo')}`) : t('resultadoTitulo'));
+    anunciar(fimDeMundo ? `${celebra(mundo)} ${t('resultadoTitulo')}` : t('resultadoTitulo'));
     som(fimDeMundo ? 'fim' : 'conquista');
     setTimeout(() => reagir(moleFesta, 'comemora'), 100);
   }
