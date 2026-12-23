@@ -36,7 +36,7 @@ const telas = [
 (async () => {
   const b = await chromium.launch();
   let graves = 0;
-  const MODOS = [['computador', { viewport: { width: 1280, height: 900 } }], ['celular', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }], ['320 px', { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }]];
+  const MODOS = [['computador', { viewport: { width: 1280, height: 900 } }], ['celular', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }], ['320 px', { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }]].filter(([m]) => !process.env.MODO || m === process.env.MODO); // MODO=celular roda só um tamanho
   for (const [modo, opts] of MODOS) for (const tela of telas) {
     const ctx = await b.newContext({ ...opts, locale: 'pt-BR', reducedMotion: 'reduce', bypassCSP: true });
     const p = await ctx.newPage();
@@ -45,10 +45,32 @@ const telas = [
     await p.waitForSelector(tela.espera);
     await p.waitForTimeout(700);
     await p.addScriptTag({ content: AXE });
-    const r = await p.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }));
+    // O topo e a barra presos na tela passam por cima do conteúdo enquanto a página rola: para medir alvo e contraste, ficam no lugar deles.
+    const r = await p.evaluate(async () => {
+      const presas = [...document.querySelectorAll('body *')].filter(e => ['sticky', 'fixed'].includes(getComputedStyle(e).position));
+      presas.forEach(e => { e.style.position = 'static'; });
+      const res = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } });
+      presas.forEach(e => { e.style.position = ''; });
+      return res;
+    });
     const v = r.violations;
     const sobra = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (sobra > 0) v.push({ impact: 'serious', id: 'rolagem-horizontal', help: `a página rola ${sobra}px para o lado`, nodes: [] });
+    // Foco à vista (WCAG 2.4.11): o que recebe foco não pode ficar atrás do topo nem do botão preso embaixo.
+    const cobertos = await p.evaluate(() => {
+      const presas = [...document.querySelectorAll('body *')].filter(e => ['sticky', 'fixed'].includes(getComputedStyle(e).position) && getComputedStyle(e).pointerEvents !== 'none' && e.getBoundingClientRect().height > 0);
+      const out = [];
+      document.documentElement.style.scrollBehavior = 'auto';
+      for (const e of document.querySelectorAll('main a[href], main button, main input, main select, main textarea, main summary, main [tabindex="0"]')) {
+        if (e.disabled || !e.getClientRects().length) continue;
+        e.focus();
+        if (document.activeElement !== e) continue;
+        const q = e.getBoundingClientRect(), m = q.top + q.height / 2, x = q.left + q.width / 2;
+        if (presas.some(b => { const k = b.getBoundingClientRect(); return !b.contains(e) && !e.contains(b) && m > k.top && m < k.bottom && x > k.left && x < k.right; })) out.push((e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 30));
+      }
+      return out;
+    });
+    if (cobertos.length) v.push({ impact: 'serious', id: 'foco-coberto', help: cobertos.join(' | '), nodes: [] });
     const peq = await p.evaluate(() => [...document.querySelectorAll('button,a,summary,input,select,[role=button],[role=tab]')].filter(e => { const q = e.getBoundingClientRect(); return q.width > 0 && getComputedStyle(e).visibility !== 'hidden' && (q.width < 24 || q.height < 24) && !e.closest('p, li, td, dd, figcaption') && !(e.tagName === 'INPUT' && e.closest('label')); }).map(e => (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 30)));
     if (peq.length) v.push({ impact: 'serious', id: 'alvo-menor-que-24px', help: peq.join(' | '), nodes: [] });
     graves += v.length;

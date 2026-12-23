@@ -1,7 +1,7 @@
 // Mole.sql: a lição "Antes de começar" e o fluxo de uma missão
 // (contexto → etapas → transferência → resultado), com o painel das câmaras ao lado.
 import { t, tx, L } from './i18n.js';
-import { h, anunciar, limpar, fala, tabela, contaLinhas, retorno, escolha, codigo } from './ui.js';
+import { h, icone, anunciar, limpar, fala, tabela, contaLinhas, retorno, escolha, codigo } from './ui.js';
 import * as E from './estado.js';
 import { Banco } from './banco.js';
 import { ev } from './metricas.js';
@@ -88,11 +88,12 @@ export function mostrarLicao(C, id, raiz, { aoComecar, aoVoltar }) {
   limpar(raiz).append(h('article', { class: 'foco licao' },
     cabecaFoco(0.05, { aoSair: () => banco?.encerrar() }),
     h('div', { class: 'foco-palco envelope-estreito' },
-    h('p', { class: 'sobre' }, m ? `${rotuloCamara(m)} · ${tx(m.nome)} · ` : '', t('licaoTitulo')),
-    h('h1', { tabindex: '-1' }, tx(def.titulo)),
+    h('header', { class: 'licao-cab' },
+      h('p', { class: 'sobre' }, m ? `${rotuloCamara(m)} · ${tx(m.nome)} · ` : '', t('licaoTitulo')),
+      h('h1', { tabindex: '-1' }, tx(def.titulo))),
     h('section', { class: 'cartao' }, h('h2', {}, t('licaoIdeia')), fala(def.quem, h('p', {}, tx(L0.ideia)))),
     h('section', { class: 'cartao' }, h('h2', {}, t('exemploResolvido')), codigo(L0.exemplo.sql),
-      h('button', { class: 'btn alt', type: 'button', onclick: e => rodar(e.currentTarget) }, '▶ ', t('executarExemplo')), saida,
+      h('button', { class: 'btn alt', type: 'button', onclick: e => rodar(e.currentTarget) }, icone('seguir'), t('executarExemplo')), saida,
       h('p', {}, tx(L0.exemplo.explicacao))),
     h('section', { class: 'cartao' }, h('h2', {}, t('confira')), h('p', {}, tx(L0.confira.pergunta)),
       escolha(L0.confira.opcoes, (o, i, b) => {
@@ -229,7 +230,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
     const editor = h('textarea', { id: `sql-${i}`, class: 'editor', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', rows: '5',
       placeholder: 'SELECT …', 'aria-describedby': `atalho-${i}` });
     const evid = h('div', { class: 'evidencias', 'aria-live': 'polite' });
-    const executar = h('button', { class: 'btn primario grande', type: 'button' }, '▶ ', t('executar'));
+    const executar = h('button', { class: 'btn primario grande', type: 'button' }, icone('seguir'), t('executar'));
     const restaurar = h('button', { class: 'btn alt mini', type: 'button', onclick: async () => {
       await banco.restaurar(); await recarregarPainel(); limpar(ret).append(retorno('info', t('aviso'), t('restaurado'))); anunciar(t('restaurado'));
     } }, '↺ ', t('restaurar'));

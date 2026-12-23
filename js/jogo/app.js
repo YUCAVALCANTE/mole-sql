@@ -1,7 +1,7 @@
 // Mole.sql: entrada do jogo. Carrega o conteúdo, aplica os ajustes e troca de tela pelo endereço:
 // #/ (a toca), #/mapa, #/diagnostico, #/revisao, #/certificado, #/licao/<missao>, #/missao/<missao>.
 import { t, tx, L, setLang, getLang } from './i18n.js';
-import { h, anunciar, limpar, retrato, svgUso, escolha, retorno } from './ui.js';
+import { h, anunciar, limpar, retrato, svgUso, icone, escolha, retorno } from './ui.js';
 import * as E from './estado.js';
 import { mostrarLicao, abrirMissao } from './motor.js';
 import { nivel } from './logica.js';
@@ -11,7 +11,7 @@ import { iniciarConta, botaoConta } from './conta.js';
 import { iniciarMetricas } from './metricas.js';
 import { telaCertificado, cursoCompleto } from './certificado.js';
 import { toupeiraSVG, lumaSVG, flintSVG, reagir, prepararPersonagem, olhosSeguemPonteiro } from './mascote.js';
-import { cenaToca, desenharTunel, rochas, posicionarAtores } from './cena.js';
+import { cenaToca, desenharTunel, posicionarAtores } from './cena.js';
 import { som } from './som.js';
 import { botaoSom, voltarCF, cabecaFoco, atualizarBarra } from './foco.js';
 import { xpTotal, nivelJornada, sequencia, mundoDe, mundoFeito, desbloqueada, proximaMissao, temProgresso, rotuloCamara, numeroCamara } from './jornada.js';
@@ -63,13 +63,13 @@ function montarTopo() {
   const topo = document.getElementById('topo');
   limpar(topo).append(h('div', { class: 'envelope topo-linha' },
     voltarCF(),
-    h('a', { class: 'marca', href: '#/' }, svgUso('toupeira', '0 0 240 170', 'marca-icone'), h('span', {}, 'Mole', h('b', {}, '.sql'))),
+    h('a', { class: 'marca', href: '#/' }, svgUso('toupeira-rosto', '0 0 124 124', 'marca-icone'), h('span', {}, 'Mole', h('b', {}, '.sql'))),
     h('nav', { class: 'menu', 'aria-label': L('Jogo', 'Game') },
       h('a', { href: '#/' }, L('Toca', 'Burrow')), h('a', { href: '#/mapa' }, L('Mapa', 'Map')), h('a', { href: '#/revisao' }, L('Revisão', 'Review'))),
     h('div', { class: 'controles' },
       botaoConta(),
       botaoSom(),
-      h('button', { class: 'botao-icone', type: 'button', onclick: abrirAjustes }, '⚙ ', h('span', { class: 'rot-ajustes' }, t('ajustes'))),
+      h('button', { class: 'botao-icone', type: 'button', 'aria-label': t('ajustes'), onclick: abrirAjustes }, icone('ajustes'), ' ', h('span', { class: 'rot-ajustes' }, t('ajustes'))),
       h('div', { class: 'idioma', role: 'group', 'aria-label': 'Idioma / Language' },
         ['pt', 'en'].map(l => h('button', { type: 'button', 'aria-pressed': String(getLang() === l), onclick: () => trocarIdioma(l) }, l.toUpperCase()))))));
   marcarMenu();
@@ -212,7 +212,7 @@ function fichaMissao(id) {
   const s = estadoMissao(id);
   const def = C.missoes[id];
   const conteudo = [retrato(def.quem),
-    h('span', { class: 'ficha-texto' }, h('b', {}, tx(def.titulo)), h('span', { class: 'ml-status' }, s.texto)),
+    h('span', { class: 'ficha-texto' }, h('b', {}, tx(def.titulo)), h('span', { class: 'ml-status' }, s.classe === 'trancada' ? icone('cadeado') : s.classe === 'concluida' ? icone('visto') : null, ' ', s.texto)),
     s.nv ? h('span', { class: 'ficha-selo', 'aria-hidden': 'true' }, [1, 2, 3].map(i => h('i', { class: i <= s.nv ? 'on' : '' }))) : null];
   if (s.classe === 'trancada') {
     const ant = C.missoes[C.ordem[C.ordem.indexOf(id) - 1]];
@@ -229,30 +229,25 @@ function telaMapa() {
   let indice = 0;
   const camara = m => {
     const lado = indice++ % 2 ? 'dir' : 'esq';
-    const prof = h('p', { class: 'camara-prof' }, `−${m.profundidade} m`);
-    if (!m.missoes.length) {
-      return h('li', { class: `camara soterrada ${lado}`, 'data-cavado': 'nao' },
-        h('div', { class: 'camara-forma' }, rochas(), prof,
-          h('h3', {}, h('span', { class: 'camara-n' }, dois(m.numero)), ' ', tx(m.nome)),
-          h('p', { class: 'camara-codigo', lang: 'en' }, m.codigo),
-          h('p', { class: 'camara-tema' }, tx(m.tema)),
-          h('p', { class: 'selo-breve' }, L('Em breve: ainda soterrada', 'Coming soon: still buried'))));
-    }
     const feita = mundoFeito(C, m);
     const aberta = m.missoes.some(id => desbloqueada(C, id));
     const atual = m.numero === mundoAtual;
     const classe = feita ? 'feita' : atual ? 'atual' : aberta ? 'aberta' : 'fechada';
     return h('li', { class: `camara ${classe} ${lado}${m.projeto ? ' projeto' : ''}`, 'data-cavado': aberta ? 'sim' : 'nao', id: `camara-${m.numero}` },
-      h('div', { class: 'camara-forma' },
-        atual ? h('span', { class: 'mapa-mole' }, prepararPersonagem(toupeiraSVG('cavando')), h('span', { class: 'terrinha', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))) : null,
-        prof,
-        h('h3', {}, h('span', { class: 'camara-n' }, numeroCamara(m)), m.projeto ? h('span', { class: 'visualmente-oculto' }, L('Projeto final: ', 'Final project: ')) : ' ', tx(m.nome),
-          feita ? h('span', { class: 'carimbo' }, L('Escavada', 'Dug out')) : null,
-          atual ? h('span', { class: 'visualmente-oculto' }, L(' (você está aqui)', ' (you are here)')) : null),
-        h('p', { class: 'camara-codigo', lang: 'en' }, m.codigo),
-        h('p', { class: 'camara-tema' }, tx(m.tema)),
-        h('ul', { class: 'fichas' }, m.missoes.map(id => h('li', {}, fichaMissao(id)))),
-        feita && m.aprendeu ? h('p', { class: 'camara-aprendeu' }, h('b', {}, L('Você aprendeu: ', 'You learned: ')), tx(m.aprendeu)) : null));
+      // a sala pintada: cada câmara é um cômodo que conta o assunto dela
+      h('div', { class: 'camara-forma', 'aria-hidden': 'true' },
+        h('img', { src: `img/toca/camara-${dois(m.numero)}.webp`, alt: '', width: 1080, height: 618, loading: indice > 2 ? 'lazy' : null, decoding: 'async' }),
+        atual ? h('span', { class: 'mapa-mole' }, prepararPersonagem(toupeiraSVG('cavando')), h('span', { class: 'terrinha' }, h('i'), h('i'), h('i'))) : null,
+        aberta ? null : h('span', { class: 'camara-trava' }, icone('cadeado'))),
+      h('div', { class: 'camara-lado' },
+        h('div', { class: 'placa' },
+          h('h3', {}, h('span', { class: 'camara-n' }, numeroCamara(m)), m.projeto ? h('span', { class: 'visualmente-oculto' }, L('Projeto final: ', 'Final project: ')) : ' ', tx(m.nome),
+            atual ? h('span', { class: 'visualmente-oculto' }, L(' (você está aqui)', ' (you are here)')) : null),
+          h('p', { class: 'camara-codigo' }, h('span', { lang: 'en' }, m.codigo), ` · −${m.profundidade} m`,
+            feita ? h('span', { class: 'carimbo' }, L('Escavada', 'Dug out')) : null),
+          h('p', { class: 'camara-tema' }, tx(m.tema)),
+          feita && m.aprendeu ? h('p', { class: 'camara-aprendeu' }, h('b', {}, L('Você aprendeu: ', 'You learned: ')), tx(m.aprendeu)) : null),
+        h('ul', { class: 'fichas' }, m.missoes.map(id => h('li', {}, fichaMissao(id))))));
   };
   const mapa = h('div', { class: 'toca-mapa' },
     h('svg', {}),
@@ -359,6 +354,9 @@ function rota() {
   const st = E.estado();
   document.title = t('titulo');
   document.body.classList.toggle('modo-foco', FOCO.has(tela));
+  // a sala da câmara aparece ao lado do título da lição e da missão
+  if ((tela === 'licao' || tela === 'missao') && C.missoes[id]) document.body.dataset.camara = dois(mundoDe(C, id).numero);
+  else delete document.body.dataset.camara;
   marcarMenu();
   if (tela === 'licao' && C.missoes[id]) {
     document.title = `${tx(C.missoes[id].titulo)} · Mole.sql`;

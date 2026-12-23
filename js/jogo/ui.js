@@ -34,6 +34,22 @@ export function svgUso(simbolo, viewBox, classe) {
   return s;
 }
 
+// Ícones a nanquim, no lugar de emoji (que muda de cara em cada aparelho)
+const ICONES = {
+  som: '<path d="M4 9.500l4.500-.5L13.500 5q.6 7 0 14.500L8.500 15.500 4 15z" fill="currentColor"/><path d="M16.500 9q2 3 0 6.500M19 6.500q3.500 5.500 0 11.500"/>',
+  mudo: '<path d="M4 9.500l4.500-.5L13.500 5q.6 7 0 14.500L8.500 15.500 4 15z" fill="currentColor"/><path d="M17 9.500l4.500 5.500M21.500 9.500L17 15"/>',
+  ajustes: '<path d="M4 7h16M4 12.500h16M4 18h16"/><circle cx="9" cy="7" r="2.600" fill="currentColor"/><circle cx="15.500" cy="12.500" r="2.600" fill="currentColor"/><circle cx="7.500" cy="18" r="2.600" fill="currentColor"/>',
+  seguir: '<path d="M7 4.500Q14 8 19.500 12 14 16.500 7 19.500 7.800 12 7 4.500z" fill="currentColor"/>',
+  cadeado: '<path d="M7.500 11V8.500q0-5 4.500-5t4.500 5V11"/><path d="M5 11q7-.8 14 0l-.5 9.500q-6.500.8-13 0z" fill="currentColor"/>',
+  visto: '<path d="M4.500 13l5 5.500Q13 10 20 5"/>',
+};
+export function icone(nome) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', `icone icone-${nome}`); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+  s.innerHTML = ICONES[nome];
+  return s;
+}
+
 // Retratos: o personagem vivo (respira, pisca, reage) dentro de um medalhão de terra.
 export const retrato = (quem, classe = '') => retratoVivo(quem, classe);
 export const nomeQuem = q => t(q === 'luma' ? 'quemLuma' : q === 'flint' ? 'quemFlint' : 'quemMole');

@@ -3,7 +3,7 @@
 // e os pedidos de consulta (rodados de novo num banco limpo, corrigidos pelo resultado).
 // Caixas de Leitner: acertar empurra a pergunta para mais longe (1, 3, 7, 16 e 35 dias); errar a traz de volta.
 import { t, tx, L } from './i18n.js';
-import { h, anunciar, limpar, fala, tabela, contaLinhas, retorno, escolha } from './ui.js';
+import { h, icone, anunciar, limpar, fala, tabela, contaLinhas, retorno, escolha } from './ui.js';
 import * as E from './estado.js';
 import { Banco } from './banco.js';
 import { compararResultados, traduzirErro, vazio } from './logica.js';
@@ -97,7 +97,7 @@ export function cartaoRevisao(C) {
     const n = Math.min(dev.length, POR_SESSAO);
     corpo = [h('p', {}, h('b', {}, L(`${n} ${n === 1 ? 'pergunta' : 'perguntas'} para hoje.`, `${n} ${n === 1 ? 'question' : 'questions'} for today.`)), ' ',
       L('Lembrar depois de alguns dias é o que faz o SQL ficar.', 'Remembering after a few days is what makes SQL stick.')),
-    h('a', { class: 'btn primario', href: '#/revisao' }, '▶ ', L('Começar a revisão', 'Start the review'))];
+    h('a', { class: 'btn primario', href: '#/revisao' }, icone('seguir'), L('Começar a revisão', 'Start the review'))];
   } else if (disp.length) {
     const em = proximaRevisaoEm(C);
     corpo = [h('p', {}, em > 0 ? L(`Nada vence hoje. A próxima pergunta volta em ${em} ${em === 1 ? 'dia' : 'dias'}.`, `Nothing is due today. The next question comes back in ${em} ${em === 1 ? 'day' : 'days'}.`) : L('Nada vence hoje.', 'Nothing is due today.')),
@@ -188,7 +188,7 @@ export function telaRevisao(C, raiz) {
     });
     const editor = h('textarea', { id: `rev-sql-${i}`, class: 'editor', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', rows: '5', placeholder: 'SELECT …', 'aria-describedby': `rev-atalho-${i}` });
     const evid = h('div', { class: 'evidencias', 'aria-live': 'polite' });
-    const executar = h('button', { class: 'btn primario', type: 'button' }, '▶ ', t('executar'));
+    const executar = h('button', { class: 'btn primario', type: 'button' }, icone('seguir'), t('executar'));
     const recarregar = () => desenharCamaras(painel, b0, it.def).catch(() => {});
 
     async function rodar() {
