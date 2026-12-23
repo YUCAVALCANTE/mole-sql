@@ -2,7 +2,7 @@
 // O topo do jogo some; fica só uma faixa com "< Code Fauna", o ✕ que volta ao mapa,
 // a barra de progresso e o botão de som. O botão principal da etapa fica preso embaixo.
 import { L } from './i18n.js';
-import { h } from './ui.js';
+import { h, icone } from './ui.js';
 import * as E from './estado.js';
 import { som } from './som.js';
 
@@ -12,7 +12,7 @@ export function botaoSom(classe = 'botao-icone som-botao') {
     const on = E.estado().ajustes.som !== false;
     b.setAttribute('aria-pressed', String(on));
     b.setAttribute('aria-label', L('Sons', 'Sounds'));
-    b.textContent = on ? '🔊' : '🔇';
+    b.replaceChildren(icone(on ? 'som' : 'mudo'));
   };
   b.addEventListener('click', () => {
     E.ajustar('som', E.estado().ajustes.som === false);
