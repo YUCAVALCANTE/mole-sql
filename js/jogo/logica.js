@@ -42,6 +42,20 @@ export function padraoEncontrado(sql, padroes = []) {
   return padroes.find(p => new RegExp(p.re, 'i').test(limpo)) || null;
 }
 
+// Acompanha as transações de quem joga. Começa com a transação aberta ou fechada e lê os comandos em ordem:
+// soltas = houve escrita fora de transação; blocos = transações confirmadas que escreveram algo.
+const ESCREVE = /^(insert|update|delete|replace|with)\b/i;
+export function lerTransacoes(sql, { aberta = false, escreveu = false } = {}) {
+  let soltas = false, blocos = 0;
+  for (const c of semComentarios(sql).split(';').map(x => x.trim()).filter(Boolean)) {
+    if (/^begin\b/i.test(c)) { aberta = true; escreveu = false; }
+    else if (/^(commit|end)\b/i.test(c)) { if (aberta && escreveu) blocos++; aberta = false; escreveu = false; }
+    else if (/^rollback\b(?!.*\bto\b)/i.test(c)) { aberta = false; escreveu = false; }
+    else if (ESCREVE.test(c)) { if (aberta) escreveu = true; else soltas = true; }
+  }
+  return { soltas, blocos, aberta, escreveu };
+}
+
 export const vazio = sql => !semComentarios(sql).replace(/[\s;]/g, '');
 
 // Mensagens do SQLite traduzidas e explicadas. Cada regra devolve { pt, en }.

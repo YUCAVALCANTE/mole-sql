@@ -24,8 +24,8 @@
   },
   "licao": {
     "ideia": {
-      "pt": "O projeto junta tudo da jornada. Um modelo relacional com chaves e restrições (mundos 03 e 07); um dicionário de dados que diz o que cada coluna significa; consultas com JOIN, GROUP BY, subconsultas e ordenação (mundos 02 a 06); integridade que o banco garante sozinho (mundo 08); e uma comparação honesta com outro modelo (mundo 10). Cada resultado precisa ser verificável: alguém deve poder rodar a mesma consulta e chegar ao mesmo número.",
-      "en": "The project brings the whole journey together. A relational model with keys and constraints (worlds 03 and 07); a data dictionary saying what each column means; queries with JOIN, GROUP BY, subqueries and ordering (worlds 02 to 06); integrity the database guarantees on its own (world 08); and an honest comparison with another model (world 10). Every result must be verifiable: anyone should be able to run the same query and get the same number."
+      "pt": "O projeto junta tudo da jornada. Um modelo relacional com chaves e restrições (mundos 02 e 07); um dicionário de dados que diz o que cada coluna significa; consultas com JOIN, GROUP BY, subconsultas e ordenação (mundos 03 a 06); integridade que o banco garante sozinho (mundo 08); e uma comparação honesta com outro modelo (mundo 10). Cada resultado precisa ser verificável: alguém deve poder rodar a mesma consulta e chegar ao mesmo número.",
+      "en": "The project brings the whole journey together. A relational model with keys and constraints (worlds 02 and 07); a data dictionary saying what each column means; queries with JOIN, GROUP BY, subqueries and ordering (worlds 03 to 06); integrity the database guarantees on its own (world 08); and an honest comparison with another model (world 10). Every result must be verifiable: anyone should be able to run the same query and get the same number."
     },
     "exemplo": {
       "sql": "SELECT h.nome, i.nome, e.dia FROM emprestimos e JOIN habitantes h ON h.id = e.habitante_id JOIN itens i ON i.id = e.item_id ORDER BY e.dia;",

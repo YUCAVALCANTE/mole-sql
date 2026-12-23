@@ -101,6 +101,7 @@ npm i --no-save sql.js@1.17.0 playwright
 node --test testes/logica.test.mjs testes/conteudo.test.mjs
 node testes/e2e/toca.cjs           # com o servidor rodando
 node testes/e2e/missoes.cjs
+node testes/e2e/transacoes.cjs
 ```
 
 ## Acessibilidade

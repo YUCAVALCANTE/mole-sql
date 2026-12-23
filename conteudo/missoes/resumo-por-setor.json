@@ -24,8 +24,8 @@
   },
   "licao": {
     "ideia": {
-      "pt": "GROUP BY junta as linhas que têm o mesmo valor numa coluna e devolve uma linha por grupo. As funções de agregação resumem cada grupo: COUNT(*) conta linhas, SUM soma, AVG tira a média, MIN e MAX acham os extremos. Toda coluna do SELECT que não está numa agregação precisa estar no GROUP BY.",
-      "en": "GROUP BY gathers the rows that share a value in a column and returns one row per group. Aggregate functions summarise each group: COUNT(*) counts rows, SUM adds, AVG averages, MIN and MAX find the extremes. Every column in the SELECT that isn't inside an aggregate must be in the GROUP BY."
+      "pt": "GROUP BY junta as linhas que têm o mesmo valor numa coluna e devolve uma linha por grupo. As funções de agregação resumem cada grupo: COUNT(*) conta linhas, SUM soma, AVG tira a média, MIN e MAX acham os extremos. Toda coluna do SELECT fora de uma agregação precisa estar no GROUP BY. Há uma exceção: ao agrupar pela chave primária (GROUP BY c.id), as outras colunas dessa tabela têm um valor só por grupo. PostgreSQL e MySQL aceitam essa forma; SQL Server e Oracle pedem todas as colunas. O SQLite não verifica: se a coluna variar dentro do grupo, ele mostra o valor de uma linha qualquer, sem avisar.",
+      "en": "GROUP BY gathers the rows that share a value in a column and returns one row per group. Aggregate functions summarise each group: COUNT(*) counts rows, SUM adds, AVG averages, MIN and MAX find the extremes. Every column in the SELECT outside an aggregate must be in the GROUP BY. There is one exception: when you group by the primary key (GROUP BY c.id), that table's other columns have a single value per group. PostgreSQL and MySQL accept that form; SQL Server and Oracle ask for every column. SQLite doesn't check: if the column varies within the group, it shows the value from an arbitrary row, with no warning."
     },
     "exemplo": {
       "sql": "SELECT setor, COUNT(*) FROM pedidos GROUP BY setor;",

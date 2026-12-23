@@ -2,13 +2,16 @@
 // Rodar fora da página garante que uma consulta pesada nunca trava a tela: passou do tempo, o worker
 // é encerrado e recriado com o banco da missão.
 
-import { semComentarios } from './logica.js';
+import { semComentarios, lerTransacoes } from './logica.js';
 
 const ARQ_WORKER = new URL('../vendor/sqljs/worker.sql-wasm.js', import.meta.url);
 const LIMITE_MS = 4000;
 
 export class Banco {
-  constructor() { this.w = null; this.seq = 0; this.esperando = new Map(); this.esquema = ''; this.sujo = false; }
+  constructor() { this.w = null; this.seq = 0; this.esperando = new Map(); this.esquema = ''; this.sujo = false; this.#zerarTransacoes(); }
+
+  // O que já foi feito com transações desde a última vez que o banco foi aberto.
+  #zerarTransacoes() { this.transacoes = { soltas: false, blocos: 0, escreveu: false }; }
 
   #iniciar() {
     this.w = new Worker(ARQ_WORKER);
@@ -43,12 +46,37 @@ export class Banco {
 
   // Abre um banco novo com o esquema da missão (tabelas e dados).
   async abrir(esquema) {
-    this.esquema = esquema; this.sujo = false;
+    this.esquema = esquema; this.sujo = false; this.#zerarTransacoes();
     await this.#pedir({ action: 'open' });
     if (esquema) await this.#pedir({ action: 'exec', sql: esquema });
   }
 
   async restaurar() { await this.abrir(this.esquema); }
+
+  // Há uma transação aberta? O SQLite recusa um BEGIN dentro de outro; se aceitar, desfaz na hora.
+  async transacaoAberta() {
+    try { await this.#pedir({ action: 'exec', sql: 'BEGIN' }); } catch (e) { return /within a transaction/i.test(e.message); }
+    await this.#pedir({ action: 'exec', sql: 'ROLLBACK' });
+    return false;
+  }
+
+  async #totalMudancas() {
+    const { results } = await this.#pedir({ action: 'exec', sql: 'SELECT total_changes()' });
+    return results[0].values[0][0];
+  }
+
+  // Executa o comando de uma etapa e anota se as escritas foram feitas dentro de uma transação.
+  async executarEtapa(sql) {
+    const aberta = await this.transacaoAberta(), antes = await this.#totalMudancas();
+    const tr = this.transacoes, lido = lerTransacoes(sql, { aberta, escreveu: tr.escreveu });
+    const r = await this.executar(sql);
+    if (r.erro === 'tempo') return r; // o banco foi reaberto do zero
+    const mudou = await this.#totalMudancas() > antes;
+    tr.soltas ||= lido.soltas && mudou;
+    if (r.ok) { tr.blocos += lido.blocos; tr.escreveu = lido.escreveu; }
+    else tr.escreveu = (tr.escreveu && aberta) || mudou;
+    return r;
+  }
 
   // Executa o que a pessoa escreveu. Devolve { ok, resultado, erro }.
   // resultado é o último conjunto de linhas devolvido (ou null quando nenhum comando devolve linhas).

@@ -160,8 +160,8 @@
           },
           "ok": true,
           "fb": {
-            "pt": "Isso. Com colunas e tipos, o banco recusaria; com documento, a regra é sua.",
-            "en": "Right. With columns and types the database would refuse; with a document, the rule is yours."
+            "pt": "Isso. Aqui a regra é sua. Dá para escrevê-la: CHECK (json_type(dados, '$.nome') = 'text') recusaria esse 7. Já uma coluna INTEGER numa tabela STRICT recusa sozinha um texto como 'pesada'.",
+            "en": "Right. Here the rule is yours. You can write it down: CHECK (json_type(dados, '$.nome') = 'text') would refuse that 7. An INTEGER column in a STRICT table, on the other hand, refuses text like 'pesada' on its own."
           }
         }
       ],
