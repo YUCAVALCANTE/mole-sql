@@ -58,6 +58,11 @@ for (const id of ids) {
       if (et.modo === 'efeito') {
         const v = g.db.exec(et.verificar);
         assert.ok(v.length && v[0].values.length, 'verificação acha o efeito');
+        for (const outra of et.alternativas || []) {
+          const o = rodar(esquema, outra);
+          assert.ok(o.ok, `alternativa roda: ${o.erro}`);
+          assert.ok(o.db.exec(et.verificar)[0].values.length, 'verificação acha o efeito da alternativa');
+        }
         const e2 = rodar(esquema, exemplo);
         assert.ok(e2.ok);
         assert.ok(compararResultados(e2.db.exec(et.verificar)[0], v[0], { ordem: true }).ok, 'exemplo resolve');

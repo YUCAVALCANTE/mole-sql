@@ -512,8 +512,8 @@
       },
       {
         "pergunta": {
-          "pt": "Um índice (setor, dia) ajuda um filtro só por dia?",
-          "en": "Does an index (setor, dia) help a filter on dia alone?"
+          "pt": "Num filtro só por dia, um índice (setor, dia) costuma ajudar tanto quanto um índice em dia?",
+          "en": "For a filter on dia alone, does an index (setor, dia) usually help as much as an index on dia?"
         },
         "opcoes": [
           {

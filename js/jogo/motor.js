@@ -243,15 +243,15 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
       try { await avaliar(sql); } catch { limpar(ret).append(retorno('nao', t('nao'), t('erroBanco'))); } finally { executar.disabled = false; executar.lastChild.textContent = t('executar'); }
     }
 
-    async function esperado(sqlVerif) {
+    async function esperado(sqlVerif, gabarito = et.gabarito) {
       await ref.abrir(esquemaCompleto(def, et.transferencia));
-      const g = await ref.executar(et.gabarito);
+      const g = await ref.executar(gabarito);
       if (!sqlVerif) return g.resultado;
       return (await ref.executar(sqlVerif)).resultado;
     }
 
     async function avaliar(sql) {
-      const r = await banco.executar(sql);
+      const r = await (et.modo === 'efeito' ? banco.executarEtapa(sql) : banco.executar(sql));
       const padrao = padraoEncontrado(sql, et.padroes);
       await recarregarPainel();
       if (et.modo === 'erro') {
@@ -280,6 +280,22 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
         limpar(evid).append(h('p', {}, t('comando')));
         if (!tem || !tem.values.length) { falhou('efeito_vazio'); limpar(ret).append(retorno('nao', t('nao'), tx(et.vazio))); return; }
         cmp = compararResultados(tem, quer, { ordem: true });
+        // algumas etapas têm mais de um final certo
+        for (const outra of et.alternativas || []) {
+          if (cmp.ok) break;
+          const c = compararResultados(tem, await esperado(et.verificar, outra), { ordem: true });
+          if (c.ok) cmp = c;
+        }
+        // os dados certos ainda não bastam: a transação precisa estar fechada e, quando o pedido manda, conter tudo
+        if (cmp.ok) {
+          const tr = banco.transacoes;
+          const falta = await banco.transacaoAberta() ? 'transacao_aberta' : et.transacao && (tr.soltas || tr.blocos !== 1) ? 'transacao_falta' : null;
+          if (falta) {
+            falhou(falta);
+            limpar(ret).append(retorno('quase', t('quase'), t(falta === 'transacao_aberta' ? 'mTransacaoAberta' : 'mTransacaoFalta')));
+            return;
+          }
+        }
         if (!cmp.ok) { limpar(evid).append(h('p', {}, t('comando')), tabela(tem, { legenda: L('Como ficou', 'How it turned out') })); }
       } else {
         const quer = await esperado();

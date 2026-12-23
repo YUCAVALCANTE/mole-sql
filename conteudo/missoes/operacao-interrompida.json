@@ -144,6 +144,7 @@
         "pt": "A tabela depositos ficou vazia. Use “Restaurar o banco” e tente de novo.",
         "en": "The depositos table ended up empty. Use “Restore the database” and try again."
       },
+      "transacao": true,
       "gabarito": "BEGIN;\nUPDATE depositos SET saldo = saldo - 10 WHERE nome = 'Norte';\nUPDATE depositos SET saldo = saldo + 10 WHERE nome = 'Sul';\nCOMMIT;",
       "pistas": [
         {
@@ -259,17 +260,21 @@
     "tipo": "consulta",
     "quem": "flint",
     "pedido": {
-      "pt": "Aconteceu: uma transferência de 10 do Norte para o Sul foi interrompida. O Norte já perdeu 10, o Sul não recebeu nada e a transação continua aberta. Deixe o acervo coerente, confirmando a transferência completa ou desfazendo tudo. O total precisa voltar a 95.",
-      "en": "It happened: a transfer of 10 from Norte to Sul was interrupted. Norte has already lost 10, Sul got nothing and the transaction is still open. Make the archive consistent, either by completing the transfer or by undoing everything. The total must be back to 95."
+      "pt": "Aconteceu: uma transferência de 10 do Norte para o Sul foi interrompida. O Norte já perdeu 10, o Sul não recebeu nada e a transação continua aberta. Deixe o acervo coerente, confirmando a transferência completa ou desfazendo tudo. O total precisa voltar a 95, com cada depósito no saldo certo.",
+      "en": "It happened: a transfer of 10 from Norte to Sul was interrupted. Norte has already lost 10, Sul got nothing and the transaction is still open. Make the archive consistent, either by completing the transfer or by undoing everything. The total must be back to 95, with each storeroom at its right balance."
     },
     "modo": "efeito",
-    "verificar": "SELECT SUM(saldo) FROM depositos;",
+    "verificar": "SELECT nome, saldo FROM depositos ORDER BY id;",
+    "ordem": true,
     "vazio": {
       "pt": "A tabela depositos ficou vazia. Use “Restaurar o banco” e tente de novo.",
       "en": "The depositos table ended up empty. Use “Restore the database” and try again."
     },
     "esquema": "BEGIN;\nUPDATE depositos SET saldo = saldo - 10 WHERE nome = 'Norte';",
     "gabarito": "ROLLBACK;",
+    "alternativas": [
+      "UPDATE depositos SET saldo = saldo + 10 WHERE nome = 'Sul';\nCOMMIT;"
+    ],
     "pistas": [
       {
         "pt": "Olhe o painel: quanto soma o saldo agora?",

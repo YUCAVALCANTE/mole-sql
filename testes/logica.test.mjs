@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compararResultados, padraoEncontrado, traduzirErro, nivel, vazio } from '../js/jogo/logica.js';
+import { compararResultados, padraoEncontrado, traduzirErro, nivel, vazio, lerTransacoes } from '../js/jogo/logica.js';
 
 const r = (columns, values) => ({ columns, values });
 
@@ -38,6 +38,16 @@ test('níveis', () => {
   assert.equal(nivel({ concluida: true, etapas: { 0: {}, 1: { demo: true } }, transf: {} }, 2), 1);
   assert.equal(nivel({ concluida: true, etapas: { 0: {}, 1: {} } }, 2), 2);
   assert.equal(nivel({ concluida: true, etapas: { 0: {}, 1: {} }, transf: { demo: false } }, 2), 3);
+});
+test('transações: escritas soltas, bloco único e bloco aberto', () => {
+  const u = "UPDATE d SET s = s - 1 WHERE n = 'a; b';";
+  assert.deepEqual(lerTransacoes(`BEGIN; ${u} ${u} COMMIT;`), { soltas: false, blocos: 1, aberta: false, escreveu: false });
+  assert.equal(lerTransacoes(`${u} ${u}`).soltas, true);
+  assert.equal(lerTransacoes(`BEGIN; ${u} COMMIT; ${u}`).soltas, true);
+  assert.equal(lerTransacoes(`BEGIN; ${u} COMMIT; BEGIN; ${u} COMMIT;`).blocos, 2);
+  assert.deepEqual(lerTransacoes(`BEGIN TRANSACTION; ${u}`), { soltas: false, blocos: 0, aberta: true, escreveu: true });
+  assert.equal(lerTransacoes('COMMIT;', { aberta: true, escreveu: true }).blocos, 1);
+  assert.deepEqual(lerTransacoes(`BEGIN; ${u} ROLLBACK;`), { soltas: false, blocos: 0, aberta: false, escreveu: false });
 });
 test('consulta vazia', () => {
   assert.equal(vazio('  -- só comentário\n ;'), true);

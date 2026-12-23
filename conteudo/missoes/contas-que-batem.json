@@ -110,8 +110,8 @@
           },
           "ok": false,
           "fb": {
-            "pt": "Funcionaria em alguns bancos, mas a situação é um filtro de linha: no WHERE ela tira os cancelados antes de somar, que é o que o pedido quer.",
-            "en": "It might work in some databases, but status is a row filter: in WHERE it removes the cancelled orders before adding, which is what the request wants."
+            "pt": "Alguns bancos recusam. O SQLite roda, mas devolve a conta errada: Norte com 94 em vez de 86, porque o cancelado já entrou na soma. No WHERE, ele sai antes de somar.",
+            "en": "Some databases refuse it. SQLite runs it but returns the wrong total: Norte with 94 instead of 86, because the cancelled order is already in the sum. In WHERE, it leaves before adding."
           }
         }
       ],

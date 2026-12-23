@@ -24,11 +24,11 @@
   },
   "licao": {
     "ideia": {
-      "pt": "Um índice acelera leituras, mas cobra nas escritas: todo INSERT, UPDATE ou DELETE precisa atualizar também cada índice da tabela, e cada índice ocupa espaço. Um índice composto, como (setor, dia), ordena primeiro por setor e, dentro de cada setor, por dia. Ele serve para filtros que começam pela primeira coluna (setor, ou setor e dia), mas não para um filtro só por dia.",
-      "en": "An index speeds up reads but charges for writes: every INSERT, UPDATE or DELETE must also update each of the table's indexes, and each index takes up space. A composite index, like (setor, dia), sorts first by sector and, within each sector, by day. It helps filters that start with the first column (setor, or setor and dia), but not a filter on dia alone."
+      "pt": "Um índice acelera leituras, mas cobra nas escritas: todo INSERT, UPDATE ou DELETE precisa atualizar também cada índice da tabela, e cada índice ocupa espaço. Um índice composto, como (setor, dia), ordena primeiro por setor e, dentro de cada setor, por dia. Ele serve para filtros que começam pela primeira coluna (setor, ou setor e dia), e ajuda pouco num filtro só por dia. Alguns bancos conseguem saltar a primeira coluna quando ela tem poucos valores (o PostgreSQL desde a versão 18, o SQLite depois de um ANALYZE), mas não conte com isso: ponha na frente a coluna que o filtro sempre usa.",
+      "en": "An index speeds up reads but charges for writes: every INSERT, UPDATE or DELETE must also update each of the table's indexes, and each index takes up space. A composite index, like (setor, dia), sorts first by sector and, within each sector, by day. It helps filters that start with the first column (setor, or setor and dia), and helps little with a filter on dia alone. Some databases can skip over the first column when it has few values (PostgreSQL since version 18, SQLite after an ANALYZE), but don't count on it: put the column the filter always uses first."
     },
     "exemplo": {
-      "sql": "SELECT setor, dia, valor FROM pedidos WHERE setor = 'Sul' AND dia = '2026-03-05';",
+      "sql": "SELECT setor, dia, valor FROM pedidos WHERE setor = 'Sul' AND dia = '2026-03-06';",
       "explicacao": {
         "pt": "A busca usa as duas colunas juntas. É o caso perfeito para um índice composto (setor, dia).",
         "en": "The search uses both columns together. It's the perfect case for a composite index (setor, dia)."
@@ -134,8 +134,8 @@
       "tipo": "escolha",
       "quem": "mole",
       "pergunta": {
-        "pt": "A busca mais comum é WHERE setor = 'Sul' AND dia = '2026-03-05'. Que índice serve melhor?",
-        "en": "The most common search is WHERE setor = 'Sul' AND dia = '2026-03-05'. Which index fits best?"
+        "pt": "A busca mais comum é WHERE setor = 'Sul' AND dia = '2026-03-06'. Que índice serve melhor?",
+        "en": "The most common search is WHERE setor = 'Sul' AND dia = '2026-03-06'. Which index fits best?"
       },
       "opcoes": [
         {
@@ -225,8 +225,8 @@
       "tipo": "escolha",
       "quem": "luma",
       "pergunta": {
-        "pt": "Com o índice (setor, dia), uma busca só por WHERE dia = '2026-03-05' usa o índice para ir direto?",
-        "en": "With the index (setor, dia), does a search on WHERE dia = '2026-03-05' alone use it to jump straight there?"
+        "pt": "Com o índice (setor, dia), uma busca só por WHERE dia = '2026-03-06' usa o índice para ir direto?",
+        "en": "With the index (setor, dia), does a search on WHERE dia = '2026-03-06' alone use it to jump straight there?"
       },
       "opcoes": [
         {
@@ -247,8 +247,8 @@
           },
           "ok": true,
           "fb": {
-            "pt": "Isso. É como uma lista telefônica por sobrenome e nome: buscar só pelo nome não ajuda.",
-            "en": "Right. It's like a phone book by surname then first name: searching by first name alone doesn't help."
+            "pt": "Isso. É como uma lista telefônica por sobrenome e nome: buscar só pelo nome ajuda pouco. Alguns bancos conseguem saltar de setor em setor quando há poucos, mas o caminho direto pede um índice que comece por dia.",
+            "en": "Right. It's like a phone book by surname then first name: searching by first name alone helps little. Some databases can hop from sector to sector when there are few, but the direct path needs an index that starts with dia."
           }
         }
       ],
@@ -258,12 +258,12 @@
           "en": "Which column is the index sorted by first?"
         },
         {
-          "pt": "Sem dizer o setor, o banco não sabe onde começar.",
-          "en": "Without the setor, the database doesn't know where to start."
+          "pt": "Sem dizer o setor, o banco não tem um ponto único onde começar.",
+          "en": "Without the setor, the database has no single place to start."
         },
         {
-          "pt": "Um índice composto serve aos filtros que começam pela primeira coluna.",
-          "en": "A composite index serves filters that start with its first column."
+          "pt": "Um índice composto serve bem aos filtros que usam a primeira coluna dele.",
+          "en": "A composite index works well for filters that use its first column."
         }
       ]
     }
@@ -272,27 +272,27 @@
     "tipo": "consulta",
     "quem": "flint",
     "pedido": {
-      "pt": "Use o caminho novo: qual é o valor total dos pedidos do Sul no dia 2026-03-05?",
-      "en": "Use the new path: what is the total value of Sul's orders on 2026-03-05?"
+      "pt": "Use o caminho novo: qual é o valor total dos pedidos do Sul no dia 2026-03-06?",
+      "en": "Use the new path: what is the total value of Sul's orders on 2026-03-06?"
     },
-    "gabarito": "SELECT SUM(valor) FROM pedidos WHERE setor = 'Sul' AND dia = '2026-03-05';",
+    "gabarito": "SELECT SUM(valor) FROM pedidos WHERE setor = 'Sul' AND dia = '2026-03-06';",
     "pistas": [
       {
         "pt": "A busca usa as duas colunas do índice?",
         "en": "Does the search use both columns of the index?"
       },
       {
-        "pt": "SUM(valor) com WHERE setor = 'Sul' AND dia = '2026-03-05'.",
-        "en": "SUM(valor) with WHERE setor = 'Sul' AND dia = '2026-03-05'."
+        "pt": "SUM(valor) com WHERE setor = 'Sul' AND dia = '2026-03-06'.",
+        "en": "SUM(valor) with WHERE setor = 'Sul' AND dia = '2026-03-06'."
       },
       {
-        "pt": "SELECT SUM(valor) FROM pedidos WHERE setor = 'Sul' AND dia = '2026-03-05';",
-        "en": "SELECT SUM(valor) FROM pedidos WHERE setor = 'Sul' AND dia = '2026-03-05';"
+        "pt": "SELECT SUM(valor) FROM pedidos WHERE setor = 'Sul' AND dia = '2026-03-06';",
+        "en": "SELECT SUM(valor) FROM pedidos WHERE setor = 'Sul' AND dia = '2026-03-06';"
       }
     ],
     "concluir": {
-      "pt": "Um número só, achado pelo atalho. Se você criou o índice, EXPLAIN QUERY PLAN mostra SEARCH com (setor=? AND dia=?).",
-      "en": "A single number, found through the shortcut. If you created the index, EXPLAIN QUERY PLAN shows SEARCH with (setor=? AND dia=?)."
+      "pt": "256: um número só, a soma de 11 pedidos achados pelo atalho. Se você criou o índice, EXPLAIN QUERY PLAN mostra SEARCH com (setor=? AND dia=?).",
+      "en": "256: a single number, the sum of 11 orders found through the shortcut. If you created the index, EXPLAIN QUERY PLAN shows SEARCH with (setor=? AND dia=?)."
     }
   }
 }

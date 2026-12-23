@@ -182,6 +182,7 @@
         "pt": "Não achei a vela. Use “Restaurar o banco” e tente de novo.",
         "en": "Couldn't find the candle. Use “Restore the database” and try again."
       },
+      "transacao": true,
       "gabarito": "BEGIN;\nINSERT INTO movimentos (item, delta) VALUES ('vela', -3);\nUPDATE estoque SET quantidade = quantidade - 3 WHERE item = 'vela';\nCOMMIT;",
       "pistas": [
         {
@@ -244,7 +245,7 @@
       "en": "Close the lantern's hole: record the missing movement (-1), without touching the stock."
     },
     "modo": "efeito",
-    "verificar": "SELECT e.item, e.quantidade - (SELECT SUM(m.delta) FROM movimentos m WHERE m.item = e.item) FROM estoque e ORDER BY e.item;",
+    "verificar": "SELECT e.item, e.quantidade - (SELECT SUM(m.delta) FROM movimentos m WHERE m.item = e.item) AS furo, CASE e.item WHEN 'lanterna' THEN e.quantidade END AS estoque_lanterna FROM estoque e ORDER BY e.item;",
     "ordem": true,
     "vazio": {
       "pt": "Não achei os itens do estoque. Use “Restaurar o banco” e tente de novo.",
