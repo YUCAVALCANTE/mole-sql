@@ -53,8 +53,8 @@
         },
         {
           "texto": {
-            "pt": "Porque fica mais rápido",
-            "en": "Because it's faster"
+            "pt": "Porque o formulário fica mais rápido sem precisar checar nada",
+            "en": "Because the form gets faster when it doesn't have to check anything"
           },
           "ok": false,
           "fb": {
@@ -221,8 +221,8 @@
         },
         {
           "texto": {
-            "pt": "Não precisava, é redundante",
-            "en": "It wasn't needed, it's redundant"
+            "pt": "Não precisava: é redundante, porque a chave estrangeira já obriga a preencher o setor de cada um",
+            "en": "It wasn't needed: it's redundant, because the foreign key already forces everyone to have a sector"
           },
           "ok": false,
           "fb": {

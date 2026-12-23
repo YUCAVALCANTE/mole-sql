@@ -42,9 +42,9 @@ const FOTOS = process.env.FOTOS;
       onde = `${id}, etapa ${i + 1} (${et.tipo})`;
       if (et.tipo === 'escolha') {
         const erradaIdx = et.opcoes.findIndex(o => !o.ok);
-        await p.locator('.opcao').nth(erradaIdx).click();
+        await p.locator(`.opcao[data-op="${erradaIdx}"]`).click();
         await p.waitForSelector('.retorno-nao');
-        await p.locator('.opcao').nth(et.opcoes.findIndex(o => o.ok)).click();
+        await p.locator(`.opcao[data-op="${et.opcoes.findIndex(o => o.ok)}"]`).click();
       } else {
         if (et.previsao) {
           await p.fill(`#prev-${i}`, String(et.previsao.resposta));

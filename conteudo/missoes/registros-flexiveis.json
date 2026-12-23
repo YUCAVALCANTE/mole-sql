@@ -144,8 +144,8 @@
       "opcoes": [
         {
           "texto": {
-            "pt": "Não, o nome tem de ser texto",
-            "en": "No, the name must be text"
+            "pt": "Não: a coluna dados só aceita nomes escritos como texto entre aspas",
+            "en": "No: the dados column only accepts names written as text between quotation marks"
           },
           "ok": false,
           "fb": {

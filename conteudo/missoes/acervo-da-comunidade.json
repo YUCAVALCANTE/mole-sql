@@ -42,8 +42,8 @@
       "opcoes": [
         {
           "texto": {
-            "pt": "Não, só quem pegou algo",
-            "en": "No, only those who borrowed something"
+            "pt": "Não: o relatório só mostra quem pegou algum item",
+            "en": "No: the report only shows those who borrowed an item"
           },
           "ok": false,
           "fb": {
@@ -95,8 +95,8 @@
       "opcoes": [
         {
           "texto": {
-            "pt": "1:N, com item_id dentro de habitantes",
-            "en": "1:N, with item_id inside habitantes"
+            "pt": "1:N, com uma coluna item_id dentro de habitantes",
+            "en": "1:N, with an item_id column inside the habitantes table"
           },
           "ok": false,
           "fb": {
@@ -152,8 +152,8 @@
       "opcoes": [
         {
           "texto": {
-            "pt": "“dia”",
-            "en": "“day”"
+            "pt": "“Coluna que guarda o dia do empréstimo, como o nome já diz”",
+            "en": "“Column that stores the day of the loan, as its name says already”"
           },
           "ok": false,
           "fb": {
@@ -395,8 +395,8 @@
         },
         {
           "texto": {
-            "pt": "A possibilidade de guardar datas",
-            "en": "The ability to store dates"
+            "pt": "A possibilidade de guardar datas e de contar os empréstimos",
+            "en": "The ability to store dates and to count up all of the loans"
           },
           "ok": false,
           "fb": {

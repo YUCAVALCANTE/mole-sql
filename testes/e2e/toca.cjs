@@ -34,7 +34,7 @@ const diag = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'conteu
     await p.waitForSelector('.diagnostico .opcao:not([aria-disabled])');
     const certo = q.opcoes.findIndex(o => o.ok);
     const idx = Number(n) <= 2 ? certo : (certo + 1) % q.opcoes.length;
-    await p.locator('.diagnostico .opcao').nth(idx).click();
+    await p.locator(`.diagnostico .opcao[data-op="${idx}"]`).click();
     await p.click('.barra-acao button:has-text("Seguir")');
     respondidas++;
     if (idx !== certo) break fora;

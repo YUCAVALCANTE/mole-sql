@@ -53,8 +53,8 @@
         },
         {
           "texto": {
-            "pt": "Que o banco usou um índice",
-            "en": "That the database used an index"
+            "pt": "Que o banco usou um índice para achar as linhas",
+            "en": "That the database used an index to find the rows"
           },
           "ok": false,
           "fb": {
@@ -230,8 +230,8 @@
         },
         {
           "texto": {
-            "pt": "A tabela foi reordenada por ano",
-            "en": "The table was reordered by year"
+            "pt": "A tabela foi reordenada por ano, e o banco parou na metade",
+            "en": "The table was reordered by year, and the database stopped halfway down"
           },
           "ok": false,
           "fb": {

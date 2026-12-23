@@ -24,7 +24,7 @@
     "confira": {
       "pergunta": { "pt": "Num LEFT JOIN de ferramentas com emprestimos, como aparece uma ferramenta que nunca saiu?", "en": "In a LEFT JOIN of ferramentas with emprestimos, how does a tool that never left appear?" },
       "opcoes": [
-        { "texto": { "pt": "Não aparece", "en": "It doesn't appear" }, "ok": false, "fb": { "pt": "Isso aconteceria num INNER JOIN. O LEFT mantém todas as ferramentas.", "en": "That would happen in an INNER JOIN. LEFT keeps every tool." } },
+        { "texto": { "pt": "Não aparece: o JOIN só mostra as linhas que têm par nas duas tabelas", "en": "It doesn't appear: the JOIN only shows rows with a match in both tables" }, "ok": false, "fb": { "pt": "Isso aconteceria num INNER JOIN. O LEFT mantém todas as ferramentas.", "en": "That would happen in an INNER JOIN. LEFT keeps every tool." } },
         { "texto": { "pt": "Aparece uma vez, com as colunas de emprestimos em NULL", "en": "It appears once, with the emprestimos columns as NULL" }, "ok": true, "fb": { "pt": "Isso. É esse NULL que denuncia a falta de correspondência.", "en": "Right. That NULL is what reveals the missing match." } }
       ]
     }
@@ -42,7 +42,7 @@
       "pergunta": { "pt": "Um habitante pega várias ferramentas e uma ferramenta passa por vários habitantes. Que relação é essa?", "en": "A resident takes several tools and a tool passes through several residents. What relationship is that?" },
       "opcoes": [
         { "texto": { "pt": "1:1, um para um", "en": "1:1, one to one" }, "ok": false, "fb": { "pt": "Tito pegou duas ferramentas, e a lanterna passou por três pessoas. Não é um para um.", "en": "Tito took two tools, and the lantern passed through three people. Not one to one." } },
-        { "texto": { "pt": "1:N, um para muitos", "en": "1:N, one to many" }, "ok": false, "fb": { "pt": "Seria 1:N se cada ferramenta só pudesse ir para uma pessoa. Aqui os dois lados têm vários.", "en": "It would be 1:N if each tool could only go to one person. Here both sides have many." } },
+        { "texto": { "pt": "1:N, um para muitos, com o código da ferramenta dentro de habitantes", "en": "1:N, one to many, with the tool's code stored inside the habitantes table" }, "ok": false, "fb": { "pt": "Seria 1:N se cada ferramenta só pudesse ir para uma pessoa. Aqui os dois lados têm vários.", "en": "It would be 1:N if each tool could only go to one person. Here both sides have many." } },
         { "texto": { "pt": "N:N, muitos para muitos, com a câmara emprestimos no meio", "en": "N:N, many to many, with the emprestimos chamber in between" }, "ok": true, "fb": { "pt": "Isso. Uma relação N:N não cabe numa coluna só: ela vira uma tabela com as duas chaves.", "en": "Right. An N:N relationship doesn't fit in a single column: it becomes a table holding both keys." } }
       ],
       "pistas": [

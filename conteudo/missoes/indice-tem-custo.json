@@ -42,8 +42,8 @@
       "opcoes": [
         {
           "texto": {
-            "pt": "Nada, só traz vantagem",
-            "en": "Nothing, it only helps"
+            "pt": "Nada: o índice só deixa as buscas mais rápidas",
+            "en": "Nothing: the index only makes searches faster"
           },
           "ok": false,
           "fb": {
@@ -83,8 +83,8 @@
       "opcoes": [
         {
           "texto": {
-            "pt": "Sim, índice sempre ajuda",
-            "en": "Yes, indexes always help"
+            "pt": "Sim: índice sempre ajuda, e quanto mais índices, mais rápida fica a tabela",
+            "en": "Yes: indexes always help, and the more indexes there are, the faster the table"
           },
           "ok": false,
           "fb": {
@@ -231,8 +231,8 @@
       "opcoes": [
         {
           "texto": {
-            "pt": "Sim, o dia está no índice",
-            "en": "Yes, dia is in the index"
+            "pt": "Sim: o dia está no índice, e a ordem das colunas não faz diferença nenhuma",
+            "en": "Yes: dia is in the index, and the order of the columns makes no difference at all to the search"
           },
           "ok": false,
           "fb": {

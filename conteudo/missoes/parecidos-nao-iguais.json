@@ -115,8 +115,8 @@
       "opcoes": [
         {
           "texto": {
-            "pt": "Sim, ficou no topo então é",
-            "en": "Yes, it ranked high so it is"
+            "pt": "Sim: está entre os três primeiros, então responde ao que foi pedido",
+            "en": "Yes: it is among the top three, so it answers what was asked"
           },
           "ok": false,
           "fb": {

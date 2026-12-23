@@ -42,8 +42,8 @@
       "opcoes": [
         {
           "texto": {
-            "pt": "Ocupar um pouco mais de espaço, só isso",
-            "en": "Taking a bit more space, nothing else"
+            "pt": "Ocupar mais espaço em disco e deixar a tabela mais lenta para consultar, só isso",
+            "en": "Taking more disk space and making the table slower to query, but nothing beyond that"
           },
           "ok": false,
           "fb": {

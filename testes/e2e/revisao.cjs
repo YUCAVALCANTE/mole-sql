@@ -52,7 +52,7 @@ const falha = msg => { throw new Error(msg); };
     const d = defs[mid];
     if (tipo === 'conf' || tipo === 'esc') {
       const opcoes = tipo === 'conf' ? d.licao.confira.opcoes : [...d.etapas, d.transferencia][Number(iStr)].opcoes;
-      await p.locator('.opcao').nth(opcoes.findIndex(o => o.ok)).click();
+      await p.locator(`.opcao[data-op="${opcoes.findIndex(o => o.ok)}"]`).click();
     } else {
       const et = [...d.etapas, d.transferencia][Number(iStr)];
       await p.waitForSelector('.painel-camaras .camara-tab');
