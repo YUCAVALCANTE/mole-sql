@@ -42,8 +42,8 @@
       "opcoes": [
         {
           "texto": {
-            "pt": "3, porque saíram duas",
-            "en": "3, because two went out"
+            "pt": "3, porque o banco soma as duas retiradas",
+            "en": "3, because the database adds up both withdrawals"
           },
           "ok": false,
           "fb": {

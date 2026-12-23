@@ -42,8 +42,8 @@
       "opcoes": [
         {
           "texto": {
-            "pt": "Desfaz só a que falhou",
-            "en": "Undoes only the one that failed"
+            "pt": "Desfaz só a que falhou e guarda a outra",
+            "en": "Undoes only the one that failed and keeps the other"
           },
           "ok": false,
           "fb": {
@@ -105,8 +105,8 @@
         },
         {
           "texto": {
-            "pt": "Que só uma pessoa pode usar o banco",
-            "en": "That only one person can use the database"
+            "pt": "Que só uma pessoa pode usar o banco por vez",
+            "en": "That only one person at a time can use the database"
           },
           "ok": false,
           "fb": {

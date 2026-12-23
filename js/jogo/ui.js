@@ -1,6 +1,7 @@
 // Mole.sql: peças de tela.
 import { t, tx, L } from './i18n.js';
 import { retratoVivo } from './mascote.js';
+import { ordemNaTela } from './ordem.js';
 
 export function h(tag, attrs = {}, ...filhos) {
   const el = document.createElement(tag);
@@ -82,8 +83,9 @@ export function retorno(tipo, titulo, ...texto) {
 // Escolha acessível: um grupo de botões; cada um mostra o retorno da alternativa.
 export function escolha(opcoes, aoEscolher) {
   const grupo = h('div', { class: 'opcoes', role: 'group' });
-  opcoes.forEach((o, i) => {
-    const b = h('button', { class: 'opcao', type: 'button', onclick: () => aoEscolher(o, i, b) }, h('span', { class: 'opcao-letra', 'aria-hidden': 'true' }, 'ABCD'[i]), h('span', {}, tx(o.texto)));
+  ordemNaTela(opcoes).forEach((i, pos) => {
+    const o = opcoes[i];
+    const b = h('button', { class: 'opcao', type: 'button', 'data-op': i, onclick: () => aoEscolher(o, i, b) }, h('span', { class: 'opcao-letra', 'aria-hidden': 'true' }, 'ABCD'[pos]), h('span', {}, tx(o.texto)));
     grupo.append(b);
   });
   return grupo;

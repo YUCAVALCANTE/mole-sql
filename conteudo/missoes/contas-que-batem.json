@@ -53,8 +53,8 @@
         },
         {
           "texto": {
-            "pt": "Porque SUM só funciona no SELECT",
-            "en": "Because SUM only works in SELECT"
+            "pt": "Porque SUM só funciona no SELECT, nunca em outra cláusula",
+            "en": "Because SUM only works in SELECT, never in any other clause"
           },
           "ok": false,
           "fb": {

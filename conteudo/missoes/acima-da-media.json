@@ -126,8 +126,8 @@
       "opcoes": [
         {
           "texto": {
-            "pt": "Uma tabela nova gravada no banco",
-            "en": "A new table saved in the database"
+            "pt": "Uma tabela nova, gravada no banco, que outras consultas podem usar",
+            "en": "A new table, saved in the database, which other queries can use too"
           },
           "ok": false,
           "fb": {

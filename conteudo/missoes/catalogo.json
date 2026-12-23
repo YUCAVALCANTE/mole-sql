@@ -67,7 +67,7 @@
       "quem": "flint",
       "pergunta": { "pt": "A Pena de coruja tem peso 0 e o Musgo verde tem peso NULL. Qual é a diferença?", "en": "The owl feather (Pena de coruja) weighs 0 and the green moss (Musgo verde) has weight NULL. What's the difference?" },
       "opcoes": [
-        { "texto": { "pt": "Nenhuma: os dois não pesam nada", "en": "None: both weigh nothing" }, "ok": false, "fb": { "pt": "A pena foi pesada e a balança marcou 0. O musgo nunca foi pesado. São situações diferentes.", "en": "The feather was weighed and the scale read 0. The moss was never weighed. Different situations." } },
+        { "texto": { "pt": "Nenhuma: nos dois casos o item não pesa nada", "en": "None: in both cases the item weighs nothing" }, "ok": false, "fb": { "pt": "A pena foi pesada e a balança marcou 0. O musgo nunca foi pesado. São situações diferentes.", "en": "The feather was weighed and the scale read 0. The moss was never weighed. Different situations." } },
         { "texto": { "pt": "0 é uma medida; NULL é a falta de medida", "en": "0 is a measurement; NULL is a missing measurement" }, "ok": true, "fb": { "pt": "Exato. Se alguém calcular a média dos pesos, o 0 entra na conta e o NULL fica de fora.", "en": "Exactly. If someone averages the weights, the 0 counts and the NULL is left out." } },
         { "texto": { "pt": "NULL é um erro do banco", "en": "NULL is a database error" }, "ok": false, "fb": { "pt": "NULL não é erro: é o jeito de dizer que a informação não existe.", "en": "NULL isn't an error: it's how you say the information doesn't exist." } }
       ],

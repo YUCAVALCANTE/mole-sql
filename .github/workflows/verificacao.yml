@@ -20,6 +20,8 @@ jobs:
         run: node testes/verificar.mjs
       - name: Páginas de aula, dados estruturados e sitemap em dia com o conteúdo
         run: node ferramentas/gerar-paginas.mjs --verificar
+      - name: Respostas sem padrão (posição e tamanho das alternativas)
+        run: node testes/respostas.mjs
       - name: Sintaxe do JavaScript
         run: for f in js/*.js js/jogo/*.js; do node --check "$f"; done
       - name: Regras de correção e conteúdo das missões (com o SQLite de verdade)

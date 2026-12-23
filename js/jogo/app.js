@@ -311,7 +311,7 @@ function telaDiagnostico() {
       (acertos[q.mundo] = acertos[q.mundo] || []).push(!!o.ok);
       b.classList.add(o.ok ? 'certa' : 'errada');
       grupo.querySelectorAll('button').forEach(x => x.setAttribute('aria-disabled', 'true'));
-      if (!o.ok) grupo.querySelectorAll('button')[q.opcoes.findIndex(x => x.ok)].classList.add('certa');
+      if (!o.ok) grupo.querySelector(`[data-op="${q.opcoes.findIndex(x => x.ok)}"]`).classList.add('certa');
       limpar(ret).append(retorno(o.ok ? 'ok' : 'nao', o.ok ? t('ok') : L('Essa não', 'Not that one'), o.ok ? '' : L('A certa está marcada. Sem problema: essa câmara fica para você cavar.', 'The right one is marked. No problem: you\'ll dig this chamber yourself.')));
       reagir(mole, o.ok ? 'feliz' : 'pensa'); som(o.ok ? 'ok' : 'erro');
       seguir.disabled = false; seguir.focus();

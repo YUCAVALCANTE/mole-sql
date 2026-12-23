@@ -23,8 +23,8 @@
           },
           {
             "texto": {
-              "pt": "Que o registro está apagado",
-              "en": "That the record is deleted"
+              "pt": "Que o registro foi apagado, mas a linha continua lá",
+              "en": "That the record was deleted, but the row is still there"
             },
             "ok": false
           }
@@ -76,8 +76,8 @@
           },
           {
             "texto": {
-              "pt": "Ordenar a tabela em ordem alfabética",
-              "en": "To sort the table alphabetically"
+              "pt": "Ordenar a tabela em ordem alfabética, para achar rápido",
+              "en": "To sort the table alphabetically, so searches are quicker"
             },
             "ok": false
           },
@@ -98,8 +98,8 @@
         "opcoes": [
           {
             "texto": {
-              "pt": "Duplicado",
-              "en": "Duplicate"
+              "pt": "Duplicado: o mesmo cliente aparece em dois pedidos",
+              "en": "Duplicate: the same customer appears in two orders"
             },
             "ok": false
           },
@@ -158,8 +158,8 @@
         "opcoes": [
           {
             "texto": {
-              "pt": "O OR, da esquerda para a direita",
-              "en": "The OR, left to right"
+              "pt": "O OR: o banco lê as condições da esquerda para a direita, uma a uma",
+              "en": "The OR: the database reads the conditions left to right, one by one"
             },
             "ok": false
           },
@@ -203,8 +203,8 @@
           },
           {
             "texto": {
-              "pt": "4, todos os clientes e mais um",
-              "en": "4, every customer plus one"
+              "pt": "4, todos os clientes e mais um pedido repetido",
+              "en": "4, every customer plus one repeated order"
             },
             "ok": false
           }
@@ -225,8 +225,8 @@
           },
           {
             "texto": {
-              "pt": "JOIN (INNER)",
-              "en": "JOIN (INNER)"
+              "pt": "JOIN (INNER), com pedidos à esquerda",
+              "en": "JOIN (INNER), with the orders on the left"
             },
             "ok": false
           },
@@ -278,8 +278,8 @@
         "opcoes": [
           {
             "texto": {
-              "pt": "Uma por pedido",
-              "en": "One per order"
+              "pt": "Uma por pedido entregue",
+              "en": "One per delivered order"
             },
             "ok": false
           },
@@ -383,8 +383,8 @@
           },
           {
             "texto": {
-              "pt": "Guardar o endereço em maiúsculas",
-              "en": "Store the address in capitals"
+              "pt": "Guardar o endereço sempre em maiúsculas, para os textos ficarem iguais",
+              "en": "Store the address always in capitals, so that all of the texts are the same"
             },
             "ok": false
           }
@@ -518,8 +518,8 @@
         "opcoes": [
           {
             "texto": {
-              "pt": "Sim, sempre",
-              "en": "Yes, always"
+              "pt": "Sim: o índice guarda as duas colunas",
+              "en": "Yes: the index stores both of the columns"
             },
             "ok": false
           },
@@ -578,8 +578,8 @@
         "opcoes": [
           {
             "texto": {
-              "pt": "Igual ao que se pediu",
-              "en": "Equal to what was asked"
+              "pt": "Sempre igual ao que se pediu, porque o score mais alto é uma resposta certa",
+              "en": "Always equal to what was asked, because the highest score is a right answer"
             },
             "ok": false
           },
