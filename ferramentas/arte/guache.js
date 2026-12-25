@@ -88,7 +88,7 @@
   window.Toca = {
     sala: function (n, k) { var t = sala(n, 720, 412, k, FORMAS[n % 3]); t.x.save(); t.x.clip(t.P); S[n](t); if (![5, 6, 7, 8].includes(n)) t.raiz(150 + (n * 97) % 420, 40, 60 + (n * 31) % 40, 3); t.x.restore(); t.fechar(); return t.c; },
     solo: function (n, k) { var W = 900, H = 640, t = new Tela(W, H, k, n * 77), b = ['#6F5239', '#5C432E', '#4A3626', '#3B2B20'][n - 1]; t.x.fillStyle = b; t.x.fillRect(0, 0, W, H); t.luz = [W / 2, -800]; ruidoTerra(t, W, H, [['#93704E', '#7E5E42', '#A7845C', '#5B432E'], ['#7E6047', '#5B4633', '#8D7455', '#4B3827'], ['#66503B', '#4C3A2B', '#77705A', '#3B2C20'], ['#54463A', '#3D3026', '#5F6A66', '#2C2018']][n - 1], .85, 1); return t.c; },
-    abertura: abertura, superficie: function (k) { var a = abertura(k, true), c = document.createElement('canvas'); c.width = a.width; c.height = Math.round(168 * k); c.getContext('2d').drawImage(a, 0, 0); return c; }, tabua: tabua, Tela: Tela, rng: rng, mix: mix
+    abertura: abertura, superficie: function (k) { var a = abertura(k, true), c = document.createElement('canvas'); c.width = a.width; c.height = Math.round(168 * k); c.getContext('2d').drawImage(a, 0, 0); return c; }, tabua: tabua, Tela: Tela, rng: rng, mix: mix, ruido: ruidoTerra
   };
 
   // placa de madeira (títulos das câmaras e cartões)
