@@ -126,7 +126,7 @@ async function provar(p, base, sql, banco) {
   await preparar(banco, base, p.dados);
   for (let k = 0; k < (p.repetir ? 2 : 1); k++) {
     const r = await rodar(banco, sql);
-    if (!r.ok) return { ok: false, erro: r.erro, repetiu: k > 0 };
+    if (!r.ok) return { ok: false, erro: r.erro, parou: true };
   }
   if (p.antes) { const a = await rodar(banco, p.antes); if (!a.ok) return { ok: false, erro: a.erro }; }
   if (p.plano) { const passos = await lerPlano(banco, p.plano); return { ok: passos.length > 0 && !falhaPlano(passos, p), plano: passos }; }
@@ -155,7 +155,7 @@ async function corrigirRoteiro(et, base, sql, banco) {
   await preparar(banco, base); await rodar(banco, sql);
   if (!falhas.length) return { ok: true, provas, saidas: r.saidas };
   const f = falhas[0];
-  return { ok: false, motivo: 'prova', textos: [f.fb, f.erro && !f.quer ? { pt: `O banco disse: ${explicarErro(f.erro).pt}`, en: `The database said: ${explicarErro(f.erro).en}` } : null, padrao?.fb].filter(Boolean), provas, saidas: r.saidas, confronto: f.quer && !f.erro ? { tem: f.tem, quer: f.quer } : null };
+  return { ok: false, motivo: 'prova', textos: [f.parou ? { pt: `Na prova “${f.nome.pt}”, o roteiro parou no meio.`, en: `In the check “${f.nome.en}”, the script stopped halfway.` } : f.fb, f.erro && !f.quer ? { pt: `O banco disse: ${explicarErro(f.erro).pt}`, en: `The database said: ${explicarErro(f.erro).en}` } : null, padrao?.fb].filter(Boolean), provas, saidas: r.saidas, confronto: f.quer && !f.erro ? { tem: f.tem, quer: f.quer } : null };
 }
 
 // ---------- duas sessões ao mesmo tempo ----------

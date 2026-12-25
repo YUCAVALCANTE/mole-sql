@@ -70,6 +70,8 @@ for (const { a, m } of missoes) {
       for (const [k, [sql, diz]] of erradas.entries()) { const x = await julgar(m, et, sql); assert.ok(!x.ok, `errada ${k + 1} passou`); if (diz) assert.match(x.textos.map(y => y.pt).join(' ') + (x.erro || ''), diz, `errada ${k + 1}`); }
       assert.ok((et.erros || []).length + erradas.length >= 2, 'pelo menos duas respostas erradas testadas');
       assert.ok(!(await julgar(m, et, '   -- nada')).ok); assert.ok(!(await julgar(m, et, 'SELEC tudo')).ok);
+      // projeto: cada parte pede mais do que a anterior
+      if (et.continua) assert.ok(!(await julgar(m, et, m.etapas[i - 1].solucao)).ok, 'a parte anterior já passa');
       // resposta fixa: copiar o resultado da tela não pode passar
       if (!et.modo && et.casos) { const g = r.saidas.at(-1).resultado; if (g.columns) { const fixo = `VALUES ${g.values.map(l => `(${l.map(v => v == null ? 'NULL' : typeof v === 'number' ? v : `'${String(v).replace(/'/g, "''")}'`)})`)}`; assert.ok(!(await julgar(m, et, fixo)).ok, 'resposta fixa passou'); } }
     });

@@ -1,5 +1,25 @@
 // Respostas que não estão no conteúdo do jogo: soluções diferentes da oficial que têm de passar (OUTRAS)
 // e erros típicos que têm de falhar com o retorno certo (ERRADAS: [sql, trecho do retorno]). Chave: missão.etapa.
+// Outro modelo para o projeto, bem diferente da solução: chaves naturais, tabelas STRICT e uma tabela só para toda linha lida.
+const M1 = `CREATE TABLE gente (email TEXT PRIMARY KEY, nome TEXT NOT NULL) STRICT, WITHOUT ROWID; CREATE TABLE produto (item TEXT PRIMARY KEY) STRICT, WITHOUT ROWID;
+INSERT INTO gente SELECT lower(trim(email)), nome FROM livro WHERE trim(coalesce(email, '')) <> '' ORDER BY linha ON CONFLICT DO NOTHING;
+INSERT OR IGNORE INTO produto SELECT lower(trim(item)) FROM livro;
+CREATE VIEW v_pessoas AS SELECT email, nome FROM gente; CREATE VIEW v_itens AS SELECT item FROM produto;`;
+const M2 = `${M1}
+CREATE TABLE entrada (linha INTEGER PRIMARY KEY, motivo TEXT) STRICT;
+CREATE TABLE compra (n INTEGER PRIMARY KEY, linha INTEGER, data TEXT NOT NULL CHECK (data IS date(data)), quem TEXT NOT NULL REFERENCES gente, que TEXT NOT NULL REFERENCES produto, quantos INTEGER NOT NULL CHECK (quantos > 0), preco INTEGER NOT NULL CHECK (preco > 0)) STRICT;
+INSERT INTO entrada SELECT linha, CASE
+  WHEN trim(coalesce(email, '')) = '' THEN 'pessoa'
+  WHEN date(CASE WHEN dia LIKE '__/__/____' THEN substr(dia, 7) || '-' || substr(dia, 4, 2) || '-' || substr(dia, 1, 2) ELSE dia END) IS NOT CASE WHEN dia LIKE '__/__/____' THEN substr(dia, 7) || '-' || substr(dia, 4, 2) || '-' || substr(dia, 1, 2) ELSE dia END THEN 'data'
+  WHEN qtd GLOB '*[^0-9]*' OR CAST(qtd AS INTEGER) = 0 THEN 'quantidade'
+  WHEN CAST(replace(preco, ',', '.') AS REAL) <= 0 OR preco IS NULL THEN 'preco' END FROM livro;
+INSERT INTO compra (linha, data, quem, que, quantos, preco) SELECT linha, CASE WHEN dia LIKE '__/__/____' THEN substr(dia, 7) || '-' || substr(dia, 4, 2) || '-' || substr(dia, 1, 2) ELSE dia END, lower(trim(email)), lower(trim(item)), CAST(qtd AS INTEGER), CAST(round(replace(preco, ',', '.') * 100) AS INTEGER) FROM livro JOIN entrada USING (linha) WHERE motivo IS NULL;
+CREATE VIEW v_vendas AS SELECT linha, data AS dia, quem AS email, que AS item, quantos AS qtd, preco AS centavos FROM compra;`;
+const M3 = `${M2} CREATE VIEW v_rejeitadas AS SELECT linha, motivo FROM entrada WHERE motivo IS NOT NULL;`;
+const M4 = `${M3} CREATE TRIGGER g INSTEAD OF INSERT ON v_vendas BEGIN INSERT INTO compra (data, quem, que, quantos, preco) VALUES (NEW.dia, lower(trim(NEW.email)), lower(trim(NEW.item)), NEW.qtd, NEW.centavos); END;`;
+const PAINEL = "CREATE VIEW v_painel AS SELECT strftime('%Y-%m', dia) AS mes, SUM(qtd * centavos) AS total, SUM(SUM(qtd * centavos)) OVER (ORDER BY strftime('%Y-%m', dia)) AS acumulado, SUM(qtd * centavos) - LAG(SUM(qtd * centavos)) OVER (ORDER BY strftime('%Y-%m', dia)) AS variacao FROM v_vendas GROUP BY 1;";
+const M5 = `${M4} CREATE INDEX i ON compra (data, preco); ${PAINEL}`;
+
 export const OUTRAS = {
   'quadro-movel.1': ["SELECT p.galeria, p.dia, p.kg, p.kg - (SELECT a.kg FROM producao a WHERE a.galeria = p.galeria AND a.dia < p.dia ORDER BY a.dia DESC LIMIT 1) FROM producao p"],
   'quadro-movel.2': ["SELECT id, galeria, dia, kg, SUM(kg) OVER (PARTITION BY galeria ORDER BY dia, id ROWS UNBOUNDED PRECEDING) FROM cargas", "SELECT c.id, c.galeria, c.dia, c.kg, (SELECT SUM(kg) FROM cargas x WHERE x.galeria = c.galeria AND (x.dia, x.id) <= (c.dia, c.id)) FROM cargas c"],
@@ -51,6 +71,7 @@ export const OUTRAS = {
   'maquina-emperrada.1': ["SELECT mineiro_id, id, kg FROM (SELECT *, COUNT(*) OVER (PARTITION BY mineiro_id ORDER BY kg DESC, id ROWS UNBOUNDED PRECEDING) AS n FROM cargas) WHERE n < 4"],
   'maquina-emperrada.2': ["SELECT id, momento, kg FROM cargas WHERE momento >= :momento AND (momento > :momento OR id > :id) ORDER BY momento, id LIMIT 5"],
   'maquina-emperrada.4': ["CREATE INDEX a ON cargas (momento, mineiro_id, kg); CREATE INDEX b ON metas (mineiro_id, mes); CREATE VIEW atingiram AS WITH s AS (SELECT mineiro_id, SUM(kg) AS total FROM cargas WHERE momento >= '2026-02-01' AND momento < '2026-03-01' GROUP BY mineiro_id) SELECT s.mineiro_id, s.total, m.kg AS meta FROM s JOIN metas m ON m.mineiro_id = s.mineiro_id WHERE m.mes = '2026-02' AND s.total >= m.kg", "CREATE INDEX a ON cargas (mineiro_id, momento, kg); CREATE VIEW atingiram AS SELECT m.mineiro_id, SUM(c.kg) AS total, m.kg AS meta FROM metas m JOIN cargas c ON c.mineiro_id = m.mineiro_id AND c.momento >= '2026-02-01' AND c.momento < '2026-03-01' WHERE m.mes = '2026-02' GROUP BY m.mineiro_id, m.kg HAVING total >= meta"],
+  'a-obra-grande.1': [M1], 'a-obra-grande.2': [M2], 'a-obra-grande.3': [M3], 'a-obra-grande.4': [M4], 'a-obra-grande.5': [M5],
 };
 export const ERRADAS = {
   'amonite.2': [["SELECT nome FROM salas ORDER BY nome"]],
@@ -82,4 +103,9 @@ export const ERRADAS = {
   'maquina-emperrada.1': [["SELECT c.mineiro_id, c.id, c.kg FROM cargas c WHERE c.id IN (SELECT id FROM cargas x WHERE x.mineiro_id = c.mineiro_id ORDER BY kg DESC, id LIMIT 3)", /CORRELATED/]],
   'maquina-emperrada.2': [["SELECT id, momento, kg FROM cargas ORDER BY momento, id LIMIT 5 OFFSET 1440", /SEARCH/]],
   'maquina-emperrada.4': [["CREATE VIEW atingiram AS SELECT c.mineiro_id, SUM(c.kg) AS total, m.kg AS meta FROM cargas c JOIN metas m ON m.mineiro_id = c.mineiro_id AND m.mes = '2026-02' WHERE strftime('%Y-%m', c.momento) = '2026-02' GROUP BY c.mineiro_id, m.kg HAVING total >= meta", /trecho de índice/], ["CREATE INDEX a ON cargas (momento, mineiro_id, kg); CREATE VIEW atingiram AS SELECT c.mineiro_id, SUM(c.kg) AS total, m.kg AS meta FROM cargas c JOIN metas m ON m.mineiro_id = c.mineiro_id WHERE c.momento BETWEEN '2026-02-01' AND '2026-03-01' GROUP BY c.mineiro_id, m.kg HAVING total >= meta", /mesmas pessoas/], ["CREATE INDEX a ON cargas (momento, mineiro_id, kg); CREATE VIEW atingiram AS SELECT c.mineiro_id, SUM(c.kg) AS total, m.kg AS meta FROM cargas c JOIN metas m ON m.mineiro_id = c.mineiro_id AND m.mes = '2026-02' WHERE c.momento >= '2026-02-01' AND c.momento < '2026-03-01' GROUP BY c.mineiro_id, m.kg HAVING total >= meta", /AUTOMATIC/]],
+  'a-obra-grande.1': [["CREATE VIEW v_pessoas AS SELECT DISTINCT email, nome FROM livro; CREATE VIEW v_itens AS SELECT DISTINCT item FROM livro", /quatro pessoas/], ["CREATE TABLE gente (email TEXT, nome TEXT)", /precisa existir/], [`UPDATE livro SET email = lower(trim(email)); ${M1}`, /livro` mudou/]],
+  'a-obra-grande.2': [[M1, /v_vendas/], [M2.replaceAll('data IS date(data)', '1').replace(/WHEN date\(CASE[\s\S]*?THEN 'data'/, ''), /Cinco linhas/], [M2.replace("replace(preco, ',', '.') * 100) AS", 'CAST(preco AS INTEGER) * 100) AS'), /parou no meio/]],
+  'a-obra-grande.3': [[M2, /v_rejeitadas/], [`${M2} CREATE VIEW v_rejeitadas AS SELECT linha, 'data' AS motivo FROM entrada WHERE motivo IS NOT NULL`, /Motivos possíveis/]],
+  'a-obra-grande.4': [[M3, /INSTEAD OF INSERT/], [M4.replace('VALUES (NEW.dia, lower(trim(NEW.email)), lower(trim(NEW.item)), NEW.qtd, NEW.centavos)', 'SELECT NEW.dia, email, item, NEW.qtd, NEW.centavos FROM gente JOIN produto WHERE email = lower(trim(NEW.email)) AND item = lower(trim(NEW.item))'), /caladas/], [M4.replace('CHECK (data IS date(data))', ''), /30 de fevereiro/], [M4.replace('quem TEXT NOT NULL REFERENCES gente', 'quem TEXT NOT NULL'), /não deu erro|estrangeira/]],
+  'a-obra-grande.5': [[M4, /v_painel/], [`${M4} ${PAINEL}`, /varre tudo/], [`${M4} CREATE INDEX i ON compra (data); CREATE TABLE v_painel AS SELECT '2026-01' AS mes, 1 AS total, 1 AS acumulado, 0 AS variacao`, /chave primária/]],
 };
