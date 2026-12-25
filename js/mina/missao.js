@@ -55,7 +55,7 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
       try {
         await vitrine.abrir(`PRAGMA foreign_keys = ON;\n${def.esquema}`);
         limpar(saida);
-        for (const c of separar(A.exemplo.sql)) {
+        for (const c of separar(tx(A.exemplo.sql))) {
           const r = await vitrine.comando(c);
           if (!r.ok) { saida.append(retorno('nao', L('O banco recusou', 'The database refused'), tx(explicarErro(r.erro)))); break; }
           const ult = r.resultados[r.resultados.length - 1];

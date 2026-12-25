@@ -53,7 +53,7 @@ for (const { a, m } of missoes) {
     assert.ok(m.etapas.length >= 4 && m.etapas.length <= 7); assert.equal(m.etapas.at(-1).tipo, 'sql', 'a última é prática');
     assert.ok(m.etapas.filter(e => e.tipo === 'sql').length > m.etapas.filter(e => e.tipo === 'escolha').length, 'maioria prática');
     await banco.abrir(`PRAGMA foreign_keys = ON;\n${m.esquema}`);
-    if (m.aula.exemplo.sql) for (const c of separar(m.aula.exemplo.sql)) { const r = await banco.comando(c); assert.ok(r.ok, `exemplo: ${r.erro}`); }
+    if (m.aula.exemplo.sql) for (const x of [m.aula.exemplo.sql].flatMap(q => (q.pt ? [q.pt, q.en] : [q]))) for (const c of separar(x)) { const r = await banco.comando(c); assert.ok(r.ok, `exemplo: ${r.erro}`); }
     for (const nome of Object.keys(m.tabelas)) assert.ok((await banco.comando(`SELECT * FROM ${nome}`)).ok, `tabela ${nome} descrita e inexistente`);
   });
   m.etapas.forEach((et, i) => {

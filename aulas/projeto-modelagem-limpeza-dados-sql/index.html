@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/a-obra-grande.js. Não edite à mão. -->
+<title>Projeto de SQL: do livro sujo ao banco com regras · Mole.sql</title>
+<meta name="description" content="Projeto aberto: modele as suas tabelas, limpe um livro de vendas, registre as recusas, proteja a escrita e entregue o painel do mês. Conferido por provas.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/projeto-modelagem-limpeza-dados-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Projeto de SQL: do livro sujo ao banco com regras · Mole.sql">
+<meta property="og:description" content="Projeto aberto: modele as suas tabelas, limpe um livro de vendas, registre as recusas, proteja a escrita e entregue o painel do mês. Conferido por provas.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/projeto-modelagem-limpeza-dados-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Projeto de SQL: do livro sujo ao banco com regras",
+  "description": "Projeto aberto: modele as suas tabelas, limpe um livro de vendas, registre as recusas, proteja a escrita e entregue o painel do mês. Conferido por provas.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/projeto-modelagem-limpeza-dados-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Projeto de SQL: do livro sujo ao banco com regras",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="Projeto de SQL: do livro sujo ao banco com regras" data-en="SQL project: from a messy ledger to a sound database">Projeto de SQL: do livro sujo ao banco com regras</h1>
+  <p class="lead" data-pt="Projeto aberto: modele as suas tabelas, limpe um livro de vendas, registre as recusas, proteja a escrita e entregue o painel do mês. Conferido por provas." data-en="An open project: model your own tables, clean a sales ledger, record what was refused, guard the writes and deliver the monthly dashboard. Checked by tests.">Projeto aberto: modele as suas tabelas, limpe um livro de vendas, registre as recusas, proteja a escrita e entregue o painel do mês. Conferido por provas.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/a-obra-grande">▶ <span data-pt="Abrir a galeria “A obra grande”" data-en="Open the gallery “The great work”">Abrir a galeria “A obra grande”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu o curso." data-en="Advanced level, free, no account. In the game, this gallery opens once you have finished the course.">Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu o curso.</span></p>
+  <p data-rico data-pt="No fundo do poço há um salão vazio e um livro de vendas de verdade: datas escritas de dois jeitos, a mesma pessoa com três e-mails, quantidade “três”, preço em branco. A cooperativa quer um banco no lugar dele. **Ninguém vai dizer que tabelas criar.** Combina-se só por onde a obra será vista: cinco janelas, com nomes e colunas acertados." data-en="At the bottom of the shaft there&#39;s an empty hall and a real sales ledger: dates written two ways, the same person with three emails, a quantity of “três”, a blank price. The cooperative wants a database in its place. **Nobody will tell you which tables to create.** All that&#39;s agreed is how the work will be seen: five windows, with set names and columns.">No fundo do poço há um salão vazio e um livro de vendas de verdade: datas escritas de dois jeitos, a mesma pessoa com três e-mails, quantidade “três”, preço em branco. A cooperativa quer um banco no lugar dele. <strong>Ninguém vai dizer que tabelas criar.</strong> Combina-se só por onde a obra será vista: cinco janelas, com nomes e colunas acertados.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="Como a obra é conferida" data-en="How the work is checked">Como a obra é conferida</span></h2>
+    <p data-rico data-pt="As tabelas são suas: quantas, com que nomes, com que chaves. A prova olha para as **views** combinadas e tenta usar o banco: grava uma venda, tenta estragar, lê o plano, e repete tudo com outro livro. Dois modelos bem diferentes podem passar." data-en="The tables are yours: how many, with what names, with what keys. The test looks at the agreed **views** and tries to use the database: it writes a sale, tries to break things, reads the plan, and repeats it all with another ledger. Two quite different models can pass.">As tabelas são suas: quantas, com que nomes, com que chaves. A prova olha para as <strong>views</strong> combinadas e tenta usar o banco: grava uma venda, tenta estragar, lê o plano, e repete tudo com outro livro. Dois modelos bem diferentes podem passar.</p>
+    <p data-rico data-pt="É **um roteiro só**, que cresce. Cada parte começa com o texto que passou na anterior, e as provas antigas continuam valendo. Mudar de ideia sobre o modelo na terceira parte é permitido, e acontece com todo mundo." data-en="It&#39;s **a single script** that grows. Each part starts with the text that passed the previous one, and the old tests still apply. Changing your mind about the model in part three is allowed, and it happens to everyone.">É <strong>um roteiro só</strong>, que cresce. Cada parte começa com o texto que passou na anterior, e as provas antigas continuam valendo. Mudar de ideia sobre o modelo na terceira parte é permitido, e acontece com todo mundo.</p>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="Antes de escrever" data-en="Before you write">Antes de escrever</span></h2>
+    <p data-rico data-pt="Leia o livro inteiro, linha por linha; são doze. Anote os assuntos (quem compra, o que se vende, cada venda) e o que identifica cada um. Depois anote os defeitos. Um bom começo é ler o livro uma vez para uma tabela temporária em que o que não se entende vira nulo: as vendas e as recusas saem dela." data-en="Read the whole ledger, line by line; there are twelve. Note the subjects (who buys, what&#39;s sold, each sale) and what identifies each one. Then note the flaws. A good start is reading the ledger once into a temporary table where whatever isn&#39;t understood becomes null: the sales and the refusals come out of it.">Leia o livro inteiro, linha por linha; são doze. Anote os assuntos (quem compra, o que se vende, cada venda) e o que identifica cada um. Depois anote os defeitos. Um bom começo é ler o livro uma vez para uma tabela temporária em que o que não se entende vira nulo: as vendas e as recusas saem dela.</p>
+    <pre tabindex="0"><code>v_pessoas    (email, nome)
+v_itens      (item)
+v_vendas     (linha, dia, email, item, qtd, centavos)
+v_rejeitadas (linha, motivo)
+v_painel     (mes, total, acumulado, variacao)</code></pre>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>SELECT linha, dia, date(dia) AS lida, dia = date(dia) AS confere FROM livro;</code></pre>
+    <p data-rico data-pt="`date()` devolve nulo para `ontem` e para `07/01/2026`, que ainda precisa ser virada. E 30 de fevereiro vira 2 de março sem reclamar: só a comparação com o original denuncia." data-en="`date()` returns null for `ontem` and for `07/01/2026`, which still needs turning round. And 30 February becomes 2 March without complaint: only comparing with the original gives it away."><code>date()</code> devolve nulo para <code>ontem</code> e para <code>07/01/2026</code>, que ainda precisa ser virada. E 30 de fevereiro vira 2 de março sem reclamar: só a comparação com o original denuncia.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="No PostgreSQL, `&#39;2026-02-30&#39;::date` dá erro e derruba a carga inteira, por isso a tabela de entrada costuma ser toda em `text`, como este livro. O tipo `date` de lá dispensa o `CHECK`, e `numeric(10,2)` guarda dinheiro com exatidão; o SQLite não tem nenhum dos dois, e centavos inteiros resolvem." data-en="In PostgreSQL, `&#39;2026-02-30&#39;::date` raises an error and brings down the whole load, which is why the landing table is usually all `text`, like this ledger. The `date` type there makes the `CHECK` unnecessary, and `numeric(10,2)` stores money exactly; SQLite has neither, and whole cents do the job.">No PostgreSQL, <code>&#39;2026-02-30&#39;::date</code> dá erro e derruba a carga inteira, por isso a tabela de entrada costuma ser toda em <code>text</code>, como este livro. O tipo <code>date</code> de lá dispensa o <code>CHECK</code>, e <code>numeric(10,2)</code> guarda dinheiro com exatidão; o SQLite não tem nenhum dos dois, e centavos inteiros resolvem.</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="Guarde este roteiro: é uma peça de portfólio. Escreva junto três frases, uma sobre uma escolha do modelo, outra sobre o que você recusou e por quê, e outra sobre o que faria com um livro de dez milhões de linhas. É sobre isso que perguntam numa entrevista." data-en="Keep this script: it&#39;s a portfolio piece. Write three sentences to go with it, one on a modelling choice, one on what you refused and why, and one on what you&#39;d do with a ledger of ten million lines. That&#39;s what interviews ask about.">Guarde este roteiro: é uma peça de portfólio. Escreva junto três frases, uma sobre uma escolha do modelo, outra sobre o que você recusou e por quê, e outra sobre o que faria com um livro de dez milhões de linhas. É sobre isso que perguntam numa entrevista.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="**Parte 1: quem e o quê.** Crie as suas tabelas de pessoas e de itens, carregue-as do `livro` e mostre-as em `v_pessoas (email, nome)` e `v_itens (item)`. E-mail e item em minúsculas, sem espaços nas pontas; o nome é o da primeira linha da pessoa. Quem não tem e-mail fica de fora." data-en="**Part 1: who and what.** Create your own tables for people and items, load them from `livro` and show them in `v_pessoas (email, nome)` and `v_itens (item)`. Email and item in lowercase with no surrounding spaces; the name is the one from the person&#39;s first line. Anyone without an email stays out."><strong>Parte 1: quem e o quê.</strong> Crie as suas tabelas de pessoas e de itens, carregue-as do <code>livro</code> e mostre-as em <code>v_pessoas (email, nome)</code> e <code>v_itens (item)</code>. E-mail e item em minúsculas, sem espaços nas pontas; o nome é o da primeira linha da pessoa. Quem não tem e-mail fica de fora.</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="**Parte 2: as vendas.** Crie a sua tabela de vendas e carregue as linhas que se entendem. Mostre-as em `v_vendas (linha, dia, email, item, qtd, centavos)`: `dia` como `2026-01-07`, `qtd` inteira maior que zero, `centavos` é o preço da unidade, inteiro e maior que zero. Precisa ter pessoa com e-mail." data-en="**Part 2: the sales.** Create your sales table and load the lines that make sense. Show them in `v_vendas (linha, dia, email, item, qtd, centavos)`: `dia` as `2026-01-07`, `qtd` a whole number above zero, `centavos` the unit price, whole and above zero. There must be a person with an email."><strong>Parte 2: as vendas.</strong> Crie a sua tabela de vendas e carregue as linhas que se entendem. Mostre-as em <code>v_vendas (linha, dia, email, item, qtd, centavos)</code>: <code>dia</code> como <code>2026-01-07</code>, <code>qtd</code> inteira maior que zero, <code>centavos</code> é o preço da unidade, inteiro e maior que zero. Precisa ter pessoa com e-mail.</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="**Parte 3: o que ficou de fora.** Mostre em `v_rejeitadas (linha, motivo)` toda linha do livro que não virou venda. Motivo: o primeiro que se aplica, nesta ordem: `pessoa`, `data`, `quantidade`, `preco`." data-en="**Part 3: what was left out.** Show in `v_rejeitadas (linha, motivo)` every line of the ledger that didn&#39;t become a sale. Reason: the first that applies, in this order: `pessoa`, `data`, `quantidade`, `preco`."><strong>Parte 3: o que ficou de fora.</strong> Mostre em <code>v_rejeitadas (linha, motivo)</code> toda linha do livro que não virou venda. Motivo: o primeiro que se aplica, nesta ordem: <code>pessoa</code>, <code>data</code>, <code>quantidade</code>, <code>preco</code>.</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="**Parte 4: a porta de entrada.** Vendas novas chegam por `INSERT INTO v_vendas (dia, email, item, qtd, centavos)`. Uma venda correta tem de aparecer; pessoa ou item desconhecido, data que não existe, quantidade ou preço errados têm de dar **erro**. Toda tabela com chave primária, e as ligações declaradas." data-en="**Part 4: the way in.** New sales arrive through `INSERT INTO v_vendas (dia, email, item, qtd, centavos)`. A correct sale must show up; an unknown person or item, a date that doesn&#39;t exist, a wrong quantity or price must raise an **error**. Every table with a primary key, and the links declared."><strong>Parte 4: a porta de entrada.</strong> Vendas novas chegam por <code>INSERT INTO v_vendas (dia, email, item, qtd, centavos)</code>. Uma venda correta tem de aparecer; pessoa ou item desconhecido, data que não existe, quantidade ou preço errados têm de dar <strong>erro</strong>. Toda tabela com chave primária, e as ligações declaradas.</span></li>
+        <li><b data-pt="Exercício 5" data-en="Exercise 5">Exercício 5</b> <span data-rico data-pt="**Parte 5: o painel.** Entregue `v_painel (mes, total, acumulado, variacao)`, com `mes` como `2026-01` e valores em centavos. E quem filtrar `v_vendas` por um intervalo de `dia` não pode varrer todas as vendas. Todas as provas anteriores continuam valendo." data-en="**Part 5: the dashboard.** Deliver `v_painel (mes, total, acumulado, variacao)`, with `mes` as `2026-01` and amounts in cents. And whoever filters `v_vendas` by a range of `dia` mustn&#39;t scan every sale. All the earlier tests still apply."><strong>Parte 5: o painel.</strong> Entregue <code>v_painel (mes, total, acumulado, variacao)</code>, com <code>mes</code> como <code>2026-01</code> e valores em centavos. E quem filtrar <code>v_vendas</code> por um intervalo de <code>dia</code> não pode varrer todas as vendas. Todas as provas anteriores continuam valendo.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>livro</code>: <span data-rico data-pt="o livro de vendas, tudo em texto; não mexa nele" data-en="the sales ledger, all text; don&#39;t change it">o livro de vendas, tudo em texto; não mexa nele</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/a-obra-grande">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../consulta-lenta-reescrever-sql/">← <span data-pt="Consulta lenta em SQL: achar a causa e reescrever" data-en="Slow SQL queries: find the cause and rewrite them">Consulta lenta em SQL: achar a causa e reescrever</span></a>
+    <a href="../../ementa/#avancado"><span data-pt="Ver a ementa completa →" data-en="See the full syllabus →">Ver a ementa completa →</span></a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>

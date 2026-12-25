@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/chave-certa.js. Não edite à mão. -->
+<title>Permissão mínima: GRANT, REVOKE e auditoria em SQL · Mole.sql</title>
+<meta name="description" content="Descubra quem pode ler o quê, inclusive por herança de papéis, ache permissões que ninguém usa e gere os comandos GRANT e REVOKE com SQL.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/permissao-minima-grant-revoke-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Permissão mínima: GRANT, REVOKE e auditoria em SQL · Mole.sql">
+<meta property="og:description" content="Descubra quem pode ler o quê, inclusive por herança de papéis, ache permissões que ninguém usa e gere os comandos GRANT e REVOKE com SQL.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/permissao-minima-grant-revoke-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Permissão mínima: GRANT, REVOKE e auditoria em SQL",
+  "description": "Descubra quem pode ler o quê, inclusive por herança de papéis, ache permissões que ninguém usa e gere os comandos GRANT e REVOKE com SQL.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/permissao-minima-grant-revoke-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Permissão mínima: GRANT, REVOKE e auditoria em SQL",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="Permissão mínima: GRANT, REVOKE e auditoria em SQL" data-en="Least privilege: GRANT, REVOKE and auditing in SQL">Permissão mínima: GRANT, REVOKE e auditoria em SQL</h1>
+  <p class="lead" data-pt="Descubra quem pode ler o quê, inclusive por herança de papéis, ache permissões que ninguém usa e gere os comandos GRANT e REVOKE com SQL." data-en="Find out who can read what, including through role inheritance, spot permissions nobody uses and generate GRANT and REVOKE commands with SQL.">Descubra quem pode ler o quê, inclusive por herança de papéis, ache permissões que ninguém usa e gere os comandos GRANT e REVOKE com SQL.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/chave-certa">▶ <span data-pt="Abrir a galeria “Só a chave certa”" data-en="Open the gallery “Only the right key”">Abrir a galeria “Só a chave certa”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “Além do SQL”." data-en="Advanced level, free, no account. In the game, this gallery opens once you have finished the “Beyond SQL” chamber.">Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “Além do SQL”.</span></p>
+  <p data-rico data-pt="No molho de chaves da portaria há uma do cofre e outra da folha de pagamento. Alguém pôs “por garantia”, em 2024. Na galeria anterior você viu o que acontece quando um papel na fresta vira comando: ele abre **tudo o que aquela chave abre**. A segunda defesa é o molho ter só a chave certa." data-en="On the gatehouse key ring there&#39;s one for the safe and another for the payroll. Someone put them there “just in case”, in 2024. In the previous gallery you saw what happens when a note in the crack becomes a command: it opens **everything that key opens**. The second defence is a key ring holding only the right key.">No molho de chaves da portaria há uma do cofre e outra da folha de pagamento. Alguém pôs “por garantia”, em 2024. Na galeria anterior você viu o que acontece quando um papel na fresta vira comando: ele abre <strong>tudo o que aquela chave abre</strong>. A segunda defesa é o molho ter só a chave certa.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="Papéis, e não pessoas" data-en="Roles, not people">Papéis, e não pessoas</span></h2>
+    <p data-rico data-pt="Nos bancos com servidor, a permissão se dá a um **papel** (*role*): `GRANT SELECT ON ramais TO recepcao`. As pessoas e os programas entram no papel. Quando alguém muda de setor, muda de papel, e ninguém precisa lembrar de vinte permissões soltas." data-en="In server databases, permission is given to a **role**: `GRANT SELECT ON ramais TO recepcao`. People and programs join the role. When someone changes department, they change roles, and nobody has to remember twenty loose permissions.">Nos bancos com servidor, a permissão se dá a um <strong>papel</strong> (<em lang="en">role</em>): <code>GRANT SELECT ON ramais TO recepcao</code>. As pessoas e os programas entram no papel. Quando alguém muda de setor, muda de papel, e ninguém precisa lembrar de vinte permissões soltas.</p>
+    <p data-rico data-pt="Um papel pode estar dentro de outro e **herdar** o que ele tem. Por isso, olhar só as concessões diretas engana: o estágio não tem nenhuma linha própria e, ainda assim, apaga o estoque." data-en="A role can sit inside another and **inherit** what it has. So looking only at direct grants misleads: the trainee has no row of their own and can still delete from the stock.">Um papel pode estar dentro de outro e <strong>herdar</strong> o que ele tem. Por isso, olhar só as concessões diretas engana: o estágio não tem nenhuma linha própria e, ainda assim, apaga o estoque.</p>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="O mínimo que funciona" data-en="The least that works">O mínimo que funciona</span></h2>
+    <p data-rico data-pt="Comece do nada e conceda o que a tarefa pede: tabela por tabela, ação por ação. O programa que mostra ramais precisa de `SELECT` numa view, e não de ser dono do banco. A conta que roda migrações é outra, usada só na hora da migração." data-en="Start from nothing and grant what the task needs: table by table, action by action. The program that shows extensions needs `SELECT` on one view, not ownership of the database. The account that runs migrations is a different one, used only at migration time.">Comece do nada e conceda o que a tarefa pede: tabela por tabela, ação por ação. O programa que mostra ramais precisa de <code>SELECT</code> numa view, e não de ser dono do banco. A conta que roda migrações é outra, usada só na hora da migração.</p>
+    <p data-rico data-pt="Para enxugar o que já existe, compare o **concedido** com o **usado**. Antes de tirar, olhe um período que cubra o ano todo: o fechamento anual só usa a permissão em dezembro." data-en="To trim what already exists, compare what&#39;s **granted** with what&#39;s **used**. Before removing, look at a period covering the whole year: the yearly closing uses its permission only in December.">Para enxugar o que já existe, compare o <strong>concedido</strong> com o <strong>usado</strong>. Antes de tirar, olhe um período que cubra o ano todo: o fechamento anual só usa a permissão em dezembro.</p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>SELECT c.papel, c.tabela, c.acao, MAX(u.dia) AS ultimo_uso
+FROM concessoes c
+LEFT JOIN usos u ON u.papel = c.papel AND u.tabela = c.tabela AND u.acao = c.acao
+WHERE c.papel = &#39;app_portaria&#39;
+GROUP BY c.papel, c.tabela, c.acao;</code></pre>
+    <p data-rico data-pt="A portaria usa `ramais` todo dia. Leu `salarios` uma vez, em 2024, e nunca abriu `cofres`. São duas chaves que só servem a quem roubar o molho." data-en="The gatehouse uses `ramais` every day. It read `salarios` once, in 2024, and never opened `cofres`. Those are two keys that only help whoever steals the ring.">A portaria usa <code>ramais</code> todo dia. Leu <code>salarios</code> uma vez, em 2024, e nunca abriu <code>cofres</code>. São duas chaves que só servem a quem roubar o molho.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="O **SQLite não tem usuários nem `GRANT`**: quem abre o arquivo pode tudo, e a proteção é a do sistema de arquivos. Por isso aqui as permissões estão em tabelas, um retrato do que um servidor guarda no catálogo. No PostgreSQL, veja `information_schema.role_table_grants` e `pg_auth_members`; no MySQL, `SHOW GRANTS`. A tabela `usos` viria do registro de auditoria, como a extensão `pgaudit`. Para limitar **linhas**, e não tabelas, o PostgreSQL tem `CREATE POLICY` (*row level security*)." data-en="**SQLite has no users and no `GRANT`**: whoever opens the file can do everything, and the protection is the file system&#39;s. That&#39;s why permissions are in tables here, a portrait of what a server keeps in its catalogue. In PostgreSQL, look at `information_schema.role_table_grants` and `pg_auth_members`; in MySQL, `SHOW GRANTS`. The `usos` table would come from the audit log, such as the `pgaudit` extension. To limit **rows** rather than tables, PostgreSQL has `CREATE POLICY` (row level security).">O <strong>SQLite não tem usuários nem <code>GRANT</code></strong>: quem abre o arquivo pode tudo, e a proteção é a do sistema de arquivos. Por isso aqui as permissões estão em tabelas, um retrato do que um servidor guarda no catálogo. No PostgreSQL, veja <code>information_schema.role_table_grants</code> e <code>pg_auth_members</code>; no MySQL, <code>SHOW GRANTS</code>. A tabela <code>usos</code> viria do registro de auditoria, como a extensão <code>pgaudit</code>. Para limitar <strong>linhas</strong>, e não tabelas, o PostgreSQL tem <code>CREATE POLICY</code> (<em lang="en">row level security</em>).</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="Senha de banco não vai no código nem no repositório. Conta de programa não é conta de gente: cada uma tem a sua, para o registro dizer quem fez o quê. Revise as concessões a cada seis meses e no dia em que alguém sai. E guarde o roteiro de volta: retirar uma permissão usada derruba um serviço, e o conserto tem de ser rápido." data-en="Database passwords don&#39;t go in the code or the repository. A program&#39;s account isn&#39;t a person&#39;s account: each has its own, so the log can say who did what. Review grants every six months and on the day someone leaves. And keep the way back scripted: removing a permission in use takes a service down, and the fix must be quick.">Senha de banco não vai no código nem no repositório. Conta de programa não é conta de gente: cada uma tem a sua, para o registro dizer quem fez o quê. Revise as concessões a cada seis meses e no dia em que alguém sai. E guarde o roteiro de volta: retirar uma permissão usada derruba um serviço, e o conserto tem de ser rápido.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="Hoje é 31 de março de 2026. Liste as concessões **sem nenhum uso desde 1º de abril de 2025**: `papel`, `tabela`, `acao`. As que nunca foram usadas contam." data-en="Today is 31 March 2026. List the grants with **no use since 1 April 2025**: `papel`, `tabela`, `acao`. The ones never used count too.">Hoje é 31 de março de 2026. Liste as concessões <strong>sem nenhum uso desde 1º de abril de 2025</strong>: <code>papel</code>, <code>tabela</code>, <code>acao</code>. As que nunca foram usadas contam.</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="Quem consegue **apagar** (`DELETE`) o `estoque`? Conte também quem herda, em qualquer profundidade. Mostre `papel` e `por`, o papel de onde vem a permissão." data-en="Who can **delete** from `estoque`? Count those who inherit it too, at any depth. Show `papel` and `por`, the role the permission comes from.">Quem consegue <strong>apagar</strong> (<code>DELETE</code>) o <code>estoque</code>? Conte também quem herda, em qualquer profundidade. Mostre <code>papel</code> e <code>por</code>, o papel de onde vem a permissão.</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="O programa da portaria precisa mostrar nome e ramal de quem é público. Que permissão você dá à conta dele?" data-en="The gatehouse program needs to show the name and extension of public people. What permission do you give its account?">O programa da portaria precisa mostrar nome e ramal de quem é público. Que permissão você dá à conta dele?</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="Sem ajuda agora: faça o SQL **escrever SQL**. A tabela `pedido` diz o que cada papel deve ter. Compare com `concessoes` e devolva, numa coluna só, os comandos que levam de uma à outra, em ordem alfabética: `REVOKE UPDATE ON estoque FROM escritorio;` para o que sobra e `GRANT SELECT ON ramais TO escritorio;` para o que falta. Nada para o que já está certo." data-en="No help now: make SQL **write SQL**. The table `pedido` says what each role should have. Compare it with `concessoes` and return, in a single column, the commands that take one to the other, in alphabetical order: `REVOKE UPDATE ON estoque FROM escritorio;` for what&#39;s in excess and `GRANT SELECT ON ramais TO escritorio;` for what&#39;s missing. Nothing for what&#39;s already right.">Sem ajuda agora: faça o SQL <strong>escrever SQL</strong>. A tabela <code>pedido</code> diz o que cada papel deve ter. Compare com <code>concessoes</code> e devolva, numa coluna só, os comandos que levam de uma à outra, em ordem alfabética: <code>REVOKE UPDATE ON estoque FROM escritorio;</code> para o que sobra e <code>GRANT SELECT ON ramais TO escritorio;</code> para o que falta. Nada para o que já está certo.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>papeis</code>: <span data-rico data-pt="quem existe e para que serve" data-en="who exists and what for">quem existe e para que serve</span></li>
+        <li><code>membros</code>: <span data-rico data-pt="`papel` está dentro de `dentro_de` e herda o que ele pode" data-en="`papel` sits inside `dentro_de` and inherits what it can do"><code>papel</code> está dentro de <code>dentro_de</code> e herda o que ele pode</span></li>
+        <li><code>concessoes</code>: <span data-rico data-pt="o que foi dado direto a cada papel" data-en="what was granted directly to each role">o que foi dado direto a cada papel</span></li>
+        <li><code>usos</code>: <span data-rico data-pt="registro de auditoria: a última vez que cada permissão serviu" data-en="audit log: the last time each permission was used">registro de auditoria: a última vez que cada permissão serviu</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/chave-certa">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../injecao-de-sql-parametros/">← <span data-pt="Injeção de SQL: como acontece e como se evita" data-en="SQL injection: how it happens and how to prevent it">Injeção de SQL: como acontece e como se evita</span></a>
+    <a href="../consulta-lenta-reescrever-sql/"><span data-pt="Consulta lenta em SQL: achar a causa e reescrever" data-en="Slow SQL queries: find the cause and rewrite them">Consulta lenta em SQL: achar a causa e reescrever</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>

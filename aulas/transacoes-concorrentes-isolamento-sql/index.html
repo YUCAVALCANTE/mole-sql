@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/um-trilho-so.js. Não edite à mão. -->
+<title>Transações ao mesmo tempo: atualização perdida em SQL · Mole.sql</title>
+<meta name="description" content="Duas sessões mexem na mesma linha. Corrija a atualização perdida com UPDATE condicional, coluna de versão e BEGIN IMMEDIATE, em todas as ordens.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/transacoes-concorrentes-isolamento-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Transações ao mesmo tempo: atualização perdida em SQL · Mole.sql">
+<meta property="og:description" content="Duas sessões mexem na mesma linha. Corrija a atualização perdida com UPDATE condicional, coluna de versão e BEGIN IMMEDIATE, em todas as ordens.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/transacoes-concorrentes-isolamento-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Transações ao mesmo tempo: atualização perdida em SQL",
+  "description": "Duas sessões mexem na mesma linha. Corrija a atualização perdida com UPDATE condicional, coluna de versão e BEGIN IMMEDIATE, em todas as ordens.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/transacoes-concorrentes-isolamento-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Transações ao mesmo tempo: atualização perdida em SQL",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="Transações ao mesmo tempo: atualização perdida em SQL" data-en="Concurrent transactions: the lost update in SQL">Transações ao mesmo tempo: atualização perdida em SQL</h1>
+  <p class="lead" data-pt="Duas sessões mexem na mesma linha. Corrija a atualização perdida com UPDATE condicional, coluna de versão e BEGIN IMMEDIATE, em todas as ordens." data-en="Two sessions touch the same row. Fix the lost update with a conditional UPDATE, a version column and BEGIN IMMEDIATE, in every possible order.">Duas sessões mexem na mesma linha. Corrija a atualização perdida com UPDATE condicional, coluna de versão e BEGIN IMMEDIATE, em todas as ordens.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/um-trilho-so">▶ <span data-pt="Abrir a galeria “Um trilho só”" data-en="Open the gallery “A single track”">Abrir a galeria “Um trilho só”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “A integridade”." data-en="Advanced level, free, no account. In the game, this gallery opens once you have finished the “Integrity” chamber.">Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “A integridade”.</span></p>
+  <p data-rico data-pt="O trilho é um só, e hoje há dois carrinhos. Um leu que havia 10 cordas e saiu para buscar 3; o outro também leu 10 e saiu para buscar 5. Cada um anotou o saldo que calculou. No papel sobraram 5, e na prateleira há 2. Ninguém errou a conta: os dois estavam certos **na hora em que leram**." data-en="There&#39;s a single track, and today there are two carts. One read that there were 10 ropes and left to fetch 3; the other also read 10 and left to fetch 5. Each wrote down the balance they worked out. On paper there are 5 left, and on the shelf there are 2. Nobody got the sum wrong: both were right **at the moment they read**.">O trilho é um só, e hoje há dois carrinhos. Um leu que havia 10 cordas e saiu para buscar 3; o outro também leu 10 e saiu para buscar 5. Cada um anotou o saldo que calculou. No papel sobraram 5, e na prateleira há 2. Ninguém errou a conta: os dois estavam certos <strong>na hora em que leram</strong>.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="O espaço entre ler e gravar" data-en="The gap between reading and writing">O espaço entre ler e gravar</span></h2>
+    <p data-rico data-pt="Na câmara 08 a transação protegia de uma queda no meio do caminho. Aqui ninguém cai: há **outra pessoa** no meio do caminho. Se o programa lê um saldo, calcula fora do banco e grava o resultado, tudo o que aconteceu nesse intervalo é apagado. Chama-se atualização perdida, e ela não dá erro nenhum." data-en="In chamber 08 the transaction protected you from a crash halfway. Here nobody crashes: there&#39;s **someone else** halfway. If the application reads a balance, computes outside the database and writes the result, everything that happened in between is wiped out. It&#39;s called a lost update, and it raises no error at all.">Na câmara 08 a transação protegia de uma queda no meio do caminho. Aqui ninguém cai: há <strong>outra pessoa</strong> no meio do caminho. Se o programa lê um saldo, calcula fora do banco e grava o resultado, tudo o que aconteceu nesse intervalo é apagado. Chama-se atualização perdida, e ela não dá erro nenhum.</p>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="Três jeitos de fechar o espaço" data-en="Three ways to close the gap">Três jeitos de fechar o espaço</span></h2>
+    <p data-rico data-pt="**Um comando só.** `UPDATE … SET saldo = saldo - 3 WHERE saldo &gt;= 3` lê, confere e grava sem deixar brecha. Se a linha não mudou, não havia saldo." data-en="**A single command.** `UPDATE … SET saldo = saldo - 3 WHERE saldo &gt;= 3` reads, checks and writes with no gap. If no row changed, there wasn&#39;t enough."><strong>Um comando só.</strong> <code>UPDATE … SET saldo = saldo - 3 WHERE saldo &gt;= 3</code> lê, confere e grava sem deixar brecha. Se a linha não mudou, não havia saldo.</p>
+    <p data-rico data-pt="**Versão.** Quando uma pessoa passa dez minutos editando um texto, ninguém segura trava esse tempo todo. A linha leva um número de versão, e o `UPDATE` só vale se a versão ainda for a que foi lida. Quem chegou tarde descobre, relê e tenta de novo." data-en="**A version.** When someone spends ten minutes editing a text, nobody holds a lock for that long. The row carries a version number, and the `UPDATE` only counts if the version is still the one that was read. Whoever arrives late finds out, rereads and tries again."><strong>Versão.</strong> Quando uma pessoa passa dez minutos editando um texto, ninguém segura trava esse tempo todo. A linha leva um número de versão, e o <code>UPDATE</code> só vale se a versão ainda for a que foi lida. Quem chegou tarde descobre, relê e tenta de novo.</p>
+    <p data-rico data-pt="**Trava.** Quando a decisão envolve várias linhas ou vários comandos, pegue a vez antes de ler. No SQLite, `BEGIN IMMEDIATE` faz a outra sessão esperar já na entrada." data-en="**A lock.** When the decision involves several rows or several commands, take your turn before reading. In SQLite, `BEGIN IMMEDIATE` makes the other session wait right at the door."><strong>Trava.</strong> Quando a decisão envolve várias linhas ou vários comandos, pegue a vez antes de ler. No SQLite, <code>BEGIN IMMEDIATE</code> faz a outra sessão esperar já na entrada.</p>
+  </section>
+  <section aria-labelledby="t-s3">
+    <h2 id="t-s3"><span data-pt="Como esta bancada testa" data-en="How this bench tests">Como esta bancada testa</span></h2>
+    <p data-rico data-pt="O seu roteiro roda por duas sessões, A e B, com valores diferentes em `:qtd` ou `:nome`. A bancada experimenta **todas as ordens possíveis** de intercalar os comandos, e a regra tem de valer em cada uma. O que um `SELECT` devolve fica guardado e pode ser usado depois: a coluna `saldo` vira `:saldo`." data-en="Your script is run by two sessions, A and B, with different values in `:qtd` or `:nome`. The bench tries **every possible order** of interleaving the commands, and the rule must hold in each one. What a `SELECT` returns is kept and can be used later: the column `saldo` becomes `:saldo`.">O seu roteiro roda por duas sessões, A e B, com valores diferentes em <code>:qtd</code> ou <code>:nome</code>. A bancada experimenta <strong>todas as ordens possíveis</strong> de intercalar os comandos, e a regra tem de valer em cada uma. O que um <code>SELECT</code> devolve fica guardado e pode ser usado depois: a coluna <code>saldo</code> vira <code>:saldo</code>.</p>
+    <p data-rico data-pt="O banco do navegador tem uma conexão só, então as duas sessões são encenadas: os comandos são reais, e a espera pela trava é imitada pela bancada." data-en="The browser&#39;s database has a single connection, so the two sessions are staged: the commands are real, and the wait for the lock is imitated by the bench.">O banco do navegador tem uma conexão só, então as duas sessões são encenadas: os comandos são reais, e a espera pela trava é imitada pela bancada.</p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code data-pt="SELECT saldo FROM estoque WHERE item = &#39;corda&#39;;            -- A lê 10
+SELECT saldo FROM estoque WHERE item = &#39;corda&#39;;            -- B lê 10
+UPDATE estoque SET saldo = 10 - 3 WHERE item = &#39;corda&#39;;    -- A grava 7
+UPDATE estoque SET saldo = 10 - 5 WHERE item = &#39;corda&#39;;    -- B grava 5
+SELECT saldo FROM estoque WHERE item = &#39;corda&#39;;" data-en="SELECT saldo FROM estoque WHERE item = &#39;corda&#39;;            -- A reads 10
+SELECT saldo FROM estoque WHERE item = &#39;corda&#39;;            -- B reads 10
+UPDATE estoque SET saldo = 10 - 3 WHERE item = &#39;corda&#39;;    -- A writes 7
+UPDATE estoque SET saldo = 10 - 5 WHERE item = &#39;corda&#39;;    -- B writes 5
+SELECT saldo FROM estoque WHERE item = &#39;corda&#39;;">SELECT saldo FROM estoque WHERE item = &#39;corda&#39;;            -- A lê 10
+SELECT saldo FROM estoque WHERE item = &#39;corda&#39;;            -- B lê 10
+UPDATE estoque SET saldo = 10 - 3 WHERE item = &#39;corda&#39;;    -- A grava 7
+UPDATE estoque SET saldo = 10 - 5 WHERE item = &#39;corda&#39;;    -- B grava 5
+SELECT saldo FROM estoque WHERE item = &#39;corda&#39;;</code></pre>
+    <p data-rico data-pt="Saíram 8 cordas de 10, e o saldo diz 5. A retirada de A sumiu. Rode de novo com `saldo - 3` e `saldo - 5` no lugar das contas prontas: dá 2, em qualquer ordem." data-en="8 ropes left out of 10, and the balance says 5. A&#39;s withdrawal has vanished. Run it again with `saldo - 3` and `saldo - 5` instead of the ready-made sums: you get 2, in either order.">Saíram 8 cordas de 10, e o saldo diz 5. A retirada de A sumiu. Rode de novo com <code>saldo - 3</code> e <code>saldo - 5</code> no lugar das contas prontas: dá 2, em qualquer ordem.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="O SQLite deixa uma sessão escrever por vez no banco inteiro. PostgreSQL, MySQL e SQL Server travam por linha, e muita gente escreve junto. No PostgreSQL o padrão é `READ COMMITTED`: cada comando vê o que já foi confirmado, e o ler-calcular-gravar perde atualização do mesmo jeito. Lá, para segurar a linha lida, use `SELECT … FOR UPDATE`; em `REPEATABLE READ` e `SERIALIZABLE`, o banco recusa uma das duas com o erro `40001`, e o programa precisa tentar de novo." data-en="SQLite lets one session write at a time in the whole database. PostgreSQL, MySQL and SQL Server lock by row, and many people write together. PostgreSQL&#39;s default is `READ COMMITTED`: each command sees what&#39;s already committed, and read-compute-write loses updates just the same. There, to hold the row you read, use `SELECT … FOR UPDATE`; in `REPEATABLE READ` and `SERIALIZABLE`, the database rejects one of the two with error `40001`, and the application must try again.">O SQLite deixa uma sessão escrever por vez no banco inteiro. PostgreSQL, MySQL e SQL Server travam por linha, e muita gente escreve junto. No PostgreSQL o padrão é <code>READ COMMITTED</code>: cada comando vê o que já foi confirmado, e o ler-calcular-gravar perde atualização do mesmo jeito. Lá, para segurar a linha lida, use <code>SELECT … FOR UPDATE</code>; em <code>REPEATABLE READ</code> e <code>SERIALIZABLE</code>, o banco recusa uma das duas com o erro <code>40001</code>, e o programa precisa tentar de novo.</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="Este defeito não aparece no teste de uma pessoa só; aparece no dia do pico. Desconfie de todo código que faz `SELECT`, um `if` e depois `UPDATE`. E mantenha a transação curta: nada de esperar resposta da internet, ou da pessoa, com a trava na mão." data-en="This bug doesn&#39;t show up when one person tests; it shows up on the busiest day. Be suspicious of any code that does a `SELECT`, an `if` and then an `UPDATE`. And keep transactions short: no waiting for the internet, or for a person, while holding the lock.">Este defeito não aparece no teste de uma pessoa só; aparece no dia do pico. Desconfie de todo código que faz <code>SELECT</code>, um <code>if</code> e depois <code>UPDATE</code>. E mantenha a transação curta: nada de esperar resposta da internet, ou da pessoa, com a trava na mão.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="A retira 3 cordas e B retira 5, das 10. Conserte o roteiro para o saldo final ser sempre 2, não importa quem passe na frente. As duas sessões rodam o mesmo texto, cada uma com o seu `:qtd`." data-en="A takes 3 ropes and B takes 5, out of 10. Fix the script so the final balance is always 2, whoever goes first. Both sessions run the same text, each with its own `:qtd`.">A retira 3 cordas e B retira 5, das 10. Conserte o roteiro para o saldo final ser sempre 2, não importa quem passe na frente. As duas sessões rodam o mesmo texto, cada uma com o seu <code>:qtd</code>.</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="Agora são 6 lampiões: A quer 4 e B quer 5. Não dá para os dois. Quem chegar primeiro leva **tudo o que pediu**; o outro não leva nada, e o saldo nunca fica negativo." data-en="Now there are 6 lanterns: A wants 4 and B wants 5. There isn&#39;t enough for both. Whoever gets there first takes **everything they asked for**; the other takes nothing, and the balance never goes negative.">Agora são 6 lampiões: A quer 4 e B quer 5. Não dá para os dois. Quem chegar primeiro leva <strong>tudo o que pediu</strong>; o outro não leva nada, e o saldo nunca fica negativo.</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="Duas pessoas abrem a mesma ficha, leem o `texto`, acrescentam a sua `:nota` e salvam o texto inteiro. Quem salvar por cima de uma versão que não leu tem de ser **recusado** (nenhuma linha muda). A cada gravação aceita, `versao` sobe 1." data-en="Two people open the same card, read the `texto`, add their `:nota` and save the whole text. Whoever would save over a version they haven&#39;t read must be **refused** (no row changes). On every accepted save, `versao` goes up by 1.">Duas pessoas abrem a mesma ficha, leem o <code>texto</code>, acrescentam a sua <code>:nota</code> e salvam o texto inteiro. Quem salvar por cima de uma versão que não leu tem de ser <strong>recusado</strong> (nenhuma linha muda). A cada gravação aceita, <code>versao</code> sobe 1.</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="Regra: sempre **um vigia de plantão**. Hoje há dois. Cada um abre uma transação, conta 2 no plantão, e tira o próprio nome, uma linha diferente cada. No PostgreSQL em `READ COMMITTED`, o que acontece?" data-en="Rule: always **one guard on duty**. Today there are two. Each opens a transaction, counts 2 on duty, and removes their own name, a different row each. In PostgreSQL under `READ COMMITTED`, what happens?">Regra: sempre <strong>um vigia de plantão</strong>. Hoje há dois. Cada um abre uma transação, conta 2 no plantão, e tira o próprio nome, uma linha diferente cada. No PostgreSQL em <code>READ COMMITTED</code>, o que acontece?</span></li>
+        <li><b data-pt="Exercício 5" data-en="Exercise 5">Exercício 5</b> <span data-rico data-pt="Sem ajuda agora. Resta **1 lugar** na descida 1, e Aru e Bela pedem ao mesmo tempo. Quem conseguir ganha uma linha em `bilhetes` e gasta um lugar em `livres`; o outro não ganha nada. Lugares livres e bilhetes têm de somar sempre 4, **mesmo se a luz cair entre dois comandos**." data-en="No help now. There&#39;s **1 place** left on descent 1, and Aru and Bela ask at the same time. Whoever gets it earns a row in `bilhetes` and uses up a place in `livres`; the other gets nothing. Free places and tickets must always add up to 4, **even if the power goes out between two commands**.">Sem ajuda agora. Resta <strong>1 lugar</strong> na descida 1, e Aru e Bela pedem ao mesmo tempo. Quem conseguir ganha uma linha em <code>bilhetes</code> e gasta um lugar em <code>livres</code>; o outro não ganha nada. Lugares livres e bilhetes têm de somar sempre 4, <strong>mesmo se a luz cair entre dois comandos</strong>.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>estoque</code>: <span data-rico data-pt="saldo de cada item da oficina" data-en="balance of each workshop item">saldo de cada item da oficina</span></li>
+        <li><code>fichas</code>: <span data-rico data-pt="anotações editadas por mais de uma pessoa" data-en="notes edited by more than one person">anotações editadas por mais de uma pessoa</span></li>
+        <li><code>descidas</code>: <span data-rico data-pt="lugares livres em cada descida" data-en="free places on each descent">lugares livres em cada descida</span></li>
+        <li><code>bilhetes</code>: <span data-rico data-pt="quem já tem lugar" data-en="who already has a place">quem já tem lugar</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/um-trilho-so">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../indice-composto-explain-query-plan-sql/">← <span data-pt="Índice composto e EXPLAIN QUERY PLAN em SQL" data-en="Composite indexes and EXPLAIN QUERY PLAN in SQL">Índice composto e EXPLAIN QUERY PLAN em SQL</span></a>
+    <a href="../migracao-segura-banco-de-dados-sql/"><span data-pt="Migração segura de banco: expandir, copiar, retirar" data-en="Safe database migrations: expand, copy, contract">Migração segura de banco: expandir, copiar, retirar</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>

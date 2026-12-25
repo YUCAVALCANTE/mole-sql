@@ -1,4 +1,4 @@
-import { t, pergunta } from './_base.js';
+import { t, comEn, pergunta } from './_base.js';
 
 const DADOS = `CREATE TABLE acesas (lanterna TEXT NOT NULL, dia TEXT NOT NULL, turno TEXT NOT NULL, PRIMARY KEY (lanterna, dia, turno));
 INSERT INTO acesas VALUES ('L1','2026-02-26','manhã'), ('L1','2026-02-27','manhã'), ('L1','2026-02-27','noite'), ('L1','2026-02-28','noite'), ('L1','2026-03-01','manhã'), ('L1','2026-03-04','manhã'), ('L1','2026-03-05','manhã'),
@@ -18,7 +18,7 @@ export default {
     { titulo: t("A diferença que não muda", "The difference that doesn't change"), texto: [
       t("Numere os dias de uma lanterna: 1, 2, 3… Em dias seguidos, a data anda de um em um e o número também, então **data menos número** dá sempre o mesmo valor. Quando há um buraco, a data salta e o número não. A diferença muda, e começa outra ilha. Agrupe por ela.", "Number a lantern's days: 1, 2, 3… On consecutive days the date moves one by one and so does the number, so **date minus number** always gives the same value. When there's a gap the date jumps and the number doesn't. The difference changes, and another island begins. Group by it."),
       t("A numeração precisa de um dia por linha. Se a mesma data aparece duas vezes (manhã e noite), o número anda e a data não, e a ilha quebra no meio. Tire as repetições antes de numerar.", "The numbering needs one day per row. If the same date shows up twice (morning and night), the number moves and the date doesn't, and the island breaks in the middle. Remove repeats before numbering.") ],
-      sql: "dia          n   dia − n\n2026-02-26   1   2026-02-25\n2026-02-27   2   2026-02-25\n2026-02-28   3   2026-02-25\n2026-03-01   4   2026-02-25\n2026-03-04   5   2026-02-27  ← outra ilha" },
+      sql: comEn("dia          n   dia − n\n2026-02-26   1   2026-02-25\n2026-02-27   2   2026-02-25\n2026-02-28   3   2026-02-25\n2026-03-01   4   2026-02-25\n2026-03-04   5   2026-02-27  ← outra ilha", ["dia ", "day "], ["dia −", "day −"], ["outra ilha", "another island"]) },
     { titulo: t("Marcar o começo e somar", "Mark the start and add up"), texto: [
       t("Há um segundo método, mais geral. Compare cada linha com a anterior usando `LAG` e marque 1 quando começa um grupo novo, 0 quando continua. A **soma acumulada** dessas marcas é o número do grupo: ela só sobe quando aparece um começo.", "There's a second, more general method. Compare each row with the previous one using `LAG` and mark 1 when a new group starts, 0 when it continues. The **running sum** of those marks is the group number: it only rises when a start appears."),
       t("Esse método serve quando “seguido” não quer dizer “dia +1”. Sessão de uso é o exemplo clássico: duas passagens são da mesma visita se há no máximo 30 minutos entre elas.", "That method works when “consecutive” doesn't mean “day + 1”. A usage session is the classic example: two passes belong to the same visit if there are at most 30 minutes between them.") ] } ],

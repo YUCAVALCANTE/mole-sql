@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/trocar-escoras.js. Não edite à mão. -->
+<title>Migração segura de banco: expandir, copiar, retirar · Mole.sql</title>
+<meta name="description" content="Mude uma tabela em uso sem parar o programa: coluna nova, cópia conferida, reconstrução da tabela com chaves estrangeiras e view de transição.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/migracao-segura-banco-de-dados-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Migração segura de banco: expandir, copiar, retirar · Mole.sql">
+<meta property="og:description" content="Mude uma tabela em uso sem parar o programa: coluna nova, cópia conferida, reconstrução da tabela com chaves estrangeiras e view de transição.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/migracao-segura-banco-de-dados-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Migração segura de banco: expandir, copiar, retirar",
+  "description": "Mude uma tabela em uso sem parar o programa: coluna nova, cópia conferida, reconstrução da tabela com chaves estrangeiras e view de transição.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/migracao-segura-banco-de-dados-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Migração segura de banco: expandir, copiar, retirar",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="Migração segura de banco: expandir, copiar, retirar" data-en="Safe database migrations: expand, copy, contract">Migração segura de banco: expandir, copiar, retirar</h1>
+  <p class="lead" data-pt="Mude uma tabela em uso sem parar o programa: coluna nova, cópia conferida, reconstrução da tabela com chaves estrangeiras e view de transição." data-en="Change a table in use without stopping the application: new column, checked copy, table rebuild with foreign keys and a transition view.">Mude uma tabela em uso sem parar o programa: coluna nova, cópia conferida, reconstrução da tabela com chaves estrangeiras e view de transição.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/trocar-escoras">▶ <span data-pt="Abrir a galeria “Trocar as escoras”" data-en="Open the gallery “Replacing the props”">Abrir a galeria “Trocar as escoras”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “A planta”." data-en="Advanced level, free, no account. In the game, this gallery opens once you have finished the “The blueprint” chamber.">Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “A planta”.</span></p>
+  <p data-rico data-pt="Ninguém troca uma escora tirando a velha primeiro: põe a nova ao lado, passa o peso, e só então retira a antiga. A coluna `peso` guarda textos como `12,5 kg` e `800 g`, e ninguém consegue somar. Ela precisa virar um número em gramas, com o programa antigo ainda no ar e gravando do jeito dele." data-en="Nobody replaces a prop by pulling the old one first: you set the new one beside it, shift the weight, and only then remove the old one. The `peso` column stores texts like `12,5 kg` and `800 g`, and nobody can add them up. It has to become a number in grams, with the old application still running and writing the way it always did.">Ninguém troca uma escora tirando a velha primeiro: põe a nova ao lado, passa o peso, e só então retira a antiga. A coluna <code>peso</code> guarda textos como <code>12,5 kg</code> e <code>800 g</code>, e ninguém consegue somar. Ela precisa virar um número em gramas, com o programa antigo ainda no ar e gravando do jeito dele.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="Expandir, copiar, retirar" data-en="Expand, copy, contract">Expandir, copiar, retirar</span></h2>
+    <p data-rico data-pt="Banco e programa nunca mudam no mesmo instante. Por alguns minutos, ou dias, as duas versões do programa usam o mesmo banco. Então a migração vai em fases que **as duas** aguentam: **expandir** (criar a coluna nova, aceitando nulo), **copiar** (converter o que já existe) e **retirar** (apagar a antiga, quando ninguém mais a usa)." data-en="The database and the application never change at the same instant. For minutes, or days, both versions of the application use the same database. So the migration goes in phases **both** can bear: **expand** (create the new column, allowing null), **copy** (convert what&#39;s there) and **contract** (drop the old one, once nobody uses it).">Banco e programa nunca mudam no mesmo instante. Por alguns minutos, ou dias, as duas versões do programa usam o mesmo banco. Então a migração vai em fases que <strong>as duas</strong> aguentam: <strong>expandir</strong> (criar a coluna nova, aceitando nulo), <strong>copiar</strong> (converter o que já existe) e <strong>retirar</strong> (apagar a antiga, quando ninguém mais a usa).</p>
+    <p data-rico data-pt="Antes de copiar, pergunte ao dado o que a sua regra não entende. Converter `leve` com `CAST` dá 0, sem erro nenhum, e um zero errado é pior que um vazio." data-en="Before copying, ask the data what your rule doesn&#39;t understand. Converting `leve` with `CAST` gives 0, with no error at all, and a wrong zero is worse than a blank.">Antes de copiar, pergunte ao dado o que a sua regra não entende. Converter <code>leve</code> com <code>CAST</code> dá 0, sem erro nenhum, e um zero errado é pior que um vazio.</p>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="Quando não dá para alterar: reconstruir" data-en="When you can&#39;t alter: rebuild">Quando não dá para alterar: reconstruir</span></h2>
+    <p data-rico data-pt="O `ALTER TABLE` do SQLite renomeia, cria e apaga colunas, mas não põe um `NOT NULL` ou um `CHECK` numa coluna existente. Nesse caso cria-se a tabela nova, copiam-se as linhas, apaga-se a antiga e a nova assume o nome." data-en="SQLite&#39;s `ALTER TABLE` renames, adds and drops columns, but won&#39;t put a `NOT NULL` or a `CHECK` on an existing column. In that case you create the new table, copy the rows, drop the old one and the new one takes the name.">O <code>ALTER TABLE</code> do SQLite renomeia, cria e apaga colunas, mas não põe um <code>NOT NULL</code> ou um <code>CHECK</code> numa coluna existente. Nesse caso cria-se a tabela nova, copiam-se as linhas, apaga-se a antiga e a nova assume o nome.</p>
+    <p data-rico data-pt="Há duas armadilhas. Com `foreign_keys` ligado, `DROP TABLE` apaga linha por linha, e um `ON DELETE CASCADE` leva os filhos embora: desligue **antes** do `BEGIN`, porque dentro da transação esse `PRAGMA` é ignorado. E, se você renomear a tabela **antiga**, as chaves dos filhos seguem o nome dela. Renomeie a nova." data-en="There are two traps. With `foreign_keys` on, `DROP TABLE` deletes row by row, and an `ON DELETE CASCADE` takes the children away: switch it off **before** the `BEGIN`, because inside a transaction that `PRAGMA` is ignored. And if you rename the **old** table, the children&#39;s keys follow its name. Rename the new one.">Há duas armadilhas. Com <code>foreign_keys</code> ligado, <code>DROP TABLE</code> apaga linha por linha, e um <code>ON DELETE CASCADE</code> leva os filhos embora: desligue <strong>antes</strong> do <code>BEGIN</code>, porque dentro da transação esse <code>PRAGMA</code> é ignorado. E, se você renomear a tabela <strong>antiga</strong>, as chaves dos filhos seguem o nome dela. Renomeie a nova.</p>
+    <pre tabindex="0"><code data-pt="PRAGMA foreign_keys = OFF;
+BEGIN;
+CREATE TABLE nova (…);
+INSERT INTO nova SELECT … FROM antiga;
+DROP TABLE antiga;
+ALTER TABLE nova RENAME TO antiga;
+-- recriar índices e gatilhos
+COMMIT;
+PRAGMA foreign_keys = ON;" data-en="PRAGMA foreign_keys = OFF;
+BEGIN;
+CREATE TABLE nova (…);
+INSERT INTO nova SELECT … FROM antiga;
+DROP TABLE antiga;
+ALTER TABLE nova RENAME TO antiga;
+-- recreate indexes and triggers
+COMMIT;
+PRAGMA foreign_keys = ON;">PRAGMA foreign_keys = OFF;
+BEGIN;
+CREATE TABLE nova (…);
+INSERT INTO nova SELECT … FROM antiga;
+DROP TABLE antiga;
+ALTER TABLE nova RENAME TO antiga;
+-- recriar índices e gatilhos
+COMMIT;
+PRAGMA foreign_keys = ON;</code></pre>
+  </section>
+  <section aria-labelledby="t-s3">
+    <h2 id="t-s3"><span data-pt="Conferir antes de soltar" data-en="Check before letting go">Conferir antes de soltar</span></h2>
+    <p data-rico data-pt="Depois de copiar, compare: mesma quantidade de linhas, mesma soma, nenhum filho órfão (`PRAGMA foreign_key_check`). No SQLite e no PostgreSQL até o `CREATE TABLE` se desfaz com `ROLLBACK`, então a mudança inteira cabe numa transação. No MySQL, cada comando de estrutura confirma sozinho." data-en="After copying, compare: same number of rows, same total, no orphans (`PRAGMA foreign_key_check`). In SQLite and PostgreSQL even `CREATE TABLE` is undone by `ROLLBACK`, so the whole change fits in a transaction. In MySQL, each structural command commits on its own.">Depois de copiar, compare: mesma quantidade de linhas, mesma soma, nenhum filho órfão (<code>PRAGMA foreign_key_check</code>). No SQLite e no PostgreSQL até o <code>CREATE TABLE</code> se desfaz com <code>ROLLBACK</code>, então a mudança inteira cabe numa transação. No MySQL, cada comando de estrutura confirma sozinho.</p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>ALTER TABLE cargas ADD COLUMN gramas INTEGER;
+SELECT id, peso, CAST(replace(peso, &#39;,&#39;, &#39;.&#39;) AS REAL) AS lido FROM cargas;</code></pre>
+    <p data-rico data-pt="A coluna nasce vazia e quem não a conhece segue gravando. O `CAST` lê o número do começo do texto e ignora o resto: `800 g` virou 800, mas `12,5 kg` virou 12.5. A unidade ainda precisa de um `CASE`. E `leve` virou 0: é este que a conferência tem de pegar." data-en="The column is born empty and whoever doesn&#39;t know it keeps writing. `CAST` reads the number at the start of the text and ignores the rest: `800 g` became 800, but `12,5 kg` became 12.5. The unit still needs a `CASE`. And `leve` became 0: that&#39;s the one the check must catch.">A coluna nasce vazia e quem não a conhece segue gravando. O <code>CAST</code> lê o número do começo do texto e ignora o resto: <code>800 g</code> virou 800, mas <code>12,5 kg</code> virou 12.5. A unidade ainda precisa de um <code>CASE</code>. E <code>leve</code> virou 0: é este que a conferência tem de pegar.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="No PostgreSQL, `ALTER TABLE` aceita quase tudo, e o perigo é outro: a trava. `ADD CHECK … NOT VALID` seguido de `VALIDATE CONSTRAINT` evita segurar a tabela enquanto confere tudo. E `CAST(&#39;leve&#39; AS numeric)` lá dá erro, em vez de 0." data-en="In PostgreSQL, `ALTER TABLE` accepts nearly anything, and the danger is different: the lock. `ADD CHECK … NOT VALID` followed by `VALIDATE CONSTRAINT` avoids holding the table while everything is checked. And `CAST(&#39;leve&#39; AS numeric)` there raises an error instead of giving 0.">No PostgreSQL, <code>ALTER TABLE</code> aceita quase tudo, e o perigo é outro: a trava. <code>ADD CHECK … NOT VALID</code> seguido de <code>VALIDATE CONSTRAINT</code> evita segurar a tabela enquanto confere tudo. E <code>CAST(&#39;leve&#39; AS numeric)</code> lá dá erro, em vez de 0.</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="Migração fica num arquivo numerado, no mesmo repositório do código, e uma tabela no banco diz quais já rodaram. Ensaie numa cópia com o tamanho real, meça o tempo e escreva como voltar atrás. A fase de retirar pode esperar uma semana; apagar cedo demais é que não tem volta. E copie em lotes quando a tabela for grande." data-en="A migration lives in a numbered file, in the same repository as the code, and a table in the database says which have run. Rehearse on a copy of the real size, time it and write down how to go back. The contract phase can wait a week; what can&#39;t be undone is dropping too early. And copy in batches when the table is large.">Migração fica num arquivo numerado, no mesmo repositório do código, e uma tabela no banco diz quais já rodaram. Ensaie numa cópia com o tamanho real, meça o tempo e escreva como voltar atrás. A fase de retirar pode esperar uma semana; apagar cedo demais é que não tem volta. E copie em lotes quando a tabela for grande.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="A regra de conversão entende “número, espaço, `kg`” e “número, espaço, `g`”, com vírgula e com espaços nas pontas. Liste `id` e `peso` das cargas que a regra **não** entende. Peso nulo não conta: ali não há o que converter." data-en="The conversion rule understands “number, space, `kg`” and “number, space, `g`”, with a decimal comma and with surrounding spaces. List `id` and `peso` for the loads the rule does **not** understand. A null weight doesn&#39;t count: there&#39;s nothing to convert.">A regra de conversão entende “número, espaço, <code>kg</code>” e “número, espaço, <code>g</code>”, com vírgula e com espaços nas pontas. Liste <code>id</code> e <code>peso</code> das cargas que a regra <strong>não</strong> entende. Peso nulo não conta: ali não há o que converter.</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="Fase 1 e 2. Crie em `cargas` a coluna `gramas` (inteiro) e preencha-a a partir de `peso`: `12,5 kg` vira 12500, `800 g` vira 800. O que a regra não entende fica **nulo**. A coluna `peso` continua como está, e o programa antigo segue gravando sem saber de nada." data-en="Phases 1 and 2. Add a `gramas` column (integer) to `cargas` and fill it from `peso`: `12,5 kg` becomes 12500, `800 g` becomes 800. Whatever the rule doesn&#39;t understand stays **null**. The `peso` column stays as it is, and the old application keeps writing without knowing a thing.">Fase 1 e 2. Crie em <code>cargas</code> a coluna <code>gramas</code> (inteiro) e preencha-a a partir de <code>peso</code>: <code>12,5 kg</code> vira 12500, <code>800 g</code> vira 800. O que a regra não entende fica <strong>nulo</strong>. A coluna <code>peso</code> continua como está, e o programa antigo segue gravando sem saber de nada.</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="A cópia terminou às 14h. O programa novo só entra às 18h, lendo `gramas`. Até lá, o antigo continua gravando só `peso`. O que falta no plano?" data-en="The copy finished at 2 pm. The new application only goes live at 6 pm, reading `gramas`. Until then, the old one keeps writing only `peso`. What&#39;s missing from the plan?">A cópia terminou às 14h. O programa novo só entra às 18h, lendo <code>gramas</code>. Até lá, o antigo continua gravando só <code>peso</code>. O que falta no plano?</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="A coluna `peso` já saiu. Agora `galeria` deve ser **obrigatória** (as vazias viram `Sem galeria`) e `gramas` obrigatória e maior que 0. O `ALTER TABLE` não faz isso: **reconstrua** `cargas`. O índice `cargas_galeria`, as três vistorias e a chave estrangeira delas têm de sobreviver." data-en="The `peso` column is gone. Now `galeria` must be **required** (blank ones become `Sem galeria`) and `gramas` required and greater than 0. `ALTER TABLE` can&#39;t do it: **rebuild** `cargas`. The `cargas_galeria` index, the three inspections and their foreign key must survive.">A coluna <code>peso</code> já saiu. Agora <code>galeria</code> deve ser <strong>obrigatória</strong> (as vazias viram <code>Sem galeria</code>) e <code>gramas</code> obrigatória e maior que 0. O <code>ALTER TABLE</code> não faz isso: <strong>reconstrua</strong> <code>cargas</code>. O índice <code>cargas_galeria</code>, as três vistorias e a chave estrangeira delas têm de sobreviver.</span></li>
+        <li><b data-pt="Exercício 5" data-en="Exercise 5">Exercício 5</b> <span data-rico data-pt="Sem ajuda agora. `descidas.equipe` é uma lista de nomes separados por vírgula, às vezes sem espaço. Crie `equipes` com `descida_id` e `mineiro_id` (cada par uma vez só), cadastre em `mineiros` quem falta e **retire** a coluna `equipe`. O relatório antigo ainda roda `SELECT id, dia, equipe FROM descidas_antigas`: entregue isso como **view**, com os nomes em ordem alfabética, separados por vírgula e espaço." data-en="No help now. `descidas.equipe` is a list of names separated by commas, sometimes with no space. Create `equipes` with `descida_id` and `mineiro_id` (each pair only once), register whoever is missing from `mineiros` and **remove** the `equipe` column. The old report still runs `SELECT id, dia, equipe FROM descidas_antigas`: deliver that as a **view**, with the names in alphabetical order, separated by comma and space.">Sem ajuda agora. <code>descidas.equipe</code> é uma lista de nomes separados por vírgula, às vezes sem espaço. Crie <code>equipes</code> com <code>descida_id</code> e <code>mineiro_id</code> (cada par uma vez só), cadastre em <code>mineiros</code> quem falta e <strong>retire</strong> a coluna <code>equipe</code>. O relatório antigo ainda roda <code>SELECT id, dia, equipe FROM descidas_antigas</code>: entregue isso como <strong>view</strong>, com os nomes em ordem alfabética, separados por vírgula e espaço.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>cargas</code>: <span data-rico data-pt="`peso` é um texto livre, escrito de vários jeitos" data-en="`peso` is free text, written in several ways"><code>peso</code> é um texto livre, escrito de vários jeitos</span></li>
+        <li><code>vistorias</code>: <span data-rico data-pt="cada vistoria aponta para uma carga, com `ON DELETE CASCADE`" data-en="each inspection points to a load, with `ON DELETE CASCADE`">cada vistoria aponta para uma carga, com <code>ON DELETE CASCADE</code></span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/trocar-escoras">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../transacoes-concorrentes-isolamento-sql/">← <span data-pt="Transações ao mesmo tempo: atualização perdida em SQL" data-en="Concurrent transactions: the lost update in SQL">Transações ao mesmo tempo: atualização perdida em SQL</span></a>
+    <a href="../views-gatilho-instead-of-tabela-resumo-sql/"><span data-pt="Views em SQL: esconder colunas, resumir e atualizar" data-en="SQL views: hide columns, summarise and update">Views em SQL: esconder colunas, resumir e atualizar</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>

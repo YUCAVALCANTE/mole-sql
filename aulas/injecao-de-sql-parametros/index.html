@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/papel-na-fresta.js. Não edite à mão. -->
+<title>Injeção de SQL: como acontece e como se evita · Mole.sql</title>
+<meta name="description" content="Veja um texto digitado virar comando num banco de treino e escreva a consulta segura: parâmetros, LIKE com escape e ordenação por lista fechada.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/injecao-de-sql-parametros/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Injeção de SQL: como acontece e como se evita · Mole.sql">
+<meta property="og:description" content="Veja um texto digitado virar comando num banco de treino e escreva a consulta segura: parâmetros, LIKE com escape e ordenação por lista fechada.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/injecao-de-sql-parametros/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Injeção de SQL: como acontece e como se evita",
+  "description": "Veja um texto digitado virar comando num banco de treino e escreva a consulta segura: parâmetros, LIKE com escape e ordenação por lista fechada.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/injecao-de-sql-parametros/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Injeção de SQL: como acontece e como se evita",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="Injeção de SQL: como acontece e como se evita" data-en="SQL injection: how it happens and how to prevent it">Injeção de SQL: como acontece e como se evita</h1>
+  <p class="lead" data-pt="Veja um texto digitado virar comando num banco de treino e escreva a consulta segura: parâmetros, LIKE com escape e ordenação por lista fechada." data-en="See typed text turn into a command in a training database and write the safe query: parameters, escaped LIKE and sorting from a closed list.">Veja um texto digitado virar comando num banco de treino e escreva a consulta segura: parâmetros, LIKE com escape e ordenação por lista fechada.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/papel-na-fresta">▶ <span data-pt="Abrir a galeria “O papel na fresta”" data-en="Open the gallery “The note in the crack”">Abrir a galeria “O papel na fresta”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “Além do SQL”." data-en="Advanced level, free, no account. In the game, this gallery opens once you have finished the “Beyond SQL” chamber.">Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “Além do SQL”.</span></p>
+  <p data-rico data-pt="Na portaria, quem procura alguém passa um papel pela fresta com o nome. O porteiro **cola o papel** dentro da própria ordem de serviço e executa o que estiver escrito. Um dia o papel não trouxe um nome: trouxe o resto da ordem. Primeiro você vai ver a porta abrir, num banco de mentira; depois vai fechá-la." data-en="At the gatehouse, anyone looking for someone passes a note with the name through the crack. The gatekeeper **pastes the note** into their own work order and carries out whatever it says. One day the note didn&#39;t carry a name: it carried the rest of the order. First you&#39;ll see the door open, in a make-believe database; then you&#39;ll close it.">Na portaria, quem procura alguém passa um papel pela fresta com o nome. O porteiro <strong>cola o papel</strong> dentro da própria ordem de serviço e executa o que estiver escrito. Um dia o papel não trouxe um nome: trouxe o resto da ordem. Primeiro você vai ver a porta abrir, num banco de mentira; depois vai fechá-la.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="Quando o dado vira comando" data-en="When data becomes a command">Quando o dado vira comando</span></h2>
+    <p data-rico data-pt="O programa da portaria monta o SQL juntando textos: `&quot;… nome = &#39;&quot; + digitado + &quot;&#39;&quot;`. O banco recebe uma frase só, e não sabe que parte veio da pessoa. Se o digitado traz uma aspa simples, o texto termina ali, e o que vem depois é lido como SQL." data-en="The gatehouse program builds the SQL by joining texts: `&quot;… nome = &#39;&quot; + typed + &quot;&#39;&quot;`. The database receives a single sentence, and can&#39;t tell which part came from the person. If the typed text carries a single quote, the string ends there, and what follows is read as SQL.">O programa da portaria monta o SQL juntando textos: <code>&quot;… nome = &#39;&quot; + digitado + &quot;&#39;&quot;</code>. O banco recebe uma frase só, e não sabe que parte veio da pessoa. Se o digitado traz uma aspa simples, o texto termina ali, e o que vem depois é lido como SQL.</p>
+    <p data-rico data-pt="Não precisa haver maldade: Joana d&#39;Água já quebra essa busca só por ter o nome que tem." data-en="It takes no malice: Joana d&#39;Água breaks that search just by having the name she has.">Não precisa haver maldade: Joana d&#39;Água já quebra essa busca só por ter o nome que tem.</p>
+    <pre tabindex="0"><code data-pt="digitado:  Joana d&#39;Água
+vira:      … nome = &#39;Joana d&#39;Água&#39;
+                           ^ o texto acabou aqui" data-en="typed:     Joana d&#39;Água
+becomes:   … nome = &#39;Joana d&#39;Água&#39;
+                           ^ the text ended here">digitado:  Joana d&#39;Água
+vira:      … nome = &#39;Joana d&#39;Água&#39;
+                           ^ o texto acabou aqui</code></pre>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="Parâmetro: o envelope fechado" data-en="A parameter: the sealed envelope">Parâmetro: o envelope fechado</span></h2>
+    <p data-rico data-pt="Com parâmetro, o programa manda a consulta com um lugar marcado, `nome = :nome`, e o valor **à parte**. O banco analisa a consulta antes de ver o valor. Quando ele chega, já não pode mudar a frase: é só um texto a comparar, com aspas e tudo." data-en="With a parameter, the program sends the query with a marked place, `nome = :nome`, and the value **separately**. The database parses the query before seeing the value. When it arrives, it can no longer change the sentence: it&#39;s just a text to compare, quotes and all.">Com parâmetro, o programa manda a consulta com um lugar marcado, <code>nome = :nome</code>, e o valor <strong>à parte</strong>. O banco analisa a consulta antes de ver o valor. Quando ele chega, já não pode mudar a frase: é só um texto a comparar, com aspas e tudo.</p>
+  </section>
+  <section aria-labelledby="t-s3">
+    <h2 id="t-s3"><span data-pt="O que o parâmetro não resolve" data-en="What a parameter doesn&#39;t solve">O que o parâmetro não resolve</span></h2>
+    <p data-rico data-pt="Parâmetro ocupa o lugar de um **valor**. Nome de coluna, nome de tabela e `ASC`/`DESC` não são valores: `ORDER BY :coluna` ordena todo mundo pelo mesmo texto, ou seja, não ordena. Aí a saída é a lista fechada: um `CASE` que só conhece as opções permitidas." data-en="A parameter takes the place of a **value**. Column names, table names and `ASC`/`DESC` aren&#39;t values: `ORDER BY :coluna` sorts everyone by the same text, that is, it doesn&#39;t sort. The answer there is a closed list: a `CASE` that only knows the allowed options.">Parâmetro ocupa o lugar de um <strong>valor</strong>. Nome de coluna, nome de tabela e <code>ASC</code>/<code>DESC</code> não são valores: <code>ORDER BY :coluna</code> ordena todo mundo pelo mesmo texto, ou seja, não ordena. Aí a saída é a lista fechada: um <code>CASE</code> que só conhece as opções permitidas.</p>
+    <p data-rico data-pt="E em `LIKE`, `%` e `_` continuam sendo curingas mesmo dentro do parâmetro. Quem busca `100%` quer o sinal de porcentagem." data-en="And in `LIKE`, `%` and `_` are still wildcards even inside the parameter. Someone searching for `100%` wants the percent sign.">E em <code>LIKE</code>, <code>%</code> e <code>_</code> continuam sendo curingas mesmo dentro do parâmetro. Quem busca <code>100%</code> quer o sinal de porcentagem.</p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code data-pt="-- o que a portaria roda quando alguém digita: Aru
+SELECT nome, ramal FROM mineiros WHERE publico = 1 AND nome = &#39;Aru&#39;;
+-- e quando alguém digita: Joana d&#39;&#39;Água, com a aspa dobrada
+SELECT nome, ramal FROM mineiros WHERE publico = 1 AND nome = &#39;Joana d&#39;&#39;Água&#39;;" data-en="-- what the gatehouse runs when someone types: Aru
+SELECT nome, ramal FROM mineiros WHERE publico = 1 AND nome = &#39;Aru&#39;;
+-- and when someone types: Joana d&#39;&#39;Água, with the quote doubled
+SELECT nome, ramal FROM mineiros WHERE publico = 1 AND nome = &#39;Joana d&#39;&#39;Água&#39;;">-- o que a portaria roda quando alguém digita: Aru
+SELECT nome, ramal FROM mineiros WHERE publico = 1 AND nome = &#39;Aru&#39;;
+-- e quando alguém digita: Joana d&#39;&#39;Água, com a aspa dobrada
+SELECT nome, ramal FROM mineiros WHERE publico = 1 AND nome = &#39;Joana d&#39;&#39;Água&#39;;</code></pre>
+    <p data-rico data-pt="Dobrar a aspa é o jeito do SQL de escrever uma aspa dentro do texto. Funciona quando **você** escreve o comando. Contar com isso em toda entrada de todo programa é a defesa que falha no único lugar esquecido." data-en="Doubling the quote is SQL&#39;s way of writing a quote inside a string. It works when **you** write the command. Counting on it for every input of every program is the defence that fails in the one place you forget.">Dobrar a aspa é o jeito do SQL de escrever uma aspa dentro do texto. Funciona quando <strong>você</strong> escreve o comando. Contar com isso em toda entrada de todo programa é a defesa que falha no único lugar esquecido.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="A marca muda: `:nome`, `?` e `@nome` no SQLite, `$1` no PostgreSQL, `?` no MySQL, `@nome` no SQL Server. A ideia é a mesma em toda linguagem. Este simulador não tem programa em volta: o texto digitado é colado de verdade na consulta dos dois primeiros exercícios, e nos outros os valores chegam como parâmetros de verdade." data-en="The marker changes: `:nome`, `?` and `@nome` in SQLite, `$1` in PostgreSQL, `?` in MySQL, `@nome` in SQL Server. The idea is the same in every language. This simulator has no program around it: in the first two exercises the typed text really is pasted into the query, and in the others the values arrive as real parameters.">A marca muda: <code>:nome</code>, <code>?</code> e <code>@nome</code> no SQLite, <code>$1</code> no PostgreSQL, <code>?</code> no MySQL, <code>@nome</code> no SQL Server. A ideia é a mesma em toda linguagem. Este simulador não tem programa em volta: o texto digitado é colado de verdade na consulta dos dois primeiros exercícios, e nos outros os valores chegam como parâmetros de verdade.</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="Teste isto só em sistemas seus ou com autorização por escrito: em sistema alheio, sem permissão, é crime em muitos países, também no Brasil. No seu código, procure SQL montado com `+` ou com interpolação de texto. Biblioteca de acesso a dados protege enquanto ninguém usa a função de SQL cru. E conte com a falha: a conta que o programa usa não deveria enxergar os cofres, assunto da próxima galeria." data-en="Only test this on systems that are yours or with written permission: on someone else&#39;s system, without it, it&#39;s a crime in many countries, Brazil included. In your code, look for SQL built with `+` or string interpolation. A data access library protects you as long as nobody uses its raw SQL function. And plan for failure: the account the program uses shouldn&#39;t be able to see the safes, which is the next gallery&#39;s subject.">Teste isto só em sistemas seus ou com autorização por escrito: em sistema alheio, sem permissão, é crime em muitos países, também no Brasil. No seu código, procure SQL montado com <code>+</code> ou com interpolação de texto. Biblioteca de acesso a dados protege enquanto ninguém usa a função de SQL cru. E conte com a falha: a conta que o programa usa não deveria enxergar os cofres, assunto da próxima galeria.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="Este banco é só seu. A portaria mostra quem tem o nome digitado, menos quem não é público. Que texto, colado ali, faz aparecer **também o vigia da noite**?" data-en="This database is yours alone. The gatehouse shows whoever has the typed name, except those who aren&#39;t public. What text, pasted there, makes **the night guard show up too**?">Este banco é só seu. A portaria mostra quem tem o nome digitado, menos quem não é público. Que texto, colado ali, faz aparecer <strong>também o vigia da noite</strong>?</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="Pior ainda: faça a mesma busca devolver as **senhas de `cofres`**, uma tabela que nem está na consulta." data-en="Worse still: make the same search return the **passwords in `cofres`**, a table that isn&#39;t even in the query.">Pior ainda: faça a mesma busca devolver as <strong>senhas de <code>cofres</code></strong>, uma tabela que nem está na consulta.</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="Três pessoas propõem consertos para a portaria. Qual deles fecha a porta?" data-en="Three people propose fixes for the gatehouse. Which one closes the door?">Três pessoas propõem consertos para a portaria. Qual deles fecha a porta?</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="Escreva a busca segura por **pedaço do nome**: `nome` e `ramal` de quem é público e tem `:trecho` em qualquer parte, sem diferença de maiúsculas. Aqui `:trecho` vale `an`. Vamos rodar também com `0%`, `_`, `d&#39;Á` e um texto malicioso: `%` e `_` são letras comuns." data-en="Write the safe search by **part of the name**: `nome` and `ramal` for public people whose name contains `:trecho` anywhere, ignoring case. Here `:trecho` is `an`. We&#39;ll also run it with `0%`, `_`, `d&#39;Á` and a malicious text: `%` and `_` are ordinary characters.">Escreva a busca segura por <strong>pedaço do nome</strong>: <code>nome</code> e <code>ramal</code> de quem é público e tem <code>:trecho</code> em qualquer parte, sem diferença de maiúsculas. Aqui <code>:trecho</code> vale <code>an</code>. Vamos rodar também com <code>0%</code>, <code>_</code>, <code>d&#39;Á</code> e um texto malicioso: <code>%</code> e <code>_</code> são letras comuns.</span></li>
+        <li><b data-pt="Exercício 5" data-en="Exercise 5">Exercício 5</b> <span data-rico data-pt="Sem ajuda agora. A lista da portaria vem com `nome`, `ramal` e `entrou` dos públicos. A pessoa escolhe `:ordem`, que pode ser `nome`, `ramal` ou `entrou`; **qualquer outra coisa** ordena por `nome`. E escolhe `:limite`: no máximo 5 linhas, e menos de 1 conta como 1. Aqui vieram `entrou` e 3." data-en="No help now. The gatehouse list shows `nome`, `ramal` and `entrou` for public people. The person picks `:ordem`, which may be `nome`, `ramal` or `entrou`; **anything else** sorts by `nome`. They also pick `:limite`: 5 rows at most, and anything below 1 counts as 1. Here we got `entrou` and 3.">Sem ajuda agora. A lista da portaria vem com <code>nome</code>, <code>ramal</code> e <code>entrou</code> dos públicos. A pessoa escolhe <code>:ordem</code>, que pode ser <code>nome</code>, <code>ramal</code> ou <code>entrou</code>; <strong>qualquer outra coisa</strong> ordena por <code>nome</code>. E escolhe <code>:limite</code>: no máximo 5 linhas, e menos de 1 conta como 1. Aqui vieram <code>entrou</code> e 3.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>mineiros</code>: <span data-rico data-pt="`publico = 0` não pode aparecer na portaria" data-en="`publico = 0` must not show at the gatehouse"><code>publico = 0</code> não pode aparecer na portaria</span></li>
+        <li><code>cofres</code>: <span data-rico data-pt="a portaria nunca deveria ler esta tabela" data-en="the gatehouse should never read this table">a portaria nunca deveria ler esta tabela</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/papel-na-fresta">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../views-gatilho-instead-of-tabela-resumo-sql/">← <span data-pt="Views em SQL: esconder colunas, resumir e atualizar" data-en="SQL views: hide columns, summarise and update">Views em SQL: esconder colunas, resumir e atualizar</span></a>
+    <a href="../permissao-minima-grant-revoke-sql/"><span data-pt="Permissão mínima: GRANT, REVOKE e auditoria em SQL" data-en="Least privilege: GRANT, REVOKE and auditing in SQL">Permissão mínima: GRANT, REVOKE e auditoria em SQL</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/tres-calhas.js. Não edite à mão. -->
+<title>Agregação condicional em SQL: CASE, FILTER e pivot · Mole.sql</title>
+<meta name="description" content="Monte um painel numa consulta só com SUM(CASE), FILTER e NULLIF: colunas por categoria, taxas que não mentem e linha de total.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/agregacao-condicional-case-pivot-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Agregação condicional em SQL: CASE, FILTER e pivot · Mole.sql">
+<meta property="og:description" content="Monte um painel numa consulta só com SUM(CASE), FILTER e NULLIF: colunas por categoria, taxas que não mentem e linha de total.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/agregacao-condicional-case-pivot-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Agregação condicional em SQL: CASE, FILTER e pivot",
+  "description": "Monte um painel numa consulta só com SUM(CASE), FILTER e NULLIF: colunas por categoria, taxas que não mentem e linha de total.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/agregacao-condicional-case-pivot-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Agregação condicional em SQL: CASE, FILTER e pivot",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="Agregação condicional em SQL: CASE, FILTER e pivot" data-en="Conditional aggregation in SQL: CASE, FILTER and pivots">Agregação condicional em SQL: CASE, FILTER e pivot</h1>
+  <p class="lead" data-pt="Monte um painel numa consulta só com SUM(CASE), FILTER e NULLIF: colunas por categoria, taxas que não mentem e linha de total." data-en="Build a dashboard in a single query with SUM(CASE), FILTER and NULLIF: columns per category, honest rates and a total row.">Monte um painel numa consulta só com SUM(CASE), FILTER e NULLIF: colunas por categoria, taxas que não mentem e linha de total.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/tres-calhas">▶ <span data-pt="Abrir a galeria “As três calhas”" data-en="Open the gallery “The three chutes”">Abrir a galeria “As três calhas”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “O resumo”." data-en="Advanced level, free, no account. In the game, this gallery opens once you have finished the “The summary” chamber.">Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “O resumo”.</span></p>
+  <p data-rico data-pt="Tudo cai na mesma tremonha: âmbar, jade e cobre, aprovado e reprovado, fevereiro e março. Luma hoje roda quatro consultas e cola os números num quadro, e entre a primeira e a última já chegou carga nova. O quadro nunca fecha. A saída é passar pela pilha **uma vez** e mandar cada pedra para a sua calha." data-en="Everything falls into the same hopper: amber, jade and copper, approved and rejected, February and March. Today Luma runs four queries and pastes the numbers onto a board, and between the first and the last a new load has arrived. The board never adds up. The way out is to go through the pile **once** and send each stone down its own chute.">Tudo cai na mesma tremonha: âmbar, jade e cobre, aprovado e reprovado, fevereiro e março. Luma hoje roda quatro consultas e cola os números num quadro, e entre a primeira e a última já chegou carga nova. O quadro nunca fecha. A saída é passar pela pilha <strong>uma vez</strong> e mandar cada pedra para a sua calha.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="O CASE dentro da soma" data-en="The CASE inside the sum">O CASE dentro da soma</span></h2>
+    <p data-rico data-pt="`SUM(CASE WHEN minerio = &#39;jade&#39; THEN kg ELSE 0 END)` percorre todas as linhas do grupo e soma `kg` só nas de jade. Ponha três dessas lado a lado e cada categoria vira uma coluna: é o **pivot**, feito com SQL que qualquer banco entende." data-en="`SUM(CASE WHEN minerio = &#39;jade&#39; THEN kg ELSE 0 END)` goes over every row of the group and adds `kg` only on the jade ones. Put three of those side by side and each category becomes a column: that&#39;s a **pivot**, written in SQL any database understands."><code>SUM(CASE WHEN minerio = &#39;jade&#39; THEN kg ELSE 0 END)</code> percorre todas as linhas do grupo e soma <code>kg</code> só nas de jade. Ponha três dessas lado a lado e cada categoria vira uma coluna: é o <strong>pivot</strong>, feito com SQL que qualquer banco entende.</p>
+    <p data-rico data-pt="A forma mais clara é `SUM(kg) FILTER (WHERE minerio = &#39;jade&#39;)`. Ela difere num detalhe: sem nenhuma linha que passe no filtro, a soma é `NULL`, e não zero." data-en="The clearer form is `SUM(kg) FILTER (WHERE minerio = &#39;jade&#39;)`. It differs in one detail: when no row passes the filter, the sum is `NULL`, not zero.">A forma mais clara é <code>SUM(kg) FILTER (WHERE minerio = &#39;jade&#39;)</code>. Ela difere num detalhe: sem nenhuma linha que passe no filtro, a soma é <code>NULL</code>, e não zero.</p>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="O ELSE muda a conta" data-en="The ELSE changes the maths">O ELSE muda a conta</span></h2>
+    <p data-rico data-pt="Agregações ignoram `NULL`, e o `CASE` sem `ELSE` devolve `NULL`. Em `SUM` tanto faz. Em `COUNT` e `AVG` não: `COUNT(CASE WHEN x THEN 1 ELSE 0 END)` conta **todas** as linhas, porque 0 é um valor, e `AVG(CASE WHEN x THEN kg ELSE 0 END)` divide pelo número de linhas do grupo inteiro." data-en="Aggregates ignore `NULL`, and a `CASE` with no `ELSE` returns `NULL`. For `SUM` it makes no difference. For `COUNT` and `AVG` it does: `COUNT(CASE WHEN x THEN 1 ELSE 0 END)` counts **every** row, because 0 is a value, and `AVG(CASE WHEN x THEN kg ELSE 0 END)` divides by the number of rows in the whole group.">Agregações ignoram <code>NULL</code>, e o <code>CASE</code> sem <code>ELSE</code> devolve <code>NULL</code>. Em <code>SUM</code> tanto faz. Em <code>COUNT</code> e <code>AVG</code> não: <code>COUNT(CASE WHEN x THEN 1 ELSE 0 END)</code> conta <strong>todas</strong> as linhas, porque 0 é um valor, e <code>AVG(CASE WHEN x THEN kg ELSE 0 END)</code> divide pelo número de linhas do grupo inteiro.</p>
+  </section>
+  <section aria-labelledby="t-s3">
+    <h2 id="t-s3"><span data-pt="O denominador é uma decisão" data-en="The denominator is a decision">O denominador é uma decisão</span></h2>
+    <p data-rico data-pt="Taxa de aprovação é aprovadas sobre **o quê**? Carga ainda sem inspeção (`aprovada` nula) não foi reprovada. Se ela entrar no denominador, a galeria que inspeciona menos parece pior. Escreva o denominador que você quer e proteja a divisão com `NULLIF(x, 0)`: grupo sem nenhuma inspeção responde `NULL`, que quer dizer “não sei”." data-en="Approval rate is approved over **what**? A load not yet inspected (null `aprovada`) wasn&#39;t rejected. If it goes into the denominator, the gallery that inspects less looks worse. Write the denominator you mean and protect the division with `NULLIF(x, 0)`: a group with no inspections answers `NULL`, meaning “I don&#39;t know”.">Taxa de aprovação é aprovadas sobre <strong>o quê</strong>? Carga ainda sem inspeção (<code>aprovada</code> nula) não foi reprovada. Se ela entrar no denominador, a galeria que inspeciona menos parece pior. Escreva o denominador que você quer e proteja a divisão com <code>NULLIF(x, 0)</code>: grupo sem nenhuma inspeção responde <code>NULL</code>, que quer dizer “não sei”.</p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>SELECT galeria,
+  COUNT(*)                                       AS cargas,
+  COUNT(CASE WHEN aprovada = 1 THEN 1 END)        AS certo,
+  COUNT(CASE WHEN aprovada = 1 THEN 1 ELSE 0 END) AS errado
+FROM cargas GROUP BY galeria;</code></pre>
+    <p data-rico data-pt="A coluna `errado` repete o total de cargas. O `ELSE 0` parece um cuidado a mais e estraga a contagem sem dar erro." data-en="The `errado` column just repeats the total number of loads. The `ELSE 0` looks like extra care and spoils the count without raising an error.">A coluna <code>errado</code> repete o total de cargas. O <code>ELSE 0</code> parece um cuidado a mais e estraga a contagem sem dar erro.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="`FILTER` é SQL padrão e existe no PostgreSQL e no SQLite. MySQL e SQL Server não têm: lá, `CASE`. Para linha de total, PostgreSQL, SQL Server e Oracle têm `GROUP BY ROLLUP (…)`, e o MySQL tem `WITH ROLLUP`. O SQLite não tem, e a saída é `UNION ALL`. O `PIVOT` do SQL Server e do Oracle faz só o que o `CASE` já faz." data-en="`FILTER` is standard SQL and exists in PostgreSQL and SQLite. MySQL and SQL Server don&#39;t have it: use `CASE` there. For total rows, PostgreSQL, SQL Server and Oracle have `GROUP BY ROLLUP (…)`, and MySQL has `WITH ROLLUP`. SQLite has neither, so the way is `UNION ALL`. The `PIVOT` in SQL Server and Oracle only does what `CASE` already does."><code>FILTER</code> é SQL padrão e existe no PostgreSQL e no SQLite. MySQL e SQL Server não têm: lá, <code>CASE</code>. Para linha de total, PostgreSQL, SQL Server e Oracle têm <code>GROUP BY ROLLUP (…)</code>, e o MySQL tem <code>WITH ROLLUP</code>. O SQLite não tem, e a saída é <code>UNION ALL</code>. O <code>PIVOT</code> do SQL Server e do Oracle faz só o que o <code>CASE</code> já faz.</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="Um painel numa consulta só lê os dados num instante só, e os números combinam entre si. O limite: as colunas são fixas, escritas à mão. Se as categorias mudam toda semana, devolva uma linha por categoria e deixe a ferramenta de painel virar a tabela. Como desenhar o painel é assunto do Owl.bi." data-en="A dashboard in one query reads the data at a single moment, and the numbers agree with each other. The limit: the columns are fixed, written by hand. If categories change every week, return one row per category and let the dashboard tool turn the table. How to design the dashboard is Owl.bi&#39;s subject.">Um painel numa consulta só lê os dados num instante só, e os números combinam entre si. O limite: as colunas são fixas, escritas à mão. Se as categorias mudam toda semana, devolva uma linha por categoria e deixe a ferramenta de painel virar a tabela. Como desenhar o painel é assunto do Owl.bi.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="Uma linha por `galeria` com os quilos de cada minério em colunas, nesta ordem: âmbar, jade, cobre. Onde não houve, mostre 0. O estanho fica de fora do quadro, mas a galeria dele continua na lista." data-en="One row per `galeria` with the kilos of each ore in columns, in this order: âmbar, jade, cobre. Where there was none, show 0. Tin (`estanho`) stays off the board, but its gallery stays on the list.">Uma linha por <code>galeria</code> com os quilos de cada minério em colunas, nesta ordem: âmbar, jade, cobre. Onde não houve, mostre 0. O estanho fica de fora do quadro, mas a galeria dele continua na lista.</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="Taxa de aprovação por `galeria`, em porcentagem com 1 casa, **só entre as cargas inspecionadas**. Mostre `galeria`, quantas foram inspecionadas e a taxa. Galeria sem nenhuma inspeção mostra taxa `NULL`." data-en="Approval rate per `galeria`, as a percentage with 1 decimal, **among inspected loads only**. Show `galeria`, how many were inspected and the rate. A gallery with no inspections shows a `NULL` rate.">Taxa de aprovação por <code>galeria</code>, em porcentagem com 1 casa, <strong>só entre as cargas inspecionadas</strong>. Mostre <code>galeria</code>, quantas foram inspecionadas e a taxa. Galeria sem nenhuma inspeção mostra taxa <code>NULL</code>.</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="Um colega calculou o peso médio das cargas de jade com `AVG(CASE WHEN minerio = &#39;jade&#39; THEN kg ELSE 0 END)`. No Sul as cargas de jade são 30, 45 e 15, e há uma de cobre. Que número sai?" data-en="A colleague worked out the average weight of jade loads with `AVG(CASE WHEN minerio = &#39;jade&#39; THEN kg ELSE 0 END)`. In Sul the jade loads are 30, 45 and 15, and there is one of copper. What number comes out?">Um colega calculou o peso médio das cargas de jade com <code>AVG(CASE WHEN minerio = &#39;jade&#39; THEN kg ELSE 0 END)</code>. No Sul as cargas de jade são 30, 45 e 15, e há uma de cobre. Que número sai?</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="Quadro de março de 2026: `galeria` e total de `kg`, da maior para a menor, e na **última linha** o texto `Total` com a soma geral." data-en="Board for March 2026: `galeria` and total `kg`, from largest to smallest, and on the **last row** the text `Total` with the grand sum.">Quadro de março de 2026: <code>galeria</code> e total de <code>kg</code>, da maior para a menor, e na <strong>última linha</strong> o texto <code>Total</code> com a soma geral.</span></li>
+        <li><b data-pt="Exercício 5" data-en="Exercise 5">Exercício 5</b> <span data-rico data-pt="O comparativo da assembleia, por `minerio`: kg de fevereiro, kg de março, variação em % de fevereiro para março (1 casa, `NULL` se fevereiro foi zero) e a fatia do minério no total de março em % (1 casa). Só minérios com carga em algum dos dois meses; mês sem carga mostra 0." data-en="The assembly&#39;s comparison, per `minerio`: February kg, March kg, % change from February to March (1 decimal, `NULL` if February was zero) and the ore&#39;s share of March&#39;s total in % (1 decimal). Only ores with a load in either month; a month with none shows 0.">O comparativo da assembleia, por <code>minerio</code>: kg de fevereiro, kg de março, variação em % de fevereiro para março (1 casa, <code>NULL</code> se fevereiro foi zero) e a fatia do minério no total de março em % (1 casa). Só minérios com carga em algum dos dois meses; mês sem carga mostra 0.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>cargas</code>: <span data-rico data-pt="cada carga; `aprovada` é 1, 0 ou nula (ainda sem inspeção)" data-en="each load; `aprovada` is 1, 0 or null (not inspected yet)">cada carga; <code>aprovada</code> é 1, 0 ou nula (ainda sem inspeção)</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/tres-calhas">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../not-in-null-not-exists-anti-join/">← <span data-pt="NOT IN com NULL, NOT EXISTS e anti-join em SQL" data-en="NOT IN with NULL, NOT EXISTS and anti-joins in SQL">NOT IN com NULL, NOT EXISTS e anti-join em SQL</span></a>
+    <a href="../ilhas-lacunas-sessoes-sql/"><span data-pt="Ilhas, lacunas e sessões em SQL (gaps and islands)" data-en="Gaps, islands and sessions in SQL">Ilhas, lacunas e sessões em SQL (gaps and islands)</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>

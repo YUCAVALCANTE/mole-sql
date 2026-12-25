@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/quadro-movel.js. Não edite à mão. -->
+<title>LAG, soma acumulada e média móvel em SQL · Mole.sql</title>
+<meta name="description" content="Escreva LAG, soma acumulada e média móvel com ROWS e RANGE, e veja por que a moldura padrão da janela soma os empates de uma vez.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/lag-soma-acumulada-media-movel-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="LAG, soma acumulada e média móvel em SQL · Mole.sql">
+<meta property="og:description" content="Escreva LAG, soma acumulada e média móvel com ROWS e RANGE, e veja por que a moldura padrão da janela soma os empates de uma vez.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/lag-soma-acumulada-media-movel-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "LAG, soma acumulada e média móvel em SQL",
+  "description": "Escreva LAG, soma acumulada e média móvel com ROWS e RANGE, e veja por que a moldura padrão da janela soma os empates de uma vez.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/lag-soma-acumulada-media-movel-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "LAG, soma acumulada e média móvel em SQL",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="LAG, soma acumulada e média móvel em SQL" data-en="LAG, running totals and moving averages in SQL">LAG, soma acumulada e média móvel em SQL</h1>
+  <p class="lead" data-pt="Escreva LAG, soma acumulada e média móvel com ROWS e RANGE, e veja por que a moldura padrão da janela soma os empates de uma vez." data-en="Write LAG, running totals and moving averages with ROWS and RANGE, and see why the default window frame adds tied rows all at once.">Escreva LAG, soma acumulada e média móvel com ROWS e RANGE, e veja por que a moldura padrão da janela soma os empates de uma vez.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/quadro-movel">▶ <span data-pt="Abrir a galeria “O quadro que corre a parede”" data-en="Open the gallery “The frame that slides along the wall”">Abrir a galeria “O quadro que corre a parede”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “A consulta funda”." data-en="Advanced level, free, no account. In the game, this gallery opens once you have finished the “The deep query” chamber.">Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “A consulta funda”.</span></p>
+  <p data-rico data-pt="Cada galeria anota as cargas que tira por dia. A assembleia não quer o total do mês: quer saber se a produção está subindo, quanto já saiu até cada carga e qual é o ritmo dos últimos dias. São três perguntas sobre a **vizinhança** de cada linha, e `GROUP BY` não responde nenhuma, porque ele apaga as linhas." data-en="Each gallery writes down the loads it takes out per day. The assembly doesn&#39;t want the monthly total: it wants to know whether output is rising, how much had come out by each load and what the pace of the last few days is. Those are three questions about each row&#39;s **neighbourhood**, and `GROUP BY` answers none of them, because it wipes the rows out.">Cada galeria anota as cargas que tira por dia. A assembleia não quer o total do mês: quer saber se a produção está subindo, quanto já saiu até cada carga e qual é o ritmo dos últimos dias. São três perguntas sobre a <strong>vizinhança</strong> de cada linha, e <code>GROUP BY</code> não responde nenhuma, porque ele apaga as linhas.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="Três partes dentro do OVER" data-en="Three parts inside OVER">Três partes dentro do OVER</span></h2>
+    <p data-rico data-pt="Na câmara 06 você usou `ROW_NUMBER` e `RANK`. A janela tem mais uma peça. `PARTITION BY` separa os grupos, `ORDER BY` põe as linhas em fila e a **moldura** diz quais linhas dessa fila entram na conta da linha atual." data-en="In chamber 06 you used `ROW_NUMBER` and `RANK`. The window has one more piece. `PARTITION BY` separates the groups, `ORDER BY` lines the rows up, and the **frame** says which rows of that line count for the current row.">Na câmara 06 você usou <code>ROW_NUMBER</code> e <code>RANK</code>. A janela tem mais uma peça. <code>PARTITION BY</code> separa os grupos, <code>ORDER BY</code> põe as linhas em fila e a <strong>moldura</strong> diz quais linhas dessa fila entram na conta da linha atual.</p>
+    <p data-rico data-pt="`LAG(kg)` olha uma linha para trás na fila e `LEAD(kg)` olha uma para a frente. Na primeira linha do grupo não existe anterior, e o resultado é `NULL`. É o certo: sem linha anterior não há diferença, e trocar esse `NULL` por zero inventaria um salto de produção." data-en="`LAG(kg)` looks one row back in the line and `LEAD(kg)` looks one ahead. On the first row of a group there is no previous row and the result is `NULL`. That is right: with no previous row there is no difference, and turning that `NULL` into zero would invent a jump in output."><code>LAG(kg)</code> olha uma linha para trás na fila e <code>LEAD(kg)</code> olha uma para a frente. Na primeira linha do grupo não existe anterior, e o resultado é <code>NULL</code>. É o certo: sem linha anterior não há diferença, e trocar esse <code>NULL</code> por zero inventaria um salto de produção.</p>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="A moldura que ninguém escreveu" data-en="The frame nobody wrote">A moldura que ninguém escreveu</span></h2>
+    <p data-rico data-pt="Com `ORDER BY` e sem moldura, o SQL padrão usa `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. Em `RANGE`, a linha atual leva junto todas as que **empatam** com ela na ordenação. Duas cargas no mesmo dia, com `ORDER BY dia`, recebem as duas o mesmo acumulado, já com a soma de ambas." data-en="With `ORDER BY` and no frame, standard SQL uses `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. With `RANGE`, the current row brings along every row that **ties** with it in the ordering. Two loads on the same day, with `ORDER BY dia`, both get the same running total, already including both.">Com <code>ORDER BY</code> e sem moldura, o SQL padrão usa <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>. Em <code>RANGE</code>, a linha atual leva junto todas as que <strong>empatam</strong> com ela na ordenação. Duas cargas no mesmo dia, com <code>ORDER BY dia</code>, recebem as duas o mesmo acumulado, já com a soma de ambas.</p>
+    <p data-rico data-pt="Há duas saídas: desempatar a ordenação (`ORDER BY dia, id`) ou contar linhas em vez de valores (`ROWS`). Só `ROWS`, sem desempate, deixa o banco escolher qual das empatadas vem primeiro, e a resposta pode mudar de um dia para o outro." data-en="There are two ways out: break ties in the ordering (`ORDER BY dia, id`) or count rows instead of values (`ROWS`). `ROWS` alone, with no tie-break, lets the database choose which tied row comes first, and the answer may change from one day to the next.">Há duas saídas: desempatar a ordenação (<code>ORDER BY dia, id</code>) ou contar linhas em vez de valores (<code>ROWS</code>). Só <code>ROWS</code>, sem desempate, deixa o banco escolher qual das empatadas vem primeiro, e a resposta pode mudar de um dia para o outro.</p>
+  </section>
+  <section aria-labelledby="t-s3">
+    <h2 id="t-s3"><span data-pt="ROWS conta linhas, RANGE mede distância" data-en="ROWS counts rows, RANGE measures distance">ROWS conta linhas, RANGE mede distância</span></h2>
+    <p data-rico data-pt="“Média dos três últimos registros” é `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`. “Média dos três últimos dias” é outra pergunta: se a galeria parou dois dias, o registro anterior está longe. Aí a moldura é `RANGE BETWEEN 2 PRECEDING AND CURRENT ROW` sobre um número de dias, como `julianday(dia)`." data-en="“Average of the last three records” is `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`. “Average of the last three days” is a different question: if the gallery stopped for two days, the previous record is far away. Then the frame is `RANGE BETWEEN 2 PRECEDING AND CURRENT ROW` over a number of days, such as `julianday(dia)`.">“Média dos três últimos registros” é <code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code>. “Média dos três últimos dias” é outra pergunta: se a galeria parou dois dias, o registro anterior está longe. Aí a moldura é <code>RANGE BETWEEN 2 PRECEDING AND CURRENT ROW</code> sobre um número de dias, como <code>julianday(dia)</code>.</p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>SELECT id, dia, kg,
+  SUM(kg) OVER (ORDER BY dia)     AS por_dia,
+  SUM(kg) OVER (ORDER BY dia, id) AS por_carga
+FROM cargas WHERE galeria = &#39;Norte&#39;;</code></pre>
+    <p data-rico data-pt="As cargas 1 e 2 são do mesmo dia. Em `por_dia` as duas mostram 200, porque empatam. Em `por_carga` a primeira mostra 120 e a segunda 200. Nenhuma das duas está errada: cada uma responde a uma pergunta, e o erro é publicar uma achando que é a outra." data-en="Loads 1 and 2 are from the same day. In `por_dia` both show 200, because they tie. In `por_carga` the first shows 120 and the second 200. Neither is wrong: each answers one question, and the mistake is publishing one believing it is the other.">As cargas 1 e 2 são do mesmo dia. Em <code>por_dia</code> as duas mostram 200, porque empatam. Em <code>por_carga</code> a primeira mostra 120 e a segunda 200. Nenhuma das duas está errada: cada uma responde a uma pergunta, e o erro é publicar uma achando que é a outra.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="Tudo aqui roda igual no PostgreSQL, menos a conta de dias: lá a ordenação é pela própria data e a distância é um intervalo, `RANGE BETWEEN INTERVAL &#39;2 days&#39; PRECEDING AND CURRENT ROW`. O `julianday` é do SQLite, que guarda datas como texto. O SQL Server não aceita distância em `RANGE`, só `UNBOUNDED` e `CURRENT ROW`." data-en="Everything here runs the same in PostgreSQL except the day arithmetic: there you order by the date itself and the distance is an interval, `RANGE BETWEEN INTERVAL &#39;2 days&#39; PRECEDING AND CURRENT ROW`. `julianday` belongs to SQLite, which stores dates as text. SQL Server doesn&#39;t accept a distance in `RANGE`, only `UNBOUNDED` and `CURRENT ROW`.">Tudo aqui roda igual no PostgreSQL, menos a conta de dias: lá a ordenação é pela própria data e a distância é um intervalo, <code>RANGE BETWEEN INTERVAL &#39;2 days&#39; PRECEDING AND CURRENT ROW</code>. O <code>julianday</code> é do SQLite, que guarda datas como texto. O SQL Server não aceita distância em <code>RANGE</code>, só <code>UNBOUNDED</code> e <code>CURRENT ROW</code>.</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="Janela é a ferramenta de relatório de variação, saldo de extrato e ritmo. O limite: a janela só enxerga as linhas que sobraram depois do `WHERE`. Se você filtrar março, o `LAG` do dia 1º não alcança fevereiro. Calcule a janela primeiro, numa CTE, e filtre depois." data-en="Windows are the tool for change reports, statement balances and pace. The limit: a window only sees the rows that survived the `WHERE`. If you filter March, the `LAG` on the 1st can&#39;t reach February. Compute the window first, in a CTE, and filter afterwards.">Janela é a ferramenta de relatório de variação, saldo de extrato e ritmo. O limite: a janela só enxerga as linhas que sobraram depois do <code>WHERE</code>. Se você filtrar março, o <code>LAG</code> do dia 1º não alcança fevereiro. Calcule a janela primeiro, numa CTE, e filtre depois.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="Da tabela `producao`, mostre `galeria`, `dia`, `kg` e quanto o dia ficou acima ou abaixo do **registro anterior da mesma galeria**." data-en="From the `producao` table, show `galeria`, `dia`, `kg` and how far each day was above or below the **previous record of the same gallery**.">Da tabela <code>producao</code>, mostre <code>galeria</code>, <code>dia</code>, <code>kg</code> e quanto o dia ficou acima ou abaixo do <strong>registro anterior da mesma galeria</strong>.</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="Agora na tabela `cargas`: mostre `id`, `galeria`, `dia`, `kg` e o total da galeria **até aquela carga, inclusive**. No mesmo dia, a carga de menor `id` saiu primeiro." data-en="Now the `cargas` table: show `id`, `galeria`, `dia`, `kg` and the gallery&#39;s total **up to and including that load**. On the same day, the load with the lower `id` came out first.">Agora na tabela <code>cargas</code>: mostre <code>id</code>, <code>galeria</code>, <code>dia</code>, <code>kg</code> e o total da galeria <strong>até aquela carga, inclusive</strong>. No mesmo dia, a carga de menor <code>id</code> saiu primeiro.</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="Um colega ordenou só por `dia` e escreveu `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` para acabar com o acumulado repetido. Os números ficaram certos hoje. O que você diz na revisão?" data-en="A colleague ordered only by `dia` and wrote `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` to get rid of the repeated running total. Today&#39;s numbers are right. What do you say in the review?">Um colega ordenou só por <code>dia</code> e escreveu <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> para acabar com o acumulado repetido. Os números ficaram certos hoje. O que você diz na revisão?</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="Volte à `producao`. Mostre `galeria`, `dia` e a média de `kg` **dos últimos 3 dias do calendário**, contando o próprio dia. Dia sem registro não entra na média. Arredonde com 1 casa." data-en="Back to `producao`. Show `galeria`, `dia` and the average `kg` **over the last 3 calendar days**, including the day itself. Days with no record don&#39;t enter the average. Round to 1 decimal.">Volte à <code>producao</code>. Mostre <code>galeria</code>, <code>dia</code> e a média de <code>kg</code> <strong>dos últimos 3 dias do calendário</strong>, contando o próprio dia. Dia sem registro não entra na média. Arredonde com 1 casa.</span></li>
+        <li><b data-pt="Exercício 5" data-en="Exercise 5">Exercício 5</b> <span data-rico data-pt="Uma linha por galeria, a partir de `producao`: `galeria`, o `dia` recorde, os `kg` desse dia, a porcentagem que ele representa do total da galeria (1 casa) e quantos kg ele ficou acima do **segundo melhor** dia. Se dois dias empatam no recorde, vale o mais antigo. Galeria com um dia só tem folga `NULL`." data-en="One row per gallery, from `producao`: `galeria`, the record `dia`, that day&#39;s `kg`, the percentage it represents of the gallery&#39;s total (1 decimal) and how many kg it was above the **second best** day. If two days tie for the record, the older one counts. A gallery with a single day has a `NULL` margin.">Uma linha por galeria, a partir de <code>producao</code>: <code>galeria</code>, o <code>dia</code> recorde, os <code>kg</code> desse dia, a porcentagem que ele representa do total da galeria (1 casa) e quantos kg ele ficou acima do <strong>segundo melhor</strong> dia. Se dois dias empatam no recorde, vale o mais antigo. Galeria com um dia só tem folga <code>NULL</code>.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>cargas</code>: <span data-rico data-pt="cada carga que saiu, uma linha por carrinho" data-en="each load that came out, one row per cart">cada carga que saiu, uma linha por carrinho</span></li>
+        <li><code>producao</code>: <span data-rico data-pt="a soma das cargas por galeria e dia" data-en="the loads added up per gallery and day">a soma das cargas por galeria e dia</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/quadro-movel">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <span></span>
+    <a href="../cte-recursiva-hierarquia-sql/"><span data-pt="CTE recursiva em SQL: árvores, caminhos e ciclos" data-en="Recursive CTEs in SQL: trees, paths and cycles">CTE recursiva em SQL: árvores, caminhos e ciclos</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>

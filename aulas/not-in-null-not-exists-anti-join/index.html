@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/ganchos-vazios.js. Não edite à mão. -->
+<title>NOT IN com NULL, NOT EXISTS e anti-join em SQL · Mole.sql</title>
+<meta name="description" content="Descubra por que um NULL faz o NOT IN devolver zero linhas e escreva o anti-join com NOT EXISTS ou LEFT JOIN, com o filtro no lugar certo.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/not-in-null-not-exists-anti-join/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="NOT IN com NULL, NOT EXISTS e anti-join em SQL · Mole.sql">
+<meta property="og:description" content="Descubra por que um NULL faz o NOT IN devolver zero linhas e escreva o anti-join com NOT EXISTS ou LEFT JOIN, com o filtro no lugar certo.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/not-in-null-not-exists-anti-join/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "NOT IN com NULL, NOT EXISTS e anti-join em SQL",
+  "description": "Descubra por que um NULL faz o NOT IN devolver zero linhas e escreva o anti-join com NOT EXISTS ou LEFT JOIN, com o filtro no lugar certo.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/not-in-null-not-exists-anti-join/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "NOT IN com NULL, NOT EXISTS e anti-join em SQL",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="NOT IN com NULL, NOT EXISTS e anti-join em SQL" data-en="NOT IN with NULL, NOT EXISTS and anti-joins in SQL">NOT IN com NULL, NOT EXISTS e anti-join em SQL</h1>
+  <p class="lead" data-pt="Descubra por que um NULL faz o NOT IN devolver zero linhas e escreva o anti-join com NOT EXISTS ou LEFT JOIN, com o filtro no lugar certo." data-en="Find out why one NULL makes NOT IN return zero rows, and write the anti-join with NOT EXISTS or LEFT JOIN, with the filter in the right place.">Descubra por que um NULL faz o NOT IN devolver zero linhas e escreva o anti-join com NOT EXISTS ou LEFT JOIN, com o filtro no lugar certo.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/ganchos-vazios">▶ <span data-pt="Abrir a galeria “Os ganchos vazios”" data-en="Open the gallery “The empty hooks”">Abrir a galeria “Os ganchos vazios”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “Os túneis”." data-en="Advanced level, free, no account. In the game, this gallery opens once you have finished the “The tunnels” chamber.">Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “Os túneis”.</span></p>
+  <p data-rico data-pt="Na parede ficam os capacetes de quem está fora. Flint precisa saber quem **nunca** desceu, para marcar o treino. A consulta de ontem devolveu uma lista vazia, e a equipe comemorou: todo mundo treinado. Só que há três ganchos com poeira. A consulta estava errada, e o banco não avisou." data-en="The helmets of whoever is out hang on the wall. Flint needs to know who has **never** gone down, to schedule their training. Yesterday&#39;s query returned an empty list and the team cheered: everyone is trained. Except that three hooks are gathering dust. The query was wrong, and the database didn&#39;t warn anyone.">Na parede ficam os capacetes de quem está fora. Flint precisa saber quem <strong>nunca</strong> desceu, para marcar o treino. A consulta de ontem devolveu uma lista vazia, e a equipe comemorou: todo mundo treinado. Só que há três ganchos com poeira. A consulta estava errada, e o banco não avisou.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="Perguntar pelo que não existe" data-en="Asking about what isn&#39;t there">Perguntar pelo que não existe</span></h2>
+    <p data-rico data-pt="Junção comum acha pares. **Anti-join** é o contrário: quero as linhas da esquerda que não têm par nenhum. Há três jeitos de escrever, e eles só concordam quando não existe `NULL` no caminho." data-en="A normal join finds pairs. An **anti-join** is the opposite: I want the rows on the left that have no pair at all. There are three ways to write it, and they only agree when there&#39;s no `NULL` in the way.">Junção comum acha pares. <strong>Anti-join</strong> é o contrário: quero as linhas da esquerda que não têm par nenhum. Há três jeitos de escrever, e eles só concordam quando não existe <code>NULL</code> no caminho.</p>
+    <p data-rico data-pt="`NOT EXISTS (SELECT 1 FROM descidas d WHERE d.mineiro_id = m.id)` pergunta, para cada mineiro, se existe alguma descida dele. A resposta é sim ou não, nunca “não sei”. O `SELECT 1` é costume: o que importa é haver linha, e não o que ela traz." data-en="`NOT EXISTS (SELECT 1 FROM descidas d WHERE d.mineiro_id = m.id)` asks, for each miner, whether any descent of theirs exists. The answer is yes or no, never “don&#39;t know”. `SELECT 1` is just custom: what matters is that a row exists, not what it holds."><code>NOT EXISTS (SELECT 1 FROM descidas d WHERE d.mineiro_id = m.id)</code> pergunta, para cada mineiro, se existe alguma descida dele. A resposta é sim ou não, nunca “não sei”. O <code>SELECT 1</code> é costume: o que importa é haver linha, e não o que ela traz.</p>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="Por que o NOT IN se cala" data-en="Why NOT IN goes quiet">Por que o NOT IN se cala</span></h2>
+    <p data-rico data-pt="`6 NOT IN (1, 3, NULL)` quer dizer `6 &lt;&gt; 1 AND 6 &lt;&gt; 3 AND 6 &lt;&gt; NULL`. A última comparação não é verdadeira nem falsa: é desconhecida. Verdadeiro **e** desconhecido dá desconhecido, e o `WHERE` só deixa passar o que é verdadeiro. Um único `NULL` na lista e nenhuma linha passa, para ninguém." data-en="`6 NOT IN (1, 3, NULL)` means `6 &lt;&gt; 1 AND 6 &lt;&gt; 3 AND 6 &lt;&gt; NULL`. The last comparison is neither true nor false: it&#39;s unknown. True **and** unknown is unknown, and `WHERE` only lets through what is true. A single `NULL` in the list and no row gets through, for anyone."><code>6 NOT IN (1, 3, NULL)</code> quer dizer <code>6 &lt;&gt; 1 AND 6 &lt;&gt; 3 AND 6 &lt;&gt; NULL</code>. A última comparação não é verdadeira nem falsa: é desconhecida. Verdadeiro <strong>e</strong> desconhecido dá desconhecido, e o <code>WHERE</code> só deixa passar o que é verdadeiro. Um único <code>NULL</code> na lista e nenhuma linha passa, para ninguém.</p>
+    <p data-rico data-pt="Isso é regra do SQL, e não defeito de um banco. PostgreSQL, MySQL, SQL Server e Oracle fazem igual." data-en="This is a rule of SQL, not a flaw in one database. PostgreSQL, MySQL, SQL Server and Oracle do the same.">Isso é regra do SQL, e não defeito de um banco. PostgreSQL, MySQL, SQL Server e Oracle fazem igual.</p>
+    <pre tabindex="0"><code>SELECT 6 NOT IN (1, 3), 6 NOT IN (1, 3, NULL), 3 NOT IN (1, 3, NULL);  -- 1, NULL, 0</code></pre>
+  </section>
+  <section aria-labelledby="t-s3">
+    <h2 id="t-s3"><span data-pt="LEFT JOIN: o filtro decide o que sobra" data-en="LEFT JOIN: the filter decides what&#39;s left">LEFT JOIN: o filtro decide o que sobra</span></h2>
+    <p data-rico data-pt="A terceira forma junta com `LEFT JOIN` e fica com quem não achou par: `WHERE d.id IS NULL`. Teste sempre uma coluna que nunca seja nula de verdade, como a chave primária. E a condição sobre a tabela da direita vai no `ON`: no `WHERE`, ela joga fora justamente as linhas sem par que você procura." data-en="The third form uses `LEFT JOIN` and keeps whoever found no pair: `WHERE d.id IS NULL`. Always test a column that is never genuinely null, such as the primary key. And conditions on the right-hand table go in the `ON`: in the `WHERE`, they throw away the very unpaired rows you&#39;re after.">A terceira forma junta com <code>LEFT JOIN</code> e fica com quem não achou par: <code>WHERE d.id IS NULL</code>. Teste sempre uma coluna que nunca seja nula de verdade, como a chave primária. E a condição sobre a tabela da direita vai no <code>ON</code>: no <code>WHERE</code>, ela joga fora justamente as linhas sem par que você procura.</p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>SELECT nome FROM mineiros
+WHERE id NOT IN (SELECT mineiro_id FROM descidas WHERE mineiro_id IS NOT NULL);</code></pre>
+    <p data-rico data-pt="Com o `IS NOT NULL` dentro da subconsulta, o `NOT IN` volta a funcionar. Funciona hoje, e depende de alguém lembrar desse filtro toda vez. `NOT EXISTS` dá a mesma resposta sem depender de memória. Apague o filtro, rode de novo e veja a lista sumir." data-en="With `IS NOT NULL` inside the subquery, `NOT IN` works again. It works today, and depends on someone remembering that filter every time. `NOT EXISTS` gives the same answer without relying on memory. Delete the filter, run again and watch the list vanish.">Com o <code>IS NOT NULL</code> dentro da subconsulta, o <code>NOT IN</code> volta a funcionar. Funciona hoje, e depende de alguém lembrar desse filtro toda vez. <code>NOT EXISTS</code> dá a mesma resposta sem depender de memória. Apague o filtro, rode de novo e veja a lista sumir.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="Os quatro bancos grandes dão os mesmos resultados aqui. O desempenho muda: o PostgreSQL transforma `NOT EXISTS` num anti-join de verdade e não faz isso com `NOT IN` quando a coluna aceita `NULL`, que em tabelas grandes fica muito mais lento." data-en="The four major databases give the same results here. Performance differs: PostgreSQL turns `NOT EXISTS` into a real anti-join and doesn&#39;t do that with `NOT IN` when the column accepts `NULL`, which gets much slower on large tables.">Os quatro bancos grandes dão os mesmos resultados aqui. O desempenho muda: o PostgreSQL transforma <code>NOT EXISTS</code> num anti-join de verdade e não faz isso com <code>NOT IN</code> quando a coluna aceita <code>NULL</code>, que em tabelas grandes fica muito mais lento.</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="Cliente sem pedido, produto sem estoque, pagamento sem nota, usuário inativo: todo relatório de ausência é um anti-join. Desconfie de lista vazia em consulta de ausência. Ela é igual à lista de quando está tudo bem." data-en="Customers with no orders, products with no stock, payments with no invoice, inactive users: every report about absence is an anti-join. Be suspicious of an empty list in an absence query. It looks exactly like the list you get when all is well.">Cliente sem pedido, produto sem estoque, pagamento sem nota, usuário inativo: todo relatório de ausência é um anti-join. Desconfie de lista vazia em consulta de ausência. Ela é igual à lista de quando está tudo bem.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="Conserte a consulta de ontem: `nome` de quem **nunca** apareceu em `descidas`." data-en="Fix yesterday&#39;s query: the `nome` of everyone who **never** appears in `descidas`.">Conserte a consulta de ontem: <code>nome</code> de quem <strong>nunca</strong> apareceu em <code>descidas</code>.</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="Quem **não desceu em março de 2026**? Mostre `id` e `nome`. Bela desceu em fevereiro e tem de aparecer." data-en="Who **didn&#39;t go down in March 2026**? Show `id` and `nome`. Bela went down in February and must be listed.">Quem <strong>não desceu em março de 2026</strong>? Mostre <code>id</code> e <code>nome</code>. Bela desceu em fevereiro e tem de aparecer.</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="`SELECT COUNT(*) FROM mineiros WHERE equipe &lt;&gt; &#39;Norte&#39;` devolveu 2. São 6 mineiros e 3 são do Norte. O que aconteceu?" data-en="`SELECT COUNT(*) FROM mineiros WHERE equipe &lt;&gt; &#39;Norte&#39;` returned 2. There are 6 miners and 3 are from Norte. What happened?"><code>SELECT COUNT(*) FROM mineiros WHERE equipe &lt;&gt; &#39;Norte&#39;</code> devolveu 2. São 6 mineiros e 3 são do Norte. O que aconteceu?</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="A assembleia quer cobertura: quais `equipe`s têm **todos** os seus mineiros com pelo menos uma descida em qualquer época? Mostre só a `equipe`. Quem está sem equipe não conta." data-en="The assembly wants coverage: which `equipe`s have **all** their miners with at least one descent at any time? Show only the `equipe`. Miners with no team don&#39;t count.">A assembleia quer cobertura: quais <code>equipe</code>s têm <strong>todos</strong> os seus mineiros com pelo menos uma descida em qualquer época? Mostre só a <code>equipe</code>. Quem está sem equipe não conta.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>mineiros</code>: <span data-rico data-pt="quem trabalha na mina; `equipe` pode estar vazia" data-en="who works in the mine; `equipe` may be empty">quem trabalha na mina; <code>equipe</code> pode estar vazia</span></li>
+        <li><code>descidas</code>: <span data-rico data-pt="cada descida registrada; na 4 ninguém anotou o nome" data-en="each recorded descent; nobody wrote the name on number 4">cada descida registrada; na 4 ninguém anotou o nome</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/ganchos-vazios">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../cte-recursiva-hierarquia-sql/">← <span data-pt="CTE recursiva em SQL: árvores, caminhos e ciclos" data-en="Recursive CTEs in SQL: trees, paths and cycles">CTE recursiva em SQL: árvores, caminhos e ciclos</span></a>
+    <a href="../agregacao-condicional-case-pivot-sql/"><span data-pt="Agregação condicional em SQL: CASE, FILTER e pivot" data-en="Conditional aggregation in SQL: CASE, FILTER and pivots">Agregação condicional em SQL: CASE, FILTER e pivot</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>

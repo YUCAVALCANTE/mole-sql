@@ -66,11 +66,20 @@
     "priceCurrency": "BRL",
     "category": "Free"
   },
-  "hasCourseInstance": {
-    "@type": "CourseInstance",
-    "courseMode": "Online",
-    "courseWorkload": "PT2H"
-  },
+  "hasCourseInstance": [
+    {
+      "@type": "CourseInstance",
+      "name": "Curso (19 missões)",
+      "courseMode": "Online",
+      "courseWorkload": "PT8H"
+    },
+    {
+      "@type": "CourseInstance",
+      "name": "Nível avançado opcional (15 missões)",
+      "courseMode": "Online",
+      "courseWorkload": "PT10H"
+    }
+  ],
   "syllabusSections": [
     {
       "@type": "Syllabus",
@@ -121,6 +130,11 @@
       "@type": "Syllabus",
       "name": "Laboratório 10: Projeto final",
       "description": "Projeto final de SQL"
+    },
+    {
+      "@type": "Syllabus",
+      "name": "Nível avançado (opcional): Mina Funda",
+      "description": "LAG, soma acumulada e média móvel em SQL; CTE recursiva em SQL: árvores, caminhos e ciclos; NOT IN com NULL, NOT EXISTS e anti-join em SQL; Agregação condicional em SQL: CASE, FILTER e pivot; Ilhas, lacunas e sessões em SQL (gaps and islands); Remover duplicados em SQL sem perder registros ligados; Modelagem e restrições em SQL: CHECK, UNIQUE e gatilho; Índice composto e EXPLAIN QUERY PLAN em SQL; Transações ao mesmo tempo: atualização perdida em SQL; Migração segura de banco: expandir, copiar, retirar; Views em SQL: esconder colunas, resumir e atualizar; Injeção de SQL: como acontece e como se evita; Permissão mínima: GRANT, REVOKE e auditoria em SQL; Consulta lenta em SQL: achar a causa e reescrever; Projeto de SQL: do livro sujo ao banco com regras"
     }
   ]
 }
@@ -191,6 +205,26 @@
       <li><b data-pt="Além do SQL" data-en="Beyond SQL">Além do SQL</b><span class="aulas-lab"><a href="aulas/json-em-sql/" data-pt="JSON em SQL e bancos de documentos" data-en="JSON in SQL and document databases">JSON em SQL e bancos de documentos</a><a href="aulas/busca-vetorial-sql/" data-pt="Busca vetorial com SQL" data-en="Vector search with SQL">Busca vetorial com SQL</a></span></li>
       <li><b data-pt="Projeto final" data-en="Final project">Projeto final</b><span class="aulas-lab"><a href="aulas/projeto-final-sql/" data-pt="Projeto final de SQL" data-en="SQL final project">Projeto final de SQL</a></span></li>
 <!-- /seo:aulas -->
+    </ol>
+    <h2>Nível avançado (opcional): Mina Funda</h2>
+    <ol class="aulas-estaticas">
+<!-- seo:avancadas -->
+      <li><a href="aulas/lag-soma-acumulada-media-movel-sql/" data-pt="LAG, soma acumulada e média móvel em SQL" data-en="LAG, running totals and moving averages in SQL">LAG, soma acumulada e média móvel em SQL</a> <span data-pt="Médias móveis, acumulados e a linha de antes, com funções de janela." data-en="Moving averages, running totals and the previous row, with window functions.">Médias móveis, acumulados e a linha de antes, com funções de janela.</span></li>
+      <li><a href="aulas/cte-recursiva-hierarquia-sql/" data-pt="CTE recursiva em SQL: árvores, caminhos e ciclos" data-en="Recursive CTEs in SQL: trees, paths and cycles">CTE recursiva em SQL: árvores, caminhos e ciclos</a> <span data-pt="CTE recursiva: descer hierarquias, somar no caminho e não girar em círculo." data-en="Recursive CTEs: walk down hierarchies, add up on the way and avoid loops.">CTE recursiva: descer hierarquias, somar no caminho e não girar em círculo.</span></li>
+      <li><a href="aulas/not-in-null-not-exists-anti-join/" data-pt="NOT IN com NULL, NOT EXISTS e anti-join em SQL" data-en="NOT IN with NULL, NOT EXISTS and anti-joins in SQL">NOT IN com NULL, NOT EXISTS e anti-join em SQL</a> <span data-pt="Achar o que não existe, e a armadilha do NOT IN com NULL." data-en="Finding what isn&#39;t there, and the NOT IN trap with NULL.">Achar o que não existe, e a armadilha do NOT IN com NULL.</span></li>
+      <li><a href="aulas/agregacao-condicional-case-pivot-sql/" data-pt="Agregação condicional em SQL: CASE, FILTER e pivot" data-en="Conditional aggregation in SQL: CASE, FILTER and pivots">Agregação condicional em SQL: CASE, FILTER e pivot</a> <span data-pt="Agregação condicional: um painel inteiro numa passada só." data-en="Conditional aggregation: a whole dashboard in a single pass.">Agregação condicional: um painel inteiro numa passada só.</span></li>
+      <li><a href="aulas/ilhas-lacunas-sessoes-sql/" data-pt="Ilhas, lacunas e sessões em SQL (gaps and islands)" data-en="Gaps, islands and sessions in SQL">Ilhas, lacunas e sessões em SQL (gaps and islands)</a> <span data-pt="Ilhas, buracos e sessões em sequências de dias e horas." data-en="Islands, gaps and sessions in runs of days and hours.">Ilhas, buracos e sessões em sequências de dias e horas.</span></li>
+      <li><a href="aulas/remover-duplicados-chave-estrangeira-sql/" data-pt="Remover duplicados em SQL sem perder registros ligados" data-en="Removing duplicates in SQL without losing linked rows">Remover duplicados em SQL sem perder registros ligados</a> <span data-pt="Fundir cadastros repetidos sem perder o histórico, e trancar a porta." data-en="Merging duplicate records without losing history, and locking the door.">Fundir cadastros repetidos sem perder o histórico, e trancar a porta.</span></li>
+      <li><a href="aulas/modelagem-restricoes-check-gatilho-sql/" data-pt="Modelagem e restrições em SQL: CHECK, UNIQUE e gatilho" data-en="Data modelling and constraints in SQL: CHECK and UNIQUE">Modelagem e restrições em SQL: CHECK, UNIQUE e gatilho</a> <span data-pt="Modelagem e regras que o próprio banco faz cumprir." data-en="Modelling, and rules the database itself enforces.">Modelagem e regras que o próprio banco faz cumprir.</span></li>
+      <li><a href="aulas/indice-composto-explain-query-plan-sql/" data-pt="Índice composto e EXPLAIN QUERY PLAN em SQL" data-en="Composite indexes and EXPLAIN QUERY PLAN in SQL">Índice composto e EXPLAIN QUERY PLAN em SQL</a> <span data-pt="Índices composto, de cobertura e parcial, provados pelo plano." data-en="Composite, covering and partial indexes, proven by the plan.">Índices composto, de cobertura e parcial, provados pelo plano.</span></li>
+      <li><a href="aulas/transacoes-concorrentes-isolamento-sql/" data-pt="Transações ao mesmo tempo: atualização perdida em SQL" data-en="Concurrent transactions: the lost update in SQL">Transações ao mesmo tempo: atualização perdida em SQL</a> <span data-pt="Duas sessões na mesma linha: atualização perdida, versão e trava." data-en="Two sessions on one row: the lost update, versions and locks.">Duas sessões na mesma linha: atualização perdida, versão e trava.</span></li>
+      <li><a href="aulas/migracao-segura-banco-de-dados-sql/" data-pt="Migração segura de banco: expandir, copiar, retirar" data-en="Safe database migrations: expand, copy, contract">Migração segura de banco: expandir, copiar, retirar</a> <span data-pt="Mudar uma tabela em uso: expandir, copiar, reconstruir, retirar." data-en="Changing a table in use: expand, copy, rebuild, contract.">Mudar uma tabela em uso: expandir, copiar, reconstruir, retirar.</span></li>
+      <li><a href="aulas/views-gatilho-instead-of-tabela-resumo-sql/" data-pt="Views em SQL: esconder colunas, resumir e atualizar" data-en="SQL views: hide columns, summarise and update">Views em SQL: esconder colunas, resumir e atualizar</a> <span data-pt="Views que escondem e resumem, e resumo guardado com gatilhos." data-en="Views that hide and summarise, and a stored summary with triggers.">Views que escondem e resumem, e resumo guardado com gatilhos.</span></li>
+      <li><a href="aulas/injecao-de-sql-parametros/" data-pt="Injeção de SQL: como acontece e como se evita" data-en="SQL injection: how it happens and how to prevent it">Injeção de SQL: como acontece e como se evita</a> <span data-pt="Injeção de SQL por dentro, e a consulta que não cai nela." data-en="SQL injection from the inside, and the query that resists it.">Injeção de SQL por dentro, e a consulta que não cai nela.</span></li>
+      <li><a href="aulas/permissao-minima-grant-revoke-sql/" data-pt="Permissão mínima: GRANT, REVOKE e auditoria em SQL" data-en="Least privilege: GRANT, REVOKE and auditing in SQL">Permissão mínima: GRANT, REVOKE e auditoria em SQL</a> <span data-pt="Permissão mínima: papéis, herança, auditoria, GRANT e REVOKE." data-en="Least privilege: roles, inheritance, auditing, GRANT and REVOKE.">Permissão mínima: papéis, herança, auditoria, GRANT e REVOKE.</span></li>
+      <li><a href="aulas/consulta-lenta-reescrever-sql/" data-pt="Consulta lenta em SQL: achar a causa e reescrever" data-en="Slow SQL queries: find the cause and rewrite them">Consulta lenta em SQL: achar a causa e reescrever</a> <span data-pt="Consultas certas e lentas: ler o plano e reescrever." data-en="Correct but slow queries: read the plan and rewrite.">Consultas certas e lentas: ler o plano e reescrever.</span></li>
+      <li><a href="aulas/projeto-modelagem-limpeza-dados-sql/" data-pt="Projeto de SQL: do livro sujo ao banco com regras" data-en="SQL project: from a messy ledger to a sound database">Projeto de SQL: do livro sujo ao banco com regras</a> <span data-pt="Projeto aberto: do livro sujo a um banco com regras e painel." data-en="Open project: from a messy ledger to a database with rules and a dashboard.">Projeto aberto: do livro sujo a um banco com regras e painel.</span></li>
+<!-- /seo:avancadas -->
     </ol>
     <p><a href="ementa/">Ementa completa do curso</a></p>
     <noscript><p>O jogo precisa de JavaScript ligado. / The game needs JavaScript enabled.</p></noscript>

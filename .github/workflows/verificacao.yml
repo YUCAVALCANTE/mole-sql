@@ -23,7 +23,7 @@ jobs:
       - name: Respostas sem padrão (posição e tamanho das alternativas)
         run: node testes/respostas.mjs
       - name: Sintaxe do JavaScript
-        run: for f in js/*.js js/jogo/*.js; do node --check "$f"; done
+        run: for f in js/*.js js/jogo/*.js js/mina/*.js conteudo/avancado/*.js; do node --check "$f"; done
       - name: Regras de correção e conteúdo das missões (com o SQLite de verdade)
         run: |
           npm i --no-save sql.js@1.17.0
