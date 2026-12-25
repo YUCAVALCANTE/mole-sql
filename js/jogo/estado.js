@@ -6,6 +6,7 @@ const novo = () => ({
   v: VERSAO,
   ajustes: { idioma: null, textoMaior: false, contraste: false, animacoes: null, metricas: true, som: true },
   missoes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], antesVisto: false, liberado: 0,
+  avancado: {}, // Mina Funda: separada do curso. Não entra em trava, selo, XP nem certificado.
 });
 
 let E = novo(), disponivel = true, aoSalvar = () => {};
@@ -34,8 +35,8 @@ export const hoje = () => Math.floor((Date.now() - new Date().getTimezoneOffset(
 
 // Só o que vai para a nuvem (ajustes ficam no aparelho)
 export function progresso() {
-  const { missoes, licoes, dias, meta, revisao, revisoes, antesVisto, liberado } = E;
-  return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto, liberado };
+  const { missoes, licoes, dias, meta, revisao, revisoes, antesVisto, liberado, avancado } = E;
+  return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto, liberado, avancado };
 }
 
 // Junta o progresso da conta com o deste aparelho sem perder nada dos dois lados.
@@ -63,10 +64,20 @@ export function juntarProgresso(nuvem) {
   E.revisoes = [...new Set([...(nuvem.revisoes || []), ...(E.revisoes || [])])].sort((a, b) => a - b).slice(-400);
   E.antesVisto = E.antesVisto || nuvem.antesVisto;
   E.liberado = Math.max(E.liberado || 0, nuvem.liberado || 0);
+  for (const [id, m] of Object.entries(nuvem.avancado || {})) {
+    const l = E.avancado[id];
+    if (!l) { E.avancado[id] = m; continue; }
+    l.etapas = { ...m.etapas, ...l.etapas };
+    l.aula = l.aula || m.aula || false;
+    l.concluida = l.concluida || m.concluida || false;
+    const quando = [l.concluidaEm, m.concluidaEm].filter(Boolean);
+    if (quando.length) l.concluidaEm = Math.min(...quando);
+    l.passo = l.concluida ? 0 : Math.max(l.passo || 0, m.passo || 0);
+  }
   salvar();
 }
 
-export function limparProgresso() { const aj = E.ajustes; E = novo(); E.ajustes = aj; salvar(); }
+export function limparProgresso() { const aj = E.ajustes; E = novo(); E.ajustes = aj; limparRascunhos(); salvar(); }
 
 export function missao(id) {
   return E.missoes[id] || (E.missoes[id] = { etapas: {}, transf: null, concluida: false, passo: 0, previsoes: {}, erros: [] });
@@ -128,3 +139,31 @@ export function diasNaSemana(d = hoje()) {
   const ini = inicioDaSemana(d);
   return E.dias.filter(x => x >= ini && x <= d).length;
 }
+
+// ---------- Mina Funda (nível avançado) ----------
+// Uma chave só dela. Os dias de estudo contam para a sequência; XP, selos e certificado do curso não olham para cá.
+const CHAVE_RASCUNHOS = 'mole-sql:mina-rascunhos';
+export function avancada(id) {
+  if (!E.avancado) E.avancado = {};
+  return E.avancado[id] || (E.avancado[id] = { etapas: {}, aula: false, concluida: false, passo: 0 });
+}
+export function passoAvancada(id, passo) { const m = avancada(id); if (passo > 0) m.aula = true; m.passo = passo; E.ultimaMina = id; salvar(); }
+export function registrarAvancada(id, indice, { pista = 0, demo = false } = {}) {
+  const m = avancada(id), a = m.etapas[indice];
+  if (!a || (a.demo && !demo)) m.etapas[indice] = { pista, demo, em: Date.now() };
+  registrarAtividade();
+  salvar();
+}
+export function concluirAvancada(id) {
+  const m = avancada(id);
+  if (!m.concluida) { m.concluida = true; m.concluidaEm = Date.now(); }
+  m.passo = 0;
+  salvar();
+}
+// O que a pessoa escreveu em cada exercício fica só neste aparelho.
+const lerRascunhos = () => { try { return JSON.parse(localStorage.getItem(CHAVE_RASCUNHOS)) || {}; } catch { return {}; } };
+export const rascunho = chave => lerRascunhos()[chave];
+export function guardarRascunho(chave, texto) {
+  try { const r = lerRascunhos(); r[chave] = String(texto).slice(0, 12000); localStorage.setItem(CHAVE_RASCUNHOS, JSON.stringify(r)); } catch { /* sem armazenamento */ }
+}
+function limparRascunhos() { try { localStorage.removeItem(CHAVE_RASCUNHOS); } catch { /* sem armazenamento */ } }

@@ -1,5 +1,5 @@
 // Mole.sql: entrada do jogo. Carrega o conteúdo, aplica os ajustes e troca de tela pelo endereço:
-// #/ (a toca), #/mapa, #/diagnostico, #/revisao, #/certificado, #/licao/<missao>, #/missao/<missao>.
+// #/ (a toca), #/mapa, #/diagnostico, #/revisao, #/certificado, #/licao/<missao>, #/missao/<missao>, #/mina e #/mina/<missao avançada>.
 import { t, tx, L, setLang, getLang } from './i18n.js';
 import { h, anunciar, limpar, retrato, svgUso, icone, escolha, retorno } from './ui.js';
 import * as E from './estado.js';
@@ -15,6 +15,9 @@ import { cenaToca, desenharTunel, posicionarAtores } from './cena.js';
 import { som } from './som.js';
 import { botaoSom, voltarCF, cabecaFoco, atualizarBarra } from './foco.js';
 import { xpTotal, nivelJornada, sequencia, mundoDe, mundoFeito, desbloqueada, proximaMissao, temProgresso, rotuloCamara, numeroCamara } from './jornada.js';
+import { telaMina, entradaNoMapa, linhaDoInicio } from '../mina/lugar.js';
+import { abrirMissaoMina } from '../mina/missao.js';
+import { daAvancada } from '../../conteudo/avancado/indice.js';
 
 const raiz = document.getElementById('app');
 let C = null, encerrarTela = null;
@@ -65,7 +68,7 @@ function montarTopo() {
     voltarCF(),
     h('a', { class: 'marca', href: '#/' }, svgUso('toupeira-rosto', '0 0 124 124', 'marca-icone'), h('span', {}, 'Mole', h('b', {}, '.sql'))),
     h('nav', { class: 'menu', 'aria-label': L('Jogo', 'Game') },
-      h('a', { href: '#/' }, L('Toca', 'Burrow')), h('a', { href: '#/mapa' }, L('Mapa', 'Map')), h('a', { href: '#/revisao' }, L('Revisão', 'Review'))),
+      h('a', { href: '#/' }, L('Toca', 'Burrow')), h('a', { href: '#/mapa' }, L('Mapa', 'Map')), h('a', { href: '#/mina' }, L('Mina', 'Mine')), h('a', { href: '#/revisao' }, L('Revisão', 'Review'))),
     h('div', { class: 'controles' },
       botaoConta(),
       botaoSom(),
@@ -159,7 +162,7 @@ function telaInicio() {
       h('h1', { id: 'ini-t', tabindex: '-1' }, L('A toca do Mole', 'Mole\'s burrow')),
       h('div', { class: 'balao-mole' }, h('p', { class: 'fala-quem' }, t('quemMole'), ' ', contador), texto),
       h('div', { class: 'acoes' }, comecar, prox),
-      h('p', { class: 'small' }, L('Já mexeu com SQL? ', 'Used SQL before? '), h('a', { href: '#/diagnostico' }, L('Já sei um pouco', 'I know a bit')), L(': responda algumas perguntas e pule as câmaras que já domina.', ': answer a few questions and skip the chambers you already know.')));
+      h('p', { class: 'small' }, L('Já mexeu com SQL? ', 'Used SQL before? '), h('a', { href: '#/diagnostico' }, L('Já sei um pouco', 'I know a bit')), L(': responda algumas perguntas e pule as câmaras que já domina.', ': answer a few questions and skip the chambers you already know.')), linhaDoInicio(C));
   } else {
     const prox = proximaMissao(C);
     const dev = itensDevidos(C).length;
@@ -180,7 +183,7 @@ function telaInicio() {
         h('a', { class: 'btn primario grande', href: destino, onclick: () => som('cavar') }, prox ? L('Continuar a jornada', 'Continue the journey') : cursoCompleto(C) ? L('Ver o certificado', 'See the certificate') : L('Abrir o mapa', 'Open the map')),
         h('a', { class: 'btn alt', href: '#/mapa' }, L('Mapa da toca', 'Burrow map')),
         h('a', { class: 'btn alt', href: '#/revisao' }, L('Revisão do dia', 'Daily review'), dev ? h('span', { class: 'contador' }, String(Math.min(dev, 5))) : null)),
-      h('p', { class: 'small' }, h('a', { href: '#/diagnostico' }, L('Já sei um pouco', 'I know a bit')), L(': pular câmaras que você já domina.', ': skip chambers you already know.')));
+      h('p', { class: 'small' }, h('a', { href: '#/diagnostico' }, L('Já sei um pouco', 'I know a bit')), L(': pular câmaras que você já domina.', ': skip chambers you already know.')), linhaDoInicio(C));
   }
   limpar(raiz).append(h('article', { class: 'inicio' }, cena, h('div', { class: 'envelope' }, cartao)), rodape());
   const ajustar = () => posicionarAtores(cena);
@@ -254,7 +257,8 @@ function telaMapa() {
     h('div', { class: 'superficie', 'aria-hidden': 'true' }, h('span', { class: 'superficie-entrada' })),
     ...C.atos.map(a => h('section', { class: `ato ato-${a.numero}`, 'aria-labelledby': `ato-${a.numero}` },
       h('h2', { class: 'ato-titulo', id: `ato-${a.numero}` }, h('span', {}, L(`Ato ${romano(a.numero)}`, `Act ${romano(a.numero)}`)), ' ', tx(a.nome)),
-      h('ol', { class: 'camaras' }, a.mundos.map(n => camara(C.mundos.find(m => m.numero === n)))))));
+      h('ol', { class: 'camaras' }, a.mundos.map(n => camara(C.mundos.find(m => m.numero === n)))))),
+    entradaNoMapa(C));
   // o <svg> do túnel precisa existir no namespace SVG
   const svgT = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svgT.setAttribute('class', 'tunel'); svgT.setAttribute('aria-hidden', 'true'); svgT.setAttribute('focusable', 'false');
@@ -353,10 +357,13 @@ function rota() {
   const [, tela, id] = (location.hash || '').match(/^#\/([\w-]+)(?:\/([\w-]+))?/) || [];
   const st = E.estado();
   document.title = t('titulo');
-  document.body.classList.toggle('modo-foco', FOCO.has(tela));
+  const naMina = tela === 'mina' && daAvancada(id);
+  document.body.classList.toggle('modo-foco', FOCO.has(tela) || !!naMina);
   // a sala da câmara aparece ao lado do título da lição e da missão
   if ((tela === 'licao' || tela === 'missao') && C.missoes[id]) document.body.dataset.camara = dois(mundoDe(C, id).numero);
   else delete document.body.dataset.camara;
+  if (naMina) document.body.style.setProperty('--vista', `url("${new URL(`img/mina/${naMina.imagem}.webp`, document.baseURI)}")`);
+  else document.body.style.removeProperty('--vista');
   marcarMenu();
   if (tela === 'licao' && C.missoes[id]) {
     document.title = `${tx(C.missoes[id].titulo)} · Mole.sql`;
@@ -369,6 +376,17 @@ function rota() {
       aoTerminar: () => { location.hash = '#/mapa'; },
       aoProxima: prox ? () => { location.hash = st.licoes[prox] || st.missoes[prox] ? `#/missao/${prox}` : `#/licao/${prox}`; } : null,
     });
+  } else if (naMina) {
+    document.title = `${tx(naMina.titulo)} · Mole.sql`;
+    const aqui = location.hash;
+    let sair = null, saiu = false;
+    encerrarTela = () => { saiu = true; sair?.(); };
+    abrirMissaoMina(C, id, raiz, { continuaAqui: () => !saiu && location.hash === aqui })
+      .then(f => { sair = f; if (saiu) f(); }, () => { if (!saiu) limpar(raiz).append(h('p', { class: 'envelope', role: 'alert' }, t('erroBanco'))); });
+  } else if (tela === 'mina') {
+    document.title = `${L('A Mina Funda', 'The Deep Mine')} · Mole.sql`;
+    telaMina(C, raiz);
+    raiz.append(rodape());
   } else if (tela === 'certificado') {
     document.title = `${L('Certificado', 'Certificate')} · Mole.sql`;
     telaCertificado(C, raiz);
@@ -404,8 +422,7 @@ async function iniciar() {
   // Quando a conta entra, sai ou traz progresso da nuvem: redesenha o topo e, fora de uma tela focada, a tela.
   iniciarConta(() => {
     montarTopo();
-    const tela = (location.hash.match(/^#\/([\w-]+)/) || [])[1];
-    if (!FOCO.has(tela)) rota();
+    if (!document.body.classList.contains('modo-foco')) rota();
   });
 }
 iniciar();

@@ -31,14 +31,14 @@ export function voltarCF() {
 }
 
 // progresso: um elemento (ex.: a lista .passos da missão) ou um número de 0 a 1 para a barra simples
-export function cabecaFoco(progresso, { aoSair } = {}) {
+export function cabecaFoco(progresso, { aoSair, para = '#/mapa', rotulo } = {}) {
   const barra = typeof progresso === 'number'
     ? h('div', { class: 'foco-barra', role: 'progressbar', 'aria-label': L('Progresso', 'Progress'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(progresso * 100)) },
         h('i', { style: `width:${Math.round(progresso * 100)}%` }))
     : progresso;
   return h('header', { class: 'foco-cab' },
     voltarCF(),
-    h('a', { class: 'foco-sair', href: '#/mapa', 'aria-label': L('Sair para o mapa', 'Leave to the map'), onclick: () => aoSair?.() }, '✕'),
+    h('a', { class: 'foco-sair', href: para, 'aria-label': rotulo || L('Sair para o mapa', 'Leave to the map'), onclick: () => aoSair?.() }, '✕'),
     h('div', { class: 'foco-prog' }, barra),
     botaoSom());
 }

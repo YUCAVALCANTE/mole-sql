@@ -1,0 +1,162 @@
+/* Mole.sql · Mina Funda (nível avançado): o poço, as galerias e a bancada. Usa as cores e as peças de jogo.css. */
+
+/* ---------- a entrada: no início e no fim do mapa ---------- */
+.linha-mina { margin: 10px 0 0 !important; padding-top: 10px; border-top: 1px dashed rgba(244,237,224,.25); }
+.mapa-mina { position: relative; display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); gap: 0 34px; align-items: center; padding: 34px clamp(12px, 3vw, 40px) 54px; background: #2c2019 url(../img/mina/rocha-1.webp) 0 0/900px 640px; border-top: 3px dashed rgba(200,226,182,.35); }
+.mapa-mina img { display: block; width: 100%; height: auto; }
+.mapa-mina h2 { margin: 0; font-size: 1.5rem; }
+.mapa-mina .btn { margin: 14px 0 6px; }
+
+/* ---------- o poço ---------- */
+.mina-cab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px 36px; align-items: center; padding-top: 28px; }
+.mina-cab .lead { margin: 0; }
+.mina-conta { display: flex; gap: 16px; align-items: flex-start; padding: 16px 18px; background: rgba(24,15,9,.45); border: 2px solid #1e1510; border-radius: 8px 12px 9px 13px; }
+.mina-conta .selo-svg { width: 72px; height: 72px; }
+.mina-conta p { margin: 0 0 6px; }
+.mina-conta p:last-child { margin: 0; }
+.mina-n { font-size: 1.1rem; }
+.mina-n b { font-size: 1.5rem; color: #f0be55; }
+.mina-corte { --poco: 138px; --eixo: 50%; position: relative; overflow: clip; border: 3px solid #1e1510; border-radius: 14px 18px 12px 20px; padding: 26px clamp(10px, 2vw, 26px) 34px;
+  background: linear-gradient(180deg, rgba(16,10,7,0) 40%, rgba(12,8,6,.62)), url(../img/mina/rocha-2.webp) 0 0/900px 640px, #2a1f18; }
+.mina-boca { position: relative; z-index: 2; display: block; width: min(660px, 100%); height: auto; margin: 0 auto -34px; }
+.mina-poco { position: relative; z-index: 1; }
+.mina-poco::before { content: ""; position: absolute; z-index: 0; left: calc(var(--eixo) - var(--poco) / 2); top: -10px; bottom: 380px; width: var(--poco); background: url(../img/mina/poco.webp) 50% 0/100% auto repeat-y; }
+.elevador { position: absolute; z-index: 3; left: calc(var(--eixo) - 50px); top: 20px; bottom: 460px; width: 100px; pointer-events: none; }
+.gaiola { position: sticky; top: 42vh; width: 100px; }
+.gaiola img { display: block; width: 100%; height: auto; }
+.gaiola-mole { position: absolute; left: 14%; bottom: 13%; width: 74%; height: auto; }
+.galerias { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--poco) minmax(0, 1fr); grid-auto-rows: minmax(230px, auto); }
+.galeria { position: relative; z-index: 1; grid-row: var(--linha) / span 2; padding: 6px 0 30px; }
+.galeria.dir { grid-column: 3; margin-left: -16px; }
+.galeria.esq { grid-column: 1; margin-right: -16px; }
+.galeria.salao { grid-column: 1 / -1; grid-row: calc(var(--linha) + 1); margin-top: 6px; padding-bottom: 0; }
+.galeria-forma { position: relative; }
+.galeria-forma img { display: block; width: 100%; height: auto; }
+.galeria.esq .galeria-forma img { transform: scaleX(-1); }
+.galeria.fechada .galeria-forma img { filter: brightness(.5) saturate(.6); }
+.galeria.feita .galeria-forma img { filter: drop-shadow(0 0 18px rgba(255,205,120,.45)); }
+.galeria .placa { width: min(430px, 92%); margin: -34px auto 0; }
+.galeria.salao .placa { width: min(560px, 94%); margin-top: -48px; }
+.galeria h2 { margin: 0; font-size: 1.3rem; }
+.galeria h2 a { display: inline-block; text-decoration: none; padding: 2px 0; }
+.galeria h2 a::after { content: ""; position: absolute; inset: -20px; } /* a placa toda leva para a galeria */
+.galeria h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.galeria .placa:has(a:hover) { filter: brightness(1.1); }
+.galeria .placa:has(a:focus-visible) { outline: 3px solid var(--ambar-claro); outline-offset: 2px; }
+.galeria h2 a:focus-visible { outline: none; }
+.galeria-estado { margin: 8px 0 0; font-weight: 700; font-size: .95rem; color: #f1e4c8; }
+.galeria.feita .galeria-estado { color: #c8e2b6; }
+.galeria.andamento .galeria-estado { color: #f0be55; }
+.mina-volta { padding-top: 24px; }
+
+/* ---------- a bancada ---------- */
+.foco.mina-missao > .missao-topo, .mina-area { max-width: 1480px; margin: 18px auto 0; padding: 0 28px; width: 100%; }
+.foco.mina-missao > .missao-topo { position: relative; min-height: 150px; padding-right: 310px; display: flex; flex-direction: column; justify-content: center; }
+.foco.mina-missao > .missao-topo::after { content: ""; position: absolute; right: 28px; top: 50%; width: 262px; aspect-ratio: 1024/608; transform: translateY(-50%); background: var(--vista) center/contain no-repeat; }
+.foco.mina-missao > .missao-topo.curto { min-height: 0; padding-right: 28px; margin-top: 12px; flex-direction: row; justify-content: flex-start; align-items: baseline; flex-wrap: wrap; gap: 0 16px; }
+.foco.mina-missao > .missao-topo.curto::after { content: none; }
+.foco.mina-missao > .missao-topo.curto h1 { font-size: 1.25rem; }
+.foco.mina-missao > .missao-topo.curto .sobre { margin: 0; }
+.mina-area p code, .mina-area li code, .mina-area strong code, .opcao code { padding: .08em .34em; border-radius: 5px; background: rgba(0,0,0,.3); font-size: .9em; overflow-wrap: anywhere; }
+.mina-area .fala-balao code, .mina-area .retorno code, .opcao code { background: rgba(81,67,51,.14); }
+.mina-area .fala-balao p { font-size: 1.05rem; }
+.mina-area .codigo { word-break: normal; overflow-wrap: anywhere; }
+.mina-area .codigo code { padding: 0; background: none; }
+.codigo mark { background: #f0be55; color: #1e1510; border-radius: 4px; padding: 1px 5px; font-weight: 700; }
+
+.mina-aula { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 0 34px; align-items: start; }
+.mina-aula .cartao h2 { font-size: 1.25rem; }
+.mina-exs { grid-column: 1 / -1; margin-top: 24px; }
+.mina-exs h2 { font-size: 1.1rem; margin: 0 0 10px; }
+.mina-exs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; }
+.mina-exs button { width: 48px; height: 48px; font: 800 1.05rem var(--mono); color: var(--texto); background: #4a3322; border: 2px solid #1e1510; border-radius: 12px 18px 13px 19px / 16px 12px 18px 13px; box-shadow: 2px 4px 0 #1e1510; cursor: pointer; }
+.mina-exs button:hover { background: #5d4229; }
+.mina-exs button.feito { background: #55704a; }
+
+.mina-escolha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 8px 34px; align-items: start; }
+.mina-escolha .opcoes { margin-top: 26px; }
+.mina-bancada { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 0 30px; align-items: start; }
+.mina-missao .etapa-rotulo { display: flex; align-items: center; gap: 8px; outline: none; font-size: .84rem; line-height: 1.5; }
+.mina-dir { position: sticky; top: 76px; max-height: calc(100vh - 176px); overflow-y: auto; display: grid; gap: 18px; padding: 2px 6px 6px 2px; scrollbar-color: #7a5c3e transparent; }
+.mina-res, .mina-tabelas { min-width: 0; padding: 14px 18px 16px; background: rgba(28,18,11,.62); border: 2px solid #1e1510; border-radius: 10px 16px 11px 17px / 14px 10px 16px 11px; }
+.mina-res > h2, .mina-tabelas > h3 { margin: 0 0 8px; font-size: 1.12rem; color: var(--ambar-claro); }
+.mina-res h3 { margin: 14px 0 6px; font-size: .98rem; }
+.res-corpo > :first-child h3, .res-corpo > h3:first-child { margin-top: 0; }
+.res-vazio { margin: 0; color: var(--suave); }
+.mina-tabelas .camara-tab:last-child { margin-bottom: 0; }
+.mina-tabelas .tab-rolagem { max-height: 250px; }
+.mina-tabelas .tab-desc { font-size: .94rem; }
+.mina-area .tab-dados { font-size: .92rem; }
+.confronto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 0 14px; }
+.mais-saidas { margin-top: 12px; }
+.mais-saidas summary, .mina-tabelas summary { min-height: 32px; cursor: pointer; }
+.mina-params { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 14px; font-size: .96rem; }
+.mina-params > div { display: flex; gap: 8px; align-items: center; }
+.mina-params ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.mina-area .mina-params code { background: rgba(240,190,85,.16); border: 1px solid rgba(240,190,85,.4); padding: 3px 8px; }
+.mina-missao .editor { font-size: 1rem; }
+.editor-linha { min-height: 0; height: 52px; }
+.small-escuro { font-size: .92rem; }
+
+.provas ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.provas li { display: flex; gap: 10px; align-items: baseline; padding: 6px 10px; border-radius: 8px; background: rgba(244,237,224,.07); }
+.prova-marca { flex: none; width: 1.2em; font-weight: 800; }
+.provas .passou .prova-marca { color: #b9dba6; }
+.provas .falhou { background: rgba(214,106,78,.2); }
+.provas .falhou .prova-marca { color: #ffb9a4; }
+
+.plano ul { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid rgba(200,226,182,.3); }
+.plano > ul { padding: 0; border: 0; }
+.plano li { margin: 6px 0; }
+.mina-area .plano code { display: inline-block; padding: 4px 9px; background: #15110d; border-left: 4px solid #7f7463; }
+.mina-area .plano .bom > code { border-color: #9cc487; }
+.mina-area .plano .caro > code { border-color: #ef9a7c; }
+
+.linha-tempo ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.linha-tempo li { width: 86%; padding: 8px 12px; border-radius: 10px; background: #33424a; border: 2px solid #1e1510; }
+.linha-tempo .sessao-B { margin-left: auto; background: #5a3a2b; }
+.linha-tempo .queda { background: #15110d; border: 2px dashed #ffb9a4; }
+.linha-tempo p { margin: 4px 0 0; }
+.sessao-nome { display: block; font-size: .88rem; }
+.mina-area .linha-tempo li > code { display: block; white-space: pre-wrap; background: rgba(0,0,0,.28); margin-top: 3px; }
+.mina-fim { max-width: 860px; margin: 20px auto; }
+
+html.alto-contraste .mina-corte, html.alto-contraste .mapa-mina, html.alto-contraste .mina-conta, html.alto-contraste .mina-res, html.alto-contraste .mina-tabelas { background: #000; border-color: #fff; }
+html.alto-contraste .linha-tempo li, html.alto-contraste .provas li, html.alto-contraste .mina-exs button { background: #000; border: 2px solid #fff; }
+html.alto-contraste .linha-tempo .queda { border-style: dashed; }
+html.alto-contraste .mina-area .fala-balao code, html.alto-contraste .mina-area .retorno code, html.alto-contraste .opcao code { background: #ddd; }
+
+@media (max-width: 999px) {
+  .mina-aula, .mina-escolha, .mina-bancada { grid-template-columns: minmax(0, 1fr); }
+  .mina-escolha .opcoes { margin-top: 8px; }
+  .mina-tabelas, .mina-res { margin: 0 0 16px; }
+  .mina-res { margin-top: 14px; }
+}
+@media (max-width: 760px) {
+  .mapa-mina { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 24px; }
+  .mina-cab { grid-template-columns: minmax(0, 1fr); }
+  .envelope-mapa:has(.mina-corte) { padding: 0 8px; }
+  .mina-corte { --poco: 62px; --eixo: 31px; padding: 18px 6px 22px 0; }
+  .mina-boca { width: 560px; max-width: none; margin: 0 0 -26px calc(var(--eixo) - 280px); }
+  .mina-poco::before { bottom: 340px; }
+  .elevador { left: 2px; width: 58px; bottom: 360px; }
+  .gaiola { width: 58px; top: 46vh; }
+  .galerias { display: block; }
+  .galeria.dir, .galeria.esq { margin: 0 0 6px 52px; padding: 6px 0 22px; }
+  .galeria.esq .galeria-forma img { transform: none; }
+  .galeria .placa { width: auto; margin: -20px 0 0 10px; }
+  .galeria.salao { margin-top: 0; }
+  .galeria.salao .galeria-forma { overflow: hidden; }
+  .galeria.salao .galeria-forma img { width: 620px; max-width: none; margin-left: calc(var(--eixo) - 310px); }
+  .galeria.salao .placa { margin: -30px 6px 0 12px; width: auto; }
+  .foco.mina-missao > .missao-topo, .mina-area { padding: 0 16px; }
+  .foco.mina-missao > .missao-topo { min-height: 104px; padding-right: 160px; }
+  .foco.mina-missao > .missao-topo::after { width: 140px; right: 12px; }
+  .foco.mina-missao > .missao-topo.curto { padding-right: 16px; }
+  .mina-missao .fala { gap: 10px; }
+}
+@media (max-width: 380px) {
+  .foco.mina-missao > .missao-topo { padding-right: 16px; min-height: 0; }
+  .foco.mina-missao > .missao-topo::after { content: none; }
+  .mina-conta { flex-direction: column; }
+}
