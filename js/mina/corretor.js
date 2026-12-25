@@ -165,20 +165,22 @@ export function intercalar(a, b) {
   if (!b) return ['A'.repeat(a)];
   return [...intercalar(a - 1, b).map(x => 'A' + x), ...intercalar(a, b - 1).map(x => 'B' + x)];
 }
+const MUDOU = /\bchanges\s*\(\s*\)/i;
 const COMECA = /^\s*BEGIN\b/i, ACABA = /^\s*(COMMIT|END|ROLLBACK)\b/i;
 
-async function encenar(et, base, comandos, ordem, banco) {
+async function encenar(et, base, comandos, ordem, banco, cair = false) {
   await preparar(banco, base);
   const s = { A: { i: 0, v: { ...et.sessoes[0].params }, ok: 0, espera: 0 }, B: { i: 0, v: { ...et.sessoes[1].params }, ok: 0, espera: 0 } };
   const linha = []; let dono = null;
   const passo = async q => {
     const x = s[q], c = comandos[x.i++];
-    const r = await banco.comando(c, x.v);
+    // changes() é de cada conexão, e aqui as duas sessões dividem uma: cada uma lê a sua conta guardada
+    const r = await banco.comando(MUDOU.test(c) ? c.replace(MUDOU, ':mudou') : c, { ...x.v, ':mudou': x.n || 0 });
     if (!r.ok) { linha.push({ q, c, erro: r.erro }); if (dono === q) { await banco.comando('ROLLBACK'); dono = null; } return false; }
     const linhas = r.resultados[r.resultados.length - 1];
     if (COMECA.test(semComentarios(c))) dono = q;
     if (ACABA.test(semComentarios(c))) dono = null;
-    if (escreve(c)) x.ok = (await banco.comando('SELECT changes()')).resultados[0].values[0][0] > 0 ? 1 : 0;
+    if (escreve(c)) { x.n = (await banco.comando('SELECT changes()')).resultados[0].values[0][0]; x.ok = x.n > 0 ? 1 : 0; }
     if (linhas?.values.length) linhas.columns.forEach((n, k) => { x.v[`:${n}`] = linhas.values[0][k]; });
     linha.push({ q, c, linhas: linhas?.values.length ? linhas.columns.map((n, k) => `${n} = ${linhas.values[0][k]}`).join(', ') : null, mudou: escreve(c) ? x.ok : null });
     return true;
@@ -186,9 +188,10 @@ async function encenar(et, base, comandos, ordem, banco) {
   for (const q of ordem) {
     if (dono && dono !== q) { s[q].espera++; continue; }
     if (!await passo(q)) return { linha, falhou: true };
-    const o = q === 'A' ? 'B' : 'A';
-    while (!dono && s[o].espera) { s[o].espera--; if (!await passo(o)) return { linha, falhou: true }; }
+    // soltou a trava: quem esperava anda, e pode devolver a vez para quem ficou esperando por ele
+    for (let w; (w = ['A', 'B'].find(k => s[k].espera && (!dono || dono === k)));) { s[w].espera--; if (!await passo(w)) return { linha, falhou: true }; }
   }
+  if (cair) await banco.comando('ROLLBACK');
   const p = { ':ok_a': s.A.ok, ':ok_b': s.B.ok };
   const regras = [];
   for (const g of et.regras) { const r = await rodar(banco, g.consulta, p); regras.push({ nome: g.nome, fb: g.fb, ok: r.ok && Number(r.ultimo?.values[0]?.[0]) === 1 }); }
@@ -208,6 +211,16 @@ async function corrigirSessoes(et, base, sql, banco) {
     if (ruim) break;
   }
   if (ruim) return { ok: false, motivo: 'corrida', textos: [ruim.fb, padrao?.fb].filter(Boolean), provas, linha: ruim.linha, saidas: [] };
+  // queda de luz: a sessão A morre depois de cada comando. O que não foi confirmado se desfaz; o resto fica.
+  if (et.quedas) {
+    let cortada = null;
+    for (let k = 1; k < n && !cortada; k++) {
+      const r = await encenar({ ...et, sessoes: [et.sessoes[0], { params: {} }], regras: et.quedas.regras }, base, comandos.slice(0, k), 'A'.repeat(k), banco, true);
+      if (r.regras.some(g => !g.ok)) cortada = r;
+    }
+    provas.push({ nome: et.quedas.nome, fb: et.quedas.fb, ok: !cortada });
+    if (cortada) return { ok: false, motivo: 'queda', textos: [et.quedas.fb], provas, linha: [...cortada.linha, { q: 'A', queda: true }], saidas: [] };
+  }
   return { ok: true, provas, ordens: ordens.length, saidas: [] };
 }
 
