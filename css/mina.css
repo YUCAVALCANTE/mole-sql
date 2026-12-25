@@ -50,8 +50,9 @@
 .mina-volta { padding-top: 24px; }
 
 /* ---------- a bancada ---------- */
+.mina-area code, .mina-area .editor, .mina-area .tab-dados { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
 .foco.mina-missao > .missao-topo, .mina-area { max-width: 1480px; margin: 18px auto 0; padding: 0 28px; width: 100%; }
-.foco.mina-missao > .missao-topo { position: relative; min-height: 150px; padding-right: 310px; display: flex; flex-direction: column; justify-content: center; }
+.foco.mina-missao > .missao-topo { position: relative; min-height: 150px; padding-right: 310px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
 .foco.mina-missao > .missao-topo::after { content: ""; position: absolute; right: 28px; top: 50%; width: 262px; aspect-ratio: 1024/608; transform: translateY(-50%); background: var(--vista) center/contain no-repeat; }
 .foco.mina-missao > .missao-topo.curto { min-height: 0; padding-right: 28px; margin-top: 12px; flex-direction: row; justify-content: flex-start; align-items: baseline; flex-wrap: wrap; gap: 0 16px; }
 .foco.mina-missao > .missao-topo.curto::after { content: none; }
@@ -160,3 +161,4 @@ html.alto-contraste .mina-area .fala-balao code, html.alto-contraste .mina-area 
   .foco.mina-missao > .missao-topo::after { content: none; }
   .mina-conta { flex-direction: column; }
 }
+.mina-dir .retorno { margin: 0; }

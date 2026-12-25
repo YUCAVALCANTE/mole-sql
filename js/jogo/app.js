@@ -181,6 +181,7 @@ function telaInicio() {
             : L('Escolha no mapa a próxima câmara.', 'Pick the next chamber on the map.')),
       h('div', { class: 'acoes' },
         h('a', { class: 'btn primario grande', href: destino, onclick: () => som('cavar') }, prox ? L('Continuar a jornada', 'Continue the journey') : cursoCompleto(C) ? L('Ver o certificado', 'See the certificate') : L('Abrir o mapa', 'Open the map')),
+        prox ? null : h('a', { class: 'btn alt', href: '#/mina' }, L('Descer à Mina Funda', 'Go down the Deep Mine')),
         h('a', { class: 'btn alt', href: '#/mapa' }, L('Mapa da toca', 'Burrow map')),
         h('a', { class: 'btn alt', href: '#/revisao' }, L('Revisão do dia', 'Daily review'), dev ? h('span', { class: 'contador' }, String(Math.min(dev, 5))) : null)),
       h('p', { class: 'small' }, h('a', { href: '#/diagnostico' }, L('Já sei um pouco', 'I know a bit')), L(': pular câmaras que você já domina.', ': skip chambers you already know.')), linhaDoInicio(C));

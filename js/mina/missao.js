@@ -147,7 +147,7 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
     const campo = entrada
       ? h('input', { id: `mina-${i}`, class: 'editor editor-linha', type: 'text', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-describedby': `nota-${i}` })
       : h('textarea', { id: `mina-${i}`, class: 'editor', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', rows: '8', 'aria-describedby': `nota-${i}` });
-    const altura = () => { if (!entrada) campo.rows = Math.min(largo.matches ? 24 : 16, Math.max(7, campo.value.split('\n').length + 1)); };
+    const altura = () => { if (!entrada) campo.rows = Math.min(largo.matches ? 18 : 16, Math.max(7, campo.value.split('\n').length + 1)); };
     campo.value = E.rascunho(chave) ?? inicialDe(et, i);
     altura();
     campo.addEventListener('input', () => { altura(); E.guardarRascunho(chave, campo.value); });
@@ -161,7 +161,7 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
         : L('Cada execução começa com o banco novo: escreva tudo o que precisa rodar.', 'Every run starts with a fresh database: write everything that needs to run.');
     const pedido = h('div', { class: 'mina-pedido' }, titulo, fala(et.quem || def.quem, par(et.pedido)),
       entrada ? h('pre', { class: 'codigo' }, h('code', {}, et.modelo.split('{entrada}')[0], h('mark', {}, L('texto digitado', 'typed text')), et.modelo.split('{entrada}')[1])) : null, parametros);
-    const editor = h('div', { class: 'editor-bloco' }, h('label', { for: campo.id, class: 'editor-rotulo' }, entrada ? L('Texto digitado na portaria', 'Text typed at the gatehouse') : et.modo === 'roteiro' ? L('Seu roteiro', 'Your script') : t('consulta')), campo,
+    const editor = h('div', { class: 'editor-bloco' }, h('label', { for: campo.id, class: 'editor-rotulo' }, entrada ? L('Texto digitado na portaria', 'Text typed at the gatehouse') : et.modo ? L('Seu roteiro', 'Your script') : t('consulta')), campo,
       h('p', { id: `nota-${i}`, class: 'small' }, nota, ' ', entrada ? L('Enter executa.', 'Enter runs.') : L('Ctrl + Enter executa.', 'Ctrl + Enter runs.')),
       entrada ? null : h('div', { class: 'acoes esq' }, voltarTexto));
     const resultado = h('section', { class: 'mina-res', 'aria-labelledby': `res-${i}` }, h('h2', { id: `res-${i}` }, t('evidencias')), h('div', { class: 'res-corpo' }, h('p', { class: 'res-vazio' }, L('O que o banco responder aparece aqui.', 'Whatever the database answers appears here.'))));
@@ -169,7 +169,7 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
     const esq = h('div', { class: 'mina-esq' }), dir = h('div', { class: 'mina-dir', tabindex: '0', role: 'region', 'aria-label': L('Resultado e tabelas', 'Result and tables') });
     ajeitar = () => {
       const foco = document.activeElement;
-      if (largo.matches) { esq.replaceChildren(pedido, editor, ret, dicas); dir.replaceChildren(resultado, tabelas); dir.hidden = false; }
+      if (largo.matches) { esq.replaceChildren(pedido, editor, dicas); dir.replaceChildren(ret, resultado, tabelas); dir.hidden = false; }
       else { dir.hidden = true; dir.replaceChildren(); esq.replaceChildren(pedido, tabelas, editor, ret, resultado, dicas); }
       if (foco && area.contains(foco)) foco.focus({ preventScroll: true });
     };
