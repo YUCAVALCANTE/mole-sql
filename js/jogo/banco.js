@@ -95,6 +95,13 @@ export class Banco {
     }
   }
 
+  // Roda um comando com parâmetros (:nome) e devolve todos os conjuntos de linhas. Usado pela Mina Funda (js/mina/corretor.js),
+  // que separa o roteiro em comandos e reabre o banco quando precisa.
+  async comando(sql, params) {
+    try { return { ok: true, resultados: (await this.#pedir({ action: 'exec', sql, params })).results }; }
+    catch (e) { return { ok: false, erro: e.message }; }
+  }
+
   // Lista as tabelas com colunas, chaves e linhas, para o painel das câmaras.
   async inspecionar() {
     const nomes = await this.executar("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY rowid");
