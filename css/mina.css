@@ -162,3 +162,4 @@ html.alto-contraste .mina-area .fala-balao code, html.alto-contraste .mina-area 
   .mina-conta { flex-direction: column; }
 }
 .mina-dir .retorno { margin: 0; }
+.mina-missao .chave.fk { background: #4f6249; }

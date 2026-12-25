@@ -181,8 +181,8 @@ function paginaMina(a, i) {
   <h1 data-pt="${esc(s.titulo.pt)}" data-en="${esc(s.titulo.en)}">${esc(s.titulo.pt)}</h1>
   <p class="lead" data-pt="${esc(s.descricao.pt)}" data-en="${esc(s.descricao.en)}">${esc(s.descricao.pt)}</p>
   <p class="cta"><a class="botao" href="../../#/mina/${a.id}">▶ ${bi({ pt: `Abrir a galeria “${m.titulo.pt}”`, en: `Open the gallery “${m.titulo.en}”` })}</a></p>
-  <p class="nota">${bi(a.projeto ? { pt: 'Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu o curso.', en: 'Advanced level, free, no account. In the game, this gallery opens once you have finished the course.' }
-    : { pt: `Nível avançado, grátis e sem conta. No jogo, esta galeria abre para quem concluiu a câmara “${MUNDOS[a.mundo - 1].nome.pt}”.`, en: `Advanced level, free, no account. In the game, this gallery opens once you have finished the “${MUNDOS[a.mundo - 1].nome.en}” chamber.` })}</p>
+  <p class="nota">${bi(a.projeto ? { pt: 'Nível avançado, grátis e sem conta. Na mina, este salão abre com o projeto final do curso; por aqui você entra direto.', en: 'Advanced level, free, no account. In the mine, this hall opens with the course\'s final project; from here you go straight in.' }
+    : { pt: `Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “${MUNDOS[a.mundo - 1].nome.pt}”; por aqui você entra direto.`, en: `Advanced level, free, no account. In the mine, this gallery opens with the “${MUNDOS[a.mundo - 1].nome.en}” chamber; from here you go straight in.` })}</p>
   ${biRico(m.caso)}
 ${secoes}
   <section aria-labelledby="t-exemplo">

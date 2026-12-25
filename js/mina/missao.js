@@ -55,11 +55,12 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
       try {
         await vitrine.abrir(`PRAGMA foreign_keys = ON;\n${def.esquema}`);
         limpar(saida);
+        let n = 0;
         for (const c of separar(tx(A.exemplo.sql))) {
           const r = await vitrine.comando(c);
           if (!r.ok) { saida.append(retorno('nao', L('O banco recusou', 'The database refused'), tx(explicarErro(r.erro)))); break; }
           const ult = r.resultados[r.resultados.length - 1];
-          if (ult) saida.append(tabela(ult, { legenda: L('Resultado do exemplo', 'Example result'), max: 12 }));
+          if (ult) saida.append(tabela(ult, { legenda: L(`Resultado do exemplo, tabela ${++n}`, `Example result, table ${n}`), max: 12 }));
         }
         som('clique'); anunciar(L('O exemplo rodou.', 'The example ran.'));
       } catch { limpar(saida).append(falhouAbrir()); }
@@ -151,6 +152,8 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
     campo.value = E.rascunho(chave) ?? inicialDe(et, i);
     altura();
     campo.addEventListener('input', () => { altura(); E.guardarRascunho(chave, campo.value); });
+    // no celular, quem chega ao editor pelo teclado vê o editor inteiro, e não só a linha do cursor atrás da barra
+    campo.addEventListener('focus', () => { if (!largo.matches) campo.scrollIntoView({ block: 'nearest' }); });
     const executar = h('button', { class: 'btn primario grande', type: 'button', onclick: () => rodar() }, icone('seguir'), h('span', {}, t('executar')));
     const voltarTexto = h('button', { class: 'btn alt mini', type: 'button', onclick: () => { campo.value = inicialDe(et, i); campo.dispatchEvent(new Event('input')); campo.focus(); } }, '↺ ', L('Voltar ao texto inicial', 'Back to the initial text'));
     const valores = p => Object.entries(p).map(([k, v]) => h('li', {}, h('code', {}, `${k} = ${typeof v === 'string' ? `'${v}'` : v}`)));
@@ -164,7 +167,7 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
     const editor = h('div', { class: 'editor-bloco' }, h('label', { for: campo.id, class: 'editor-rotulo' }, entrada ? L('Texto digitado na portaria', 'Text typed at the gatehouse') : et.modo ? L('Seu roteiro', 'Your script') : t('consulta')), campo,
       h('p', { id: `nota-${i}`, class: 'small' }, nota, ' ', entrada ? L('Enter executa.', 'Enter runs.') : L('Ctrl + Enter executa.', 'Ctrl + Enter runs.')),
       entrada ? null : h('div', { class: 'acoes esq' }, voltarTexto));
-    const resultado = h('section', { class: 'mina-res', 'aria-labelledby': `res-${i}` }, h('h2', { id: `res-${i}` }, t('evidencias')), h('div', { class: 'res-corpo' }, h('p', { class: 'res-vazio' }, L('O que o banco responder aparece aqui.', 'Whatever the database answers appears here.'))));
+    const resultado = h('div', { class: 'mina-res' }, h('h2', {}, t('evidencias')), h('div', { class: 'res-corpo' }, h('p', { class: 'res-vazio' }, L('O que o banco responder aparece aqui.', 'Whatever the database answers appears here.'))));
     const tabelas = h('section', { class: 'mina-tabelas', 'aria-label': L('Tabelas do exercício', 'Exercise tables') }, h('p', { class: 'tab-desc' }, t('carregandoBanco')));
     const esq = h('div', { class: 'mina-esq' }), dir = h('div', { class: 'mina-dir', tabindex: '0', role: 'region', 'aria-label': L('Resultado e tabelas', 'Result and tables') });
     ajeitar = () => {
