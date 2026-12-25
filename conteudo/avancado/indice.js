@@ -9,4 +9,6 @@ export const AVANCADAS = [
   { id: 'pecas-no-molde', etapas: 5, titulo: t("Peças no molde", "Pieces in the mould") },
   { id: 'desvio-direto', etapas: 5, titulo: t("O desvio direto", "The direct passage") },
   { id: 'um-trilho-so', etapas: 5, titulo: t("Um trilho só", "A single track") },
+  { id: 'trocar-escoras', etapas: 5, titulo: t("Trocar as escoras", "Replacing the props") },
+  { id: 'janela-de-vidro', etapas: 5, titulo: t("A janela de vidro", "The glass window") },
 ];
