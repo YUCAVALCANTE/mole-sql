@@ -60,6 +60,8 @@ export function entradaNoMapa(C) {
 
 export function linhaDoInicio(C) {
   const r = resumoMina(C);
-  return h('p', { class: 'small linha-mina' }, L('Nível avançado: ', 'Advanced level: '), h('a', { href: '#/mina' }, L('a Mina Funda', 'the Deep Mine')),
-    r.abertas ? L(`, ${r.feitas} de ${r.total} galerias iluminadas.`, `, ${r.feitas} of ${r.total} galleries lit.`) : L(`, ${r.total} missões que abrem conforme você conclui as câmaras.`, `, ${r.total} missions that open as you complete the chambers.`));
+  return h('a', { class: 'linha-mina', href: '#/mina' }, h('img', { src: 'img/mina/boca.webp', alt: '', width: 1170, height: 546, decoding: 'async' }),
+    h('span', {}, h('span', { class: 'proxima-rot' }, L('Nível avançado', 'Advanced level')), h('b', {}, L('A Mina Funda', 'The Deep Mine')),
+      h('span', { class: 'linha-mina-n' }, r.abertas ? L(`${r.feitas} de ${r.total} galerias iluminadas`, `${r.feitas} of ${r.total} galleries lit`) : L(`${r.total} missões que abrem conforme você conclui as câmaras`, `${r.total} missions that open as you complete the chambers`))),
+    h('span', { class: 'proxima-seta', 'aria-hidden': 'true' }, '›'));
 }

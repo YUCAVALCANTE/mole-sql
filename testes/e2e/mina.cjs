@@ -120,11 +120,18 @@ const estado = (n, extra = {}) => ({ v: 1, ajustes: { idioma: 'pt', som: false }
     const q = await pagina(st, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await q.goto(`${BASE}/#/mina`); await q.waitForSelector('.galeria.aberta');
     ok(/The Deep Mine/.test(await q.locator('h1').textContent()), 'o poço em inglês');
+    ok(await q.locator('#topo .menu a[href="#/mina"]').isVisible(), 'no celular, a Mina está no menu do alto');
+    const alto = await q.evaluate(() => document.documentElement.scrollHeight); ok(alto < 4600, `o poço cabe em menos rolagem no celular (${alto} px)`);
     await q.goto(`${BASE}/#/mina/ganchos-vazios`); await q.waitForSelector('.mina-aula'); const texto = await q.locator('.mina-aula').innerText();
     ok(!/\b(você|não|porque|então|também)\b/i.test(texto), 'a lição em inglês não tem português');
     await q.click('.barra-acao .primario'); await q.waitForSelector('.mina-tabelas .camara-tab');
     const et = (await modulo('conteudo/avancado/ganchos-vazios.js')).default.etapas[0];
     await q.fill('.editor', et.solucao || et.gabarito); await q.tap('.barra-acao .primario'); await q.waitForSelector('.retorno-ok');
+    const barra = await q.locator('.barra-acao').evaluate(e => ({ alto: e.offsetHeight, linhas: new Set([...e.children].filter(b => b.offsetHeight).map(b => b.offsetTop)).size, n: [...e.children].filter(b => b.offsetHeight).length }));
+    ok(barra.n === 2 && barra.linhas === 1 && barra.alto <= 90, `no celular, depois de acertar, a barra tem 2 botões numa linha só (${barra.alto} px)`);
+    ok(await q.locator('.rever').isVisible() && await q.locator('.mina-tabelas .sentido').count() > 0 && await q.locator('.glossas').count() === 1, 'em inglês, cada nome em português traz o sentido');
+    const camadas = await q.evaluate(() => { const e = document.querySelector('.editor'), c = document.querySelector('.editor-copia'); return [c.innerText.replace(/\n$/, '').length > 0, Math.abs(c.offsetHeight - e.offsetHeight), e.scrollHeight - e.offsetHeight, c.children.length - e.value.split('\n').length]; });
+    ok(camadas[0] && camadas.slice(1).every(x => x === 0), 'as cores e os números de linha acompanham o texto do editor');
     ok(/Correct|Right/i.test(await q.locator('.retorno-ok').textContent()), 'corrige em inglês, no toque');
     await q.context().close();
   }

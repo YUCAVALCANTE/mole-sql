@@ -6,6 +6,8 @@ import { createRequire } from 'node:module';
 import { corrigir, separar, intercalar } from '../js/mina/corretor.js';
 import { AVANCADAS } from '../conteudo/avancado/indice.js';
 import { OUTRAS, ERRADAS } from './mina_casos.mjs';
+import { SENTIDO, citadas } from '../js/mina/glossario.js';
+import { pedacos } from '../js/mina/realce.js';
 
 const require = createRequire(import.meta.url);
 const SQL = await require(process.env.SQLJS || 'sql.js')();
@@ -35,6 +37,23 @@ test('separar: textos, comentários e gatilhos não quebram o roteiro', () => {
   assert.equal(separar('BEGIN; UPDATE t SET a = 1; COMMIT;').length, 3);
   assert.deepEqual(separar(' ; -- nada\n'), []);
   assert.equal(intercalar(2, 2).length, 6);
+});
+
+test('cores do SQL: nenhuma letra se perde e cada parte tem a sua cor', () => {
+  for (const { m } of missoes) for (const et of m.etapas) for (const s of [et.solucao, et.gabarito, et.inicial?.pt || et.inicial].filter(Boolean)) assert.equal(pedacos(s).map(p => p[1]).join(''), s);
+  assert.deepEqual(pedacos("select 'a--b', :x -- fim").filter(p => p[0]).map(p => p[0]), ['kw', 'tx', 'pr', 'cm']);
+  assert.equal(pedacos("SELECT 'aberto").at(-1)[0], 'tx');
+});
+
+test('glossário: todo nome de tabela e de coluna tem o sentido em inglês', async () => {
+  const faltam = new Set();
+  for (const { m } of missoes) for (const esquema of [m.esquema, ...m.etapas.map(e => e.esquema)].filter(Boolean)) {
+    await banco.abrir(esquema);
+    const nomes = (await banco.comando("SELECT o.name, c.name FROM sqlite_schema o, pragma_table_info(o.name) c WHERE o.type IN ('table', 'view')")).resultados[0].values.flat();
+    for (const n of nomes) if (!SENTIDO[n]) faltam.add(`${m.id}: ${n}`);
+  }
+  assert.deepEqual([...faltam], []);
+  assert.deepEqual(citadas('Use `galeria` and `qtd > 0`, then `id`.'), ['galeria', 'qtd']);
 });
 
 test('índice e missões combinam', () => {

@@ -1,6 +1,8 @@
 // Mole.sql, Mina Funda: peças de tela da bancada (texto com código, tabelas, plano, provas e linha do tempo das sessões).
 import { tx, L, t } from '../jogo/i18n.js';
-import { h, limpar, tabela, contaLinhas, codigo, icone } from '../jogo/ui.js';
+import { h, limpar, tabela as tabelaDoJogo, contaLinhas, icone } from '../jogo/ui.js';
+import { codigo } from './realce.js';
+import { sentido } from './glossario.js';
 
 // `código`, **negrito** e *termo em inglês*, sempre como nós do DOM: nada do conteúdo vira HTML.
 export function rico(texto) {
@@ -15,7 +17,21 @@ export function rico(texto) {
 }
 export const par = (texto, attrs = {}) => h('p', attrs, rico(texto));
 
+// A tabela do jogo, com duas ajudas: o cabeçalho de número acompanha os números, e a coluna sem apelido
+// (cujo nome é a expressão inteira) aparece numa linha só, com um aviso de como lhe dar nome.
+export function tabela(res, opcoes) {
+  const el = tabelaDoJogo(res, opcoes);
+  if (!res?.columns) return el;
+  el.querySelectorAll('th').forEach((th, k) => {
+    if (typeof res.values.find(l => l[k] != null)?.[k] === 'number') th.classList.add('num');
+    if (res.columns[k].length > 24) th.title = res.columns[k];
+  });
+  if (!res.columns.some(c => /[(*/+]|\s-\s|\bCASE\b/i.test(c))) return el;
+  return h('div', {}, el, h('p', { class: 'tab-aviso' }, rico({ pt: 'Coluna sem nome mostra a conta inteira. Com `AS nome`, ela ganha um.', en: 'A column with no name shows the whole expression. `AS name` gives it one.' })));
+}
+
 // ---------- tabelas do exercício ----------
+const emIngles = nome => { const s = L(null, sentido(nome)); return s ? h('span', { class: 'sentido' }, s) : null; };
 const nomeSql = n => `"${n.replace(/"/g, '""')}"`, txtSql = n => `'${n.replace(/'/g, "''")}'`;
 const linhasDe = async (banco, sql) => { const r = await banco.comando(sql); return r.ok ? r.resultados[0]?.values || [] : []; };
 
@@ -28,16 +44,17 @@ export async function desenharTabelas(el, banco, def, { depois = false, aberto =
     const n = tipo === 'table' ? (await linhasDe(banco, `SELECT COUNT(*) FROM ${nomeSql(nome)}`))[0]?.[0] ?? 0 : null;
     const r = await banco.comando(`SELECT * FROM ${nomeSql(nome)} LIMIT 20`), dados = r.ok ? r.resultados[0] : null;
     blocos.push(h('details', { class: 'camara-tab', open: aberto && blocos.length < 3 },
-      h('summary', {}, h('span', { class: 'tab-nome' }, nome), h('span', { class: 'tab-n' }, tipo === 'view' ? 'view' : n === 1 ? t('registro1') : t('registros', { n: n.toLocaleString(L('pt-BR', 'en-GB')) }))),
+      h('summary', {}, h('span', { class: 'tab-nome' }, nome), emIngles(nome), h('span', { class: 'tab-n' }, tipo === 'view' ? 'view' : n === 1 ? t('registro1') : t('registros', { n: n.toLocaleString(L('pt-BR', 'en-GB')) }))),
       def.tabelas?.[nome] ? par(def.tabelas[nome], { class: 'tab-desc' }) : null,
-      h('ul', { class: 'colunas', 'aria-label': L(`Colunas de ${nome}`, `Columns of ${nome}`) }, cols.map(([c, tp, pk, nn]) => h('li', {}, h('code', {}, c), tp ? h('span', { class: 'tipo' }, tp) : null,
+      h('ul', { class: 'colunas', 'aria-label': L(`Colunas de ${nome}`, `Columns of ${nome}`) }, cols.map(([c, tp, pk, nn]) => h('li', {}, h('code', {}, c), emIngles(c), tp ? h('span', { class: 'tipo' }, tp) : null,
         pk > 0 ? h('span', { class: 'chave pk' }, 'PK') : null, fks[c] ? h('span', { class: 'chave fk' }, `FK → ${fks[c]}`) : null, nn && !pk ? h('span', { class: 'chave nn' }, 'NOT NULL') : null))),
       dados ? tabela(dados, { legenda: L(`Dados de ${nome}`, `Data in ${nome}`) }) : r.ok ? h('p', { class: 'tab-desc' }, L('Sem linhas.', 'No rows.')) : null,
       n > 20 ? h('p', { class: 'tab-desc' }, L('Aqui aparecem só as 20 primeiras.', 'Only the first 20 are shown here.')) : null));
   }
   const extras = await linhasDe(banco, "SELECT type, name, sql FROM sqlite_schema WHERE type IN ('index','trigger') AND sql IS NOT NULL ORDER BY type, rowid");
   limpar(el).append(
-    h('h3', { class: 'painel-titulo' }, depois ? L('O banco depois do seu roteiro', 'The database after your script') : L('Tabelas', 'Tables')), ...blocos,
+    h('h3', { class: 'painel-titulo' }, depois ? L('O banco depois do seu roteiro', 'The database after your script') : L('Tabelas', 'Tables')),
+    L(null, true) ? h('p', { class: 'tab-desc' }, L('', 'Names and data are in Portuguese, just as the miners wrote them. The English meaning sits next to each name.')) : '', ...blocos,
     extras.length ? h('details', { class: 'camara-tab' }, h('summary', {}, h('span', { class: 'tab-nome' }, L('índices e gatilhos', 'indexes and triggers')), h('span', { class: 'tab-n' }, String(extras.length))), ...extras.map(x => codigo(x[2]))) : '');
 }
 

@@ -1,7 +1,7 @@
 // Mole.sql, Mina Funda: a tela de uma missão avançada. Primeiro a lição (caso, explicação, exemplo que roda), depois os exercícios.
 // No computador, o pedido e o editor ficam à esquerda e o resultado ao lado; no celular, o resultado vem logo abaixo do editor.
 import { t, tx, L } from '../jogo/i18n.js';
-import { h, anunciar, limpar, fala, tabela, retorno, escolha, codigo, icone } from '../jogo/ui.js';
+import { h, anunciar, limpar, fala, retorno, escolha, icone } from '../jogo/ui.js';
 import * as E from '../jogo/estado.js';
 import { Banco } from '../jogo/banco.js';
 import { ev } from '../jogo/metricas.js';
@@ -11,7 +11,10 @@ import { cabecaFoco } from '../jogo/foco.js';
 import { seloSVG } from '../jogo/conquistas.js';
 import { corrigir, separar } from './corretor.js';
 import { explicarErro } from './erros.js';
-import { rico, par, desenharTabelas, desenharResultado } from './pecas.js';
+import { rico, par, tabela, desenharTabelas, desenharResultado } from './pecas.js';
+import { codigo } from './realce.js';
+import { montarEditor } from './editor.js';
+import { citadas, SENTIDO } from './glossario.js';
 import { AVANCADAS, daAvancada } from '../../conteudo/avancado/indice.js';
 import { abertaMina, feitaMina } from './abertura.js';
 
@@ -31,7 +34,8 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
   ev('licao_inicio', { licao: id, detalhe: reg.passo > 0 ? 'retomou' : '' });
 
   const progresso = h('ol', { class: 'passos', 'aria-label': L('Partes da missão', 'Mission parts') });
-  const topo = h('header', { class: 'missao-topo' }, h('p', { class: 'sobre' }, `${L('Mina Funda', 'The Deep Mine')} · ${rotuloGaleria(a)}`), h('h1', { tabindex: '-1' }, tx(def.titulo)));
+  const rever = h('button', { class: 'btn alt mini rever', type: 'button', onclick: () => aula() }, L('Rever a lição', 'Review the lesson'));
+  const topo = h('header', { class: 'missao-topo' }, h('div', { class: 'topo-placa' }, h('p', { class: 'sobre' }, `${L('Mina Funda', 'The Deep Mine')} · ${rotuloGaleria(a)}`), h('h1', { tabindex: '-1' }, tx(def.titulo))), rever);
   const area = h('div', { class: 'mina-area' });
   const barra = h('div', { class: 'barra-acao' });
   const sair = () => { encerrada = true; largo.removeEventListener('change', mudouLargura); [banco, ref, vitrine].forEach(b => b.encerrar()); };
@@ -42,7 +46,7 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
   const feito = i => !!E.avancada(id).etapas[i];
   const pintarPassos = atual => limpar(progresso).append(...[-1, ...def.etapas.keys()].map(i => h('li', { class: i === atual ? 'atual' : i < 0 ? 'feito' : feito(i) ? 'feito' : '', 'aria-current': i === atual ? 'step' : null },
     h('span', { class: 'visualmente-oculto' }, i < 0 ? L('Lição', 'Lesson') : L(`Exercício ${i + 1} de ${total}`, `Exercise ${i + 1} of ${total}`) + (feito(i) ? L(', resolvido', ', solved') : '')))));
-  const trocarTela = (atual, curto) => { ajeitar = null; topo.classList.toggle('curto', curto); pintarPassos(atual); limpar(area); limpar(barra); scrollTo(0, 0); };
+  const trocarTela = (atual, curto) => { ajeitar = null; topo.classList.toggle('curto', curto); rever.hidden = !curto; pintarPassos(atual); limpar(area); limpar(barra); scrollTo(0, 0); };
   const falhouAbrir = () => retorno('nao', t('nao'), t('erroBanco'));
 
   // ---------- a lição ----------
@@ -66,14 +70,14 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
       } catch { limpar(saida).append(falhouAbrir()); }
       b.disabled = false;
     };
-    const cartao = (titulo, ...filhos) => h('section', { class: 'cartao' }, h('h2', {}, titulo), ...filhos);
+    const cartao = (tipo, titulo, ...filhos) => h('section', { class: `cartao ${tipo}` }, h('h2', {}, titulo), ...filhos);
     limpar(area).append(h('div', { class: 'mina-aula' },
       h('div', { class: 'aula-texto' }, fala(def.quem, par(def.caso)),
-        ...A.secoes.map(s => cartao(tx(s.titulo), ...s.texto.map(x => par(x)), s.sql ? codigo(tx(s.sql)) : null))),
+        ...A.secoes.map(s => cartao('folha', tx(s.titulo), ...s.texto.map(x => par(x)), s.sql ? codigo(tx(s.sql)) : null))),
       h('div', { class: 'aula-lado' },
-        cartao(L('Exemplo que roda', 'A working example'), codigo(tx(A.exemplo.sql)), h('button', { class: 'btn alt mini', type: 'button', onclick: rodarExemplo }, icone('seguir'), L('Executar o exemplo', 'Run the example')), saida, par(A.exemplo.texto)),
-        cartao(L('Em outros bancos', 'In other databases'), par(A.bancos)),
-        cartao(L('No trabalho', 'At work'), par(A.trabalho))),
+        cartao('lousa', L('Exemplo que roda', 'A working example'), codigo(tx(A.exemplo.sql)), h('button', { class: 'btn alt mini', type: 'button', onclick: rodarExemplo }, icone('seguir'), L('Executar o exemplo', 'Run the example')), saida, par(A.exemplo.texto)),
+        cartao('tabua', L('Em outros bancos', 'In other databases'), par(A.bancos)),
+        cartao('tabua', L('No trabalho', 'At work'), par(A.trabalho))),
       h('nav', { class: 'mina-exs', 'aria-label': L('Exercícios desta missão', 'Exercises in this mission') }, h('h2', {}, L('Exercícios', 'Exercises')),
         h('ol', {}, def.etapas.map((e, i) => h('li', {}, h('button', { type: 'button', class: feito(i) ? 'feito' : '', onclick: () => { som('cavar'); mostrar(i); } },
           h('span', { 'aria-hidden': 'true' }, feito(i) ? '✓' : String(i + 1)), h('span', { class: 'visualmente-oculto' }, L(`Exercício ${i + 1}`, `Exercise ${i + 1}`) + (feito(i) ? L(', resolvido', ', solved') : ''))))))))) ;
@@ -89,6 +93,12 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
     return et.inicial ? tx(et.inicial) : '';
   };
 
+  // só em inglês: o que significam as palavras em português citadas no pedido
+  const palavras = texto => {
+    const lista = L([], citadas(texto.en));
+    return lista.length ? h('p', { class: 'glossas' }, h('span', {}, L('', 'Portuguese words here:')), ' ', lista.flatMap((n, k) => [k ? ', ' : '', h('code', { lang: 'pt-BR' }, n), ` ${SENTIDO[n]}`]), '.') : null;
+  };
+
   // ---------- um exercício ----------
   function mostrar(i) {
     const et = def.etapas[i], chave = `${id}.${i}`;
@@ -98,7 +108,6 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
     const ret = h('div', { class: 'retorno-area', 'aria-live': 'polite' });
     const titulo = h('h2', { class: 'etapa-rotulo', tabindex: '-1' }, L(`Exercício ${i + 1} de ${total}`, `Exercise ${i + 1} of ${total}`), feito(i) ? h('span', { class: 'carimbo' }, L('Resolvido', 'Solved')) : null);
     const seguir = h('button', { class: 'btn primario grande', type: 'button', hidden: true, onclick: () => { som('cavar'); const p = depoisDe(i); p == null ? terminar() : mostrar(p); } });
-    const rever = h('button', { class: 'btn alt', type: 'button', onclick: aula }, L('Rever a lição', 'Review the lesson'));
     const reage = (estado, s) => { reagir(area.querySelector('.fala .personagem'), estado); if (s) som(s); };
     const acertou = (nos = []) => {
       E.registrarAvancada(id, i, { pista: pistaMax, demo });
@@ -137,8 +146,8 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
         } else { b.classList.add('errada'); b.setAttribute('aria-disabled', 'true'); errou(`escolha:${'ABCD'[k]}`); limpar(ret).append(retorno('nao', t('nao'), par(o.fb))); }
       });
       grupo.querySelectorAll('.opcao').forEach(b => b.lastChild.replaceChildren(rico(et.opcoes[b.dataset.op].texto)));
-      limpar(area).append(h('div', { class: 'mina-escolha' }, h('div', {}, titulo, fala(et.quem || def.quem, par(et.pergunta))), h('div', {}, grupo, ret, dicas)));
-      limpar(barra).append(seguir, rever);
+      limpar(area).append(h('div', { class: 'mina-escolha' }, h('div', {}, titulo, fala(et.quem || def.quem, par(et.pergunta)), palavras(et.pergunta)), h('div', {}, grupo, ret, dicas)));
+      limpar(barra).append(seguir);
       titulo.focus({ preventScroll: true });
       return;
     }
@@ -147,13 +156,12 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
     const entrada = et.modo === 'entrada';
     const campo = entrada
       ? h('input', { id: `mina-${i}`, class: 'editor editor-linha', type: 'text', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-describedby': `nota-${i}` })
-      : h('textarea', { id: `mina-${i}`, class: 'editor', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', rows: '8', 'aria-describedby': `nota-${i}` });
-    const altura = () => { if (!entrada) campo.rows = Math.min(largo.matches ? 18 : 16, Math.max(7, campo.value.split('\n').length + 1)); };
+      : h('textarea', { id: `mina-${i}`, class: 'editor', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', rows: '1', 'aria-describedby': `nota-${i}` });
     campo.value = E.rascunho(chave) ?? inicialDe(et, i);
-    altura();
-    campo.addEventListener('input', () => { altura(); E.guardarRascunho(chave, campo.value); });
+    const moldura = entrada ? campo : montarEditor(campo);
+    campo.addEventListener('input', () => E.guardarRascunho(chave, campo.value));
     // no celular, quem chega ao editor pelo teclado vê o editor inteiro, e não só a linha do cursor atrás da barra
-    campo.addEventListener('focus', () => { if (!largo.matches) campo.scrollIntoView({ block: 'nearest' }); });
+    campo.addEventListener('focus', () => { if (!largo.matches) moldura.scrollIntoView({ block: 'nearest' }); });
     const executar = h('button', { class: 'btn primario grande', type: 'button', onclick: () => rodar() }, icone('seguir'), h('span', {}, t('executar')));
     const voltarTexto = h('button', { class: 'btn alt mini', type: 'button', onclick: () => { campo.value = inicialDe(et, i); campo.dispatchEvent(new Event('input')); campo.focus(); } }, '↺ ', L('Voltar ao texto inicial', 'Back to the initial text'));
     const valores = p => Object.entries(p).map(([k, v]) => h('li', {}, h('code', {}, `${k} = ${typeof v === 'string' ? `'${v}'` : v}`)));
@@ -163,8 +171,8 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
       : entrada ? L('O que você digitar é colado no lugar marcado da consulta.', 'Whatever you type is pasted into the marked place in the query.')
         : L('Cada execução começa com o banco novo: escreva tudo o que precisa rodar.', 'Every run starts with a fresh database: write everything that needs to run.');
     const pedido = h('div', { class: 'mina-pedido' }, titulo, fala(et.quem || def.quem, par(et.pedido)),
-      entrada ? h('pre', { class: 'codigo' }, h('code', {}, et.modelo.split('{entrada}')[0], h('mark', {}, L('texto digitado', 'typed text')), et.modelo.split('{entrada}')[1])) : null, parametros);
-    const editor = h('div', { class: 'editor-bloco' }, h('label', { for: campo.id, class: 'editor-rotulo' }, entrada ? L('Texto digitado na portaria', 'Text typed at the gatehouse') : et.modo ? L('Seu roteiro', 'Your script') : t('consulta')), campo,
+      entrada ? h('pre', { class: 'codigo' }, h('code', {}, et.modelo.split('{entrada}')[0], h('mark', {}, L('texto digitado', 'typed text')), et.modelo.split('{entrada}')[1])) : null, parametros, palavras(et.pedido));
+    const editor = h('div', { class: 'editor-bloco' }, h('label', { for: campo.id, class: 'editor-rotulo' }, entrada ? L('Texto digitado na portaria', 'Text typed at the gatehouse') : et.modo ? L('Seu roteiro', 'Your script') : t('consulta')), moldura,
       h('p', { id: `nota-${i}`, class: 'small' }, nota, ' ', entrada ? L('Enter executa.', 'Enter runs.') : L('Ctrl + Enter executa.', 'Ctrl + Enter runs.')),
       entrada ? null : h('div', { class: 'acoes esq' }, voltarTexto));
     const resultado = h('div', { class: 'mina-res' }, h('h2', {}, t('evidencias')), h('div', { class: 'res-corpo' }, h('p', { class: 'res-vazio' }, L('O que o banco responder aparece aqui.', 'Whatever the database answers appears here.'))));
@@ -178,7 +186,7 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
     };
     ajeitar();
     limpar(area).append(h('div', { class: 'mina-bancada' }, esq, dir));
-    limpar(barra).append(executar, seguir, rever);
+    limpar(barra).append(executar, seguir);
     const esquema = et.esquema ?? def.esquema;
     vitrine.abrir(esquema).then(() => tabelas.isConnected && desenharTabelas(tabelas, vitrine, def, { aberto: largo.matches })).catch(() => { if (!encerrada) limpar(tabelas).append(falhouAbrir()); });
 
@@ -229,11 +237,11 @@ export async function abrirMissaoMina(C, id, raiz, { continuaAqui }) {
         h('div', {}, h('p', { class: 'sobre' }, rotuloGaleria(a)), h2, h('p', {}, tx(a.resumo)),
           h('p', { class: 'nivel' }, L(`${sozinho} de ${total} exercícios resolvidos sem abrir a solução.`, `${sozinho} of ${total} exercises solved without opening the solution.`)))),
       todas ? h('div', { class: 'conq-nova-item' }, seloSVG(SELO_MINA, true), h('div', {}, h('p', { class: 'kicker' }, L('Selo do nível avançado', 'Advanced level badge')), h('b', {}, L('Nível avançado', 'Advanced level')), h('p', {}, L(`As ${AVANCADAS.length} missões da Mina Funda.`, `All ${AVANCADAS.length} missions of the Deep Mine.`)))) : null,
-      h('p', { class: 'small' }, L('O nível avançado tem contagem própria: não muda o XP nem o certificado do curso.', 'The advanced level has its own count: it doesn\'t change the course\'s XP or certificate.'))));
+      h('p', { class: 'small' }, L('O nível avançado tem contagem própria: não muda o XP nem o certificado do curso.', 'The advanced level has its own count: it doesn\'t change the course\'s XP or certificate.')),
+      copiar ? h('div', { class: 'acoes' }, copiar) : null));
     limpar(barra).append(...[
       prox ? h('a', { class: 'btn primario grande', href: `#/mina/${prox.id}` }, prox.projeto ? L('Descer ao salão do projeto', 'Go down to the project hall') : L('Próxima galeria', 'Next gallery'), ' ›') : null,
-      h('a', { class: prox ? 'btn alt' : 'btn primario grande', href: '#/mina' }, L('Voltar ao poço', 'Back to the shaft')), copiar,
-      h('button', { class: 'btn alt', type: 'button', onclick: aula }, L('Rever a missão', 'Review the mission'))].filter(Boolean));
+      h('a', { class: prox ? 'btn alt' : 'btn primario grande', href: '#/mina' }, L('Voltar ao poço', 'Back to the shaft'))].filter(Boolean));
     h2.focus({ preventScroll: true });
     anunciar(h2.textContent); som(todas || def.projeto ? 'fim' : 'conquista');
     setTimeout(() => reagir(mole, 'comemora'), 100);
