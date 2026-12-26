@@ -22,7 +22,7 @@ const estado = (n, extra = {}) => ({ v: 1, ajustes: { idioma: 'pt', som: false }
   const erros = [];
   const pagina = async (st, opts = {}) => {
     const ctx = await b.newContext({ viewport: { width: 1366, height: 900 }, locale: 'pt-BR', reducedMotion: 'reduce', ...opts });
-    await ctx.route(BASE + '/code-fauna/js/vendor/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' })); // o QR do certificado vem do hub
+    await ctx.route(/\/code-fauna\/js\/(vendor\/|certificado)/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' })); // o ajudante e o QR do certificado vêm do hub
     const p = await ctx.newPage();
     p.on('pageerror', e => erros.push(e.message)); p.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
     await p.addInitScript(s => { if (!localStorage.getItem('mole-sql:v1')) localStorage.setItem('mole-sql:v1', s); }, JSON.stringify(st));
