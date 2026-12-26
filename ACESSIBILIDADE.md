@@ -53,6 +53,7 @@ Nível avançado, a Mina Funda (dezembro de 2026): 19 telas próprias (início, 
 
 - O poço é uma lista ordenada de galerias; o desenho é decorativo e cada estado (fechada, aberta, em andamento, iluminada) está escrito. Galeria fechada não é link e diz o que falta para abrir.
 - O retorno é anunciado (`aria-live`), as provas dizem "passou" ou "não passou" em texto, e a ordem do foco acompanha a da tela: ao estreitar a janela, o resultado desce para baixo do editor sem perder o foco.
+- O editor é uma `textarea` comum. As cores do SQL e os números de linha ficam numa cópia atrás dela, escondida do leitor de tela e do modo de cores forçadas do sistema.
 - Tab sai do editor (não insere espaços); Ctrl + Enter executa.
 - O teste de foco coberto passou a olhar o que está de fato por cima no ponto (`elementFromPoint`), porque a coluna fixa do resultado passa por baixo da barra de botões.
 

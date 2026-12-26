@@ -53,6 +53,7 @@ js/jogo/certificado.js    tela do certificado, com código e QR quando emitido p
 js/jogo/metricas.js       métricas anônimas e opcionais
 js/mina/                  a Mina Funda: lugar.js (o poço), missao.js (a tela da missão), corretor.js (consultas, roteiros, plano, sessões),
                           abertura.js (o que abre), pecas.js e erros.js
+                          editor.js e realce.js (cores e números de linha), glossario.js (os nomes em português, explicados na versão em inglês)
 css/mina.css, img/mina/   visual da mina; as imagens saem de ferramentas/arte/gerar_mina.cjs
 conteudo/avancado/        as 15 missões avançadas (módulos .js) e o índice delas
 supabase/esquema.sql      tabela progresso_sql e cadastro do certificado MSQ
