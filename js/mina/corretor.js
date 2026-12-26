@@ -70,9 +70,13 @@ const FRASES = {
   linhas: c => c.tem > c.quer
     ? { pt: `Vieram ${c.tem} linhas e deviam ser ${c.quer}. Alguma junção multiplica linhas ou falta uma condição.`, en: `You got ${c.tem} rows and there should be ${c.quer}. A join is multiplying rows or a condition is missing.` }
     : { pt: `Vieram ${c.tem} linhas e deviam ser ${c.quer}. Algum filtro ou junção está descartando linhas.`, en: `You got ${c.tem} rows and there should be ${c.quer}. A filter or join is dropping rows.` },
+  texto: () => ({ pt: 'Os valores parecem certos, mas algum número veio como texto. `printf`, `format` e `||` devolvem texto: para arredondar sem perder o número, use `ROUND`.', en: 'The values look right, but some number came back as text. `printf`, `format` and `||` return text: to round and still have a number, use `ROUND`.' }),
   valores: () => ({ pt: 'O número de linhas e de colunas está certo, mas algum valor não bate com o pedido.', en: 'The number of rows and columns is right, but some value doesn\'t match the request.' }),
   ordem: () => ({ pt: 'As linhas estão certas e a ordem não. Releia como o pedido quer a ordenação, inclusive no empate.', en: 'The rows are right and the order isn\'t. Reread how the request wants them sorted, ties included.' }),
 };
+
+// "12.0" (texto) e 12 (número) viram o mesmo valor: serve para reconhecer número entregue como texto
+const emNumero = t => ({ columns: t.columns, values: t.values.map(l => l.map(v => (typeof v === 'string' && v.trim() && !Number.isNaN(Number(v)) ? Number(v) : v))) });
 
 async function corrigirConsulta(et, base, sql, banco, ref) {
   const casos = [{ params: et.params }, ...(et.casos || [])];
@@ -103,6 +107,7 @@ async function corrigirConsulta(et, base, sql, banco, ref) {
     const cmp = r.ultimo ? compararResultados(r.ultimo, g.ultimo, { ordem: !!et.ordem }) : { ok: false, motivo: 'sem_resultado' };
     if (cmp.ok) continue;
     // o erro é um dos conhecidos? Quem diz é o resultado: a consulta errada típica dá a mesma tabela.
+    if (cmp.motivo === 'valores' && compararResultados(emNumero(r.ultimo), emNumero(g.ultimo), { ordem: false }).ok) cmp.motivo = 'texto';
     let conhecido = null;
     for (const e of et.erros || []) {
       if (!r.ultimo || !e.sql) continue;
@@ -130,6 +135,15 @@ async function provar(p, base, sql, banco) {
   }
   if (p.antes) { const a = await rodar(banco, p.antes); if (!a.ok) return { ok: false, erro: a.erro }; }
   if (p.plano) { const passos = await lerPlano(banco, p.plano); return { ok: passos.length > 0 && !falhaPlano(passos, p), plano: passos }; }
+  // várias tentativas parecidas numa prova só: cada uma num banco novo, e nenhuma pode entrar
+  if (p.recusaCada) {
+    for (const [nome, tentativa] of p.recusaCada) {
+      const r = await rodar(banco, tentativa);
+      if (r.ok) return { ok: false, detalhe: { pt: `Entrou: ${nome.pt}.`, en: `Got in: ${nome.en}.` } };
+      await preparar(banco, base, p.dados); await rodar(banco, sql);
+    }
+    return { ok: true };
+  }
   if (p.aceita || p.recusa) {
     const r = await rodar(banco, p.aceita || p.recusa);
     if (p.aceita) return r.ok ? { ok: true } : { ok: false, erro: r.erro };
@@ -138,6 +152,25 @@ async function provar(p, base, sql, banco) {
   const r = await rodar(banco, p.consulta);
   if (!r.ok) return { ok: false, erro: r.erro };
   return { ok: compararResultados(r.ultimo, { columns: null, values: p.espera }, { ordem: !!p.ordem }).ok, tem: r.ultimo, quer: { columns: r.ultimo?.columns || null, values: p.espera } };
+}
+
+// Tudo ou nada: se a luz cair depois de qualquer comando, o banco tem de estar como no começo ou como no fim.
+async function retrato(banco) {
+  const esq = (await banco.comando("SELECT name, type, sql FROM sqlite_schema ORDER BY type, name")).resultados[0]?.values || [];
+  const partes = [JSON.stringify(esq)];
+  for (const [nome, tipo] of esq) if (tipo === 'table') partes.push(JSON.stringify((await banco.comando(`SELECT * FROM "${nome.replace(/"/g, '""')}"`)).resultados[0]?.values.map(l => JSON.stringify(l)).sort() || []));
+  return partes.join('\n');
+}
+async function ficouPelaMetade(base, comandos, banco) {
+  const parar = async k => {
+    await preparar(banco, base);
+    for (const c of comandos.slice(0, k)) if (!(await banco.comando(c)).ok) break;
+    await banco.comando('ROLLBACK');
+    return retrato(banco);
+  };
+  const comeco = await parar(0), fim = await parar(comandos.length);
+  for (let k = 1; k < comandos.length; k++) { const r = await parar(k); if (r !== comeco && r !== fim) return true; }
+  return false;
 }
 
 async function corrigirRoteiro(et, base, sql, banco) {
@@ -150,12 +183,13 @@ async function corrigirRoteiro(et, base, sql, banco) {
   if (b.ok) await banco.comando('ROLLBACK');
   const provas = [];
   for (const p of et.provas) provas.push({ nome: p.nome, fb: p.fb, ...await provar(p, base, sql, banco) });
+  if (et.tudoOuNada) provas.push({ ...et.tudoOuNada, ok: !await ficouPelaMetade(base, separar(sql), banco) });
   const falhas = provas.filter(p => !p.ok);
   // deixa o banco como o roteiro o deixou, para o painel das tabelas mostrar o resultado
   await preparar(banco, base); await rodar(banco, sql);
   if (!falhas.length) return { ok: true, provas, saidas: r.saidas };
   const f = falhas[0];
-  return { ok: false, motivo: 'prova', textos: [f.parou ? { pt: `Na prova “${f.nome.pt}”, o roteiro parou no meio.`, en: `In the check “${f.nome.en}”, the script stopped halfway.` } : f.fb, f.erro && !f.quer ? { pt: `O banco disse: ${explicarErro(f.erro).pt}`, en: `The database said: ${explicarErro(f.erro).en}` } : null, padrao?.fb].filter(Boolean), provas, saidas: r.saidas, confronto: f.quer && !f.erro ? { tem: f.tem, quer: f.quer } : null };
+  return { ok: false, motivo: 'prova', textos: [f.parou ? { pt: `Na prova “${f.nome.pt}”, o roteiro parou no meio.`, en: `In the check “${f.nome.en}”, the script stopped halfway.` } : f.fb, f.detalhe, f.erro && !f.quer ? { pt: `O banco disse: ${explicarErro(f.erro).pt}`, en: `The database said: ${explicarErro(f.erro).en}` } : null, padrao?.fb].filter(Boolean), provas, saidas: r.saidas, confronto: f.quer && !f.erro ? { tem: f.tem, quer: f.quer } : null };
 }
 
 // ---------- duas sessões ao mesmo tempo ----------
@@ -165,7 +199,7 @@ export function intercalar(a, b) {
   if (!b) return ['A'.repeat(a)];
   return [...intercalar(a - 1, b).map(x => 'A' + x), ...intercalar(a, b - 1).map(x => 'B' + x)];
 }
-const MUDOU = /\bchanges\s*\(\s*\)/i;
+const MUDOU = /\bchanges\s*\(\s*\)/gi;
 const COMECA = /^\s*BEGIN\b/i, ACABA = /^\s*(COMMIT|END|ROLLBACK)\b/i;
 
 async function encenar(et, base, comandos, ordem, banco, cair = false) {
@@ -175,7 +209,7 @@ async function encenar(et, base, comandos, ordem, banco, cair = false) {
   const passo = async q => {
     const x = s[q], c = comandos[x.i++];
     // changes() é de cada conexão, e aqui as duas sessões dividem uma: cada uma lê a sua conta guardada
-    const r = await banco.comando(MUDOU.test(c) ? c.replace(MUDOU, ':mudou') : c, { ...x.v, ':mudou': x.n || 0 });
+    const r = await banco.comando(c.replace(MUDOU, ':mudou'), { ...x.v, ':mudou': x.n || 0 });
     if (!r.ok) { linha.push({ q, c, erro: r.erro }); if (dono === q) { await banco.comando('ROLLBACK'); dono = null; } return false; }
     const linhas = r.resultados[r.resultados.length - 1];
     if (COMECA.test(semComentarios(c))) dono = q;
@@ -191,6 +225,7 @@ async function encenar(et, base, comandos, ordem, banco, cair = false) {
     // soltou a trava: quem esperava anda, e pode devolver a vez para quem ficou esperando por ele
     for (let w; (w = ['A', 'B'].find(k => s[k].espera && (!dono || dono === k)));) { s[w].espera--; if (!await passo(w)) return { linha, falhou: true }; }
   }
+  if (dono && !cair) return { linha, aberta: true };
   if (cair) await banco.comando('ROLLBACK');
   const p = { ':ok_a': s.A.ok, ':ok_b': s.B.ok };
   const regras = [];
@@ -200,13 +235,14 @@ async function encenar(et, base, comandos, ordem, banco, cair = false) {
 
 async function corrigirSessoes(et, base, sql, banco) {
   const comandos = separar(sql), padrao = padraoEncontrado(sql, et.padroes);
-  if (comandos.length > 5) return { ok: false, motivo: 'comandos', textos: [{ pt: 'Use no máximo 5 comandos por sessão: a bancada experimenta todas as ordens possíveis.', en: 'Use at most 5 commands per session: the bench tries every possible order.' }], saidas: [] };
+  if (comandos.length > 6) return { ok: false, motivo: 'comandos', textos: [{ pt: 'Use no máximo 6 comandos por sessão: a bancada experimenta todas as ordens possíveis.', en: 'Use at most 6 commands per session: the bench tries every possible order.' }], saidas: [] };
   if (comandos.some(c => COMECA.test(semComentarios(c)) && !/IMMEDIATE|EXCLUSIVE/i.test(c))) return { ok: false, motivo: 'begin_deferred', textos: [{ pt: 'BEGIN sozinho, no SQLite, só pega a trava na primeira escrita. Duas sessões leem juntas e uma delas recebe SQLITE_BUSY ao tentar gravar. Para ler já com a trava na mão, use BEGIN IMMEDIATE.', en: 'In SQLite a plain BEGIN only takes the lock at the first write. Two sessions read together and one of them gets SQLITE_BUSY when it tries to write. To read with the lock already in hand, use BEGIN IMMEDIATE.' }], saidas: [] };
   const n = comandos.length, provas = [], ordens = intercalar(n, n);
   let ruim = null;
   for (const ordem of ordens) {
     const r = await encenar(et, base, comandos, ordem, banco);
     if (r.falhou) { const u = r.linha[r.linha.length - 1]; return { ...erroSql({ erro: u.erro, saidas: [] }, padrao), linha: r.linha }; }
+    if (r.aberta) return { ok: false, motivo: 'transacao_aberta', textos: [ABERTA], linha: r.linha, saidas: [] };
     r.regras.forEach((g, k) => { provas[k] = provas[k] || { nome: g.nome, fb: g.fb, ok: true }; if (!g.ok) { provas[k].ok = false; if (!ruim) ruim = { linha: r.linha, fb: g.fb }; } });
     if (ruim) break;
   }

@@ -55,7 +55,7 @@ export const OUTRAS = {
   'um-trilho-so.5': ["BEGIN IMMEDIATE; UPDATE descidas SET livres = livres - 1 WHERE id = 1 AND livres > 0; INSERT INTO bilhetes SELECT 1, :nome WHERE changes() = 1; COMMIT;", "BEGIN IMMEDIATE; SELECT livres FROM descidas WHERE id = 1; INSERT INTO bilhetes SELECT 1, :nome WHERE :livres > 0; UPDATE descidas SET livres = livres - 1 WHERE id = 1 AND :livres > 0; COMMIT;"],
   'trocar-escoras.1': ["SELECT id, peso FROM cargas WHERE peso IS NOT NULL AND (trim(peso) NOT LIKE '% g' AND trim(peso) NOT LIKE '% kg' OR CAST(replace(peso, ',', '.') AS REAL) = 0)"],
   'trocar-escoras.2': ["ALTER TABLE cargas ADD gramas INT; UPDATE cargas SET gramas = round(replace(peso, ',', '.') * CASE WHEN trim(peso) LIKE '% kg' THEN 1000 ELSE 1 END) WHERE trim(peso) GLOB '[0-9]* kg' OR trim(peso) GLOB '[0-9]* g';"],
-  'trocar-escoras.4': ["PRAGMA foreign_keys = 0; CREATE TABLE n (id INTEGER PRIMARY KEY, galeria TEXT NOT NULL, gramas INT NOT NULL, CHECK (gramas >= 1)); INSERT INTO n SELECT id, ifnull(galeria, 'Sem galeria'), gramas FROM cargas; DROP TABLE cargas; ALTER TABLE n RENAME TO cargas; CREATE INDEX outro ON cargas (galeria, gramas); PRAGMA foreign_keys = 1;"],
+  'trocar-escoras.4': ["PRAGMA foreign_keys = 0; CREATE TABLE n (id INTEGER PRIMARY KEY, galeria TEXT NOT NULL REFERENCES galerias, gramas INT NOT NULL, CHECK (gramas >= 1)); INSERT INTO n SELECT id, ifnull(galeria, 'Sem galeria'), gramas FROM cargas; DROP TABLE cargas; ALTER TABLE n RENAME TO cargas; CREATE INDEX outro ON cargas (galeria, gramas); PRAGMA foreign_keys = 1;"],
   'trocar-escoras.5': ["CREATE TABLE equipes (descida_id INT NOT NULL REFERENCES descidas, mineiro_id INT NOT NULL REFERENCES mineiros, UNIQUE (descida_id, mineiro_id)); CREATE TEMP TABLE s AS SELECT DISTINCT d.id, trim(j.value) AS nome FROM descidas d, json_each('[\"' || replace(d.equipe, ',', '\",\"') || '\"]') j WHERE trim(j.value) <> ''; INSERT OR IGNORE INTO mineiros (nome) SELECT nome FROM s; INSERT INTO equipes SELECT s.id, m.id FROM s JOIN mineiros m USING (nome); ALTER TABLE descidas DROP COLUMN equipe; CREATE VIEW descidas_antigas AS SELECT d.*, ifnull((SELECT group_concat(nome, ', ') FROM (SELECT nome FROM equipes JOIN mineiros m ON m.id = mineiro_id WHERE descida_id = d.id ORDER BY nome)), '') AS equipe FROM descidas d;"],
   'janela-de-vidro.1': ["CREATE VIEW ramais_recepcao (nome, galeria, ramal) AS SELECT nome, (SELECT nome FROM galerias WHERE id = galeria_id), ramal FROM mineiros WHERE saiu_em IS NULL"],
   'janela-de-vidro.2': ["CREATE VIEW resumo_galerias AS WITH c AS (SELECT galeria_id, SUM(kg) k FROM cargas GROUP BY 1), d AS (SELECT galeria_id, SUM(valor) v FROM gastos GROUP BY 1) SELECT nome AS galeria, ifnull(k, 0) AS kg, ifnull(v, 0) AS gasto FROM galerias g LEFT JOIN c ON c.galeria_id = g.id LEFT JOIN d ON d.galeria_id = g.id"],
@@ -88,11 +88,11 @@ export const ERRADAS = {
   'desvio-direto.4': [["CREATE INDEX x ON pedidos (setor, momento, valor)", /DROP INDEX/], ["DROP INDEX pedidos_setor_momento; CREATE INDEX x ON pedidos (setor, valor, momento)", /quebraria a ordem/]],
   'desvio-direto.5': [["DROP INDEX pedidos_setor; CREATE INDEX a ON pedidos (situacao, momento); CREATE INDEX e ON pedidos (lower(email)); DROP INDEX pedidos_situacao;", /parcial/], ["DROP INDEX pedidos_setor; DROP INDEX pedidos_situacao; CREATE INDEX a ON pedidos (momento) WHERE situacao = 'aberto'; CREATE INDEX e ON pedidos (email);", /indexe a expressão/], ["DROP INDEX pedidos_situacao; CREATE INDEX a ON pedidos (momento) WHERE situacao = 'aberto'; CREATE INDEX e ON pedidos (lower(email));", /já está dentro/], ["DROP INDEX pedidos_setor; CREATE INDEX a ON pedidos (momento) WHERE situacao = 'aberto'; CREATE INDEX e ON pedidos (lower(email));", /./]],
   'um-trilho-so.1': [["BEGIN; SELECT saldo FROM estoque WHERE item = 'corda'; UPDATE estoque SET saldo = :saldo - :qtd WHERE item = 'corda'; COMMIT;", /BEGIN IMMEDIATE/], ["UPDATE estoque SET saldo = saldo - :qtd", /lampião/], ["UPDATE estoque SET saldo = 2 - 0 * :qtd WHERE item = 'cord'"]],
-  'um-trilho-so.2': [["SELECT saldo FROM estoque WHERE item = 'lampião'; UPDATE estoque SET saldo = saldo - :qtd WHERE item = 'lampião' AND :saldo >= :qtd;", /negativo/], ["UPDATE estoque SET saldo = MAX(0, saldo - :qtd) WHERE item = 'lampião'", /esconde o problema/], ["UPDATE estoque SET saldo = saldo - :qtd WHERE item = 'lampião' AND saldo > 9", /apertada/]],
+  'um-trilho-so.2': [["SELECT saldo FROM estoque WHERE item = 'lampião'; UPDATE estoque SET saldo = saldo - :qtd WHERE item = 'lampião' AND :saldo >= :qtd;", /negativo/], ["UPDATE estoque SET saldo = MAX(0, saldo - :qtd) WHERE item = 'lampião'", /sem levar o que pediu/], ["UPDATE estoque SET saldo = saldo - :qtd WHERE item = 'lampião' AND saldo > 9", /apertada/]],
   'um-trilho-so.3': [["SELECT texto, versao FROM fichas WHERE id = 1; UPDATE fichas SET texto = :texto || :nota WHERE id = 1 AND versao = :versao;", /não acompanhou/], ["SELECT texto, versao FROM fichas WHERE id = 1; UPDATE fichas SET texto = :texto || :nota, versao = versao + 1 WHERE id = 1;", /sumiu/], ["UPDATE fichas SET texto = texto || :nota WHERE id = 1", /não acompanhou/]],
   'um-trilho-so.5': [["INSERT INTO bilhetes SELECT id, :nome FROM descidas WHERE id = 1 AND livres > 0; UPDATE descidas SET livres = livres - changes() WHERE id = 1;", /./], ["UPDATE descidas SET livres = livres - 1 WHERE id = 1 AND livres > 0; INSERT INTO bilhetes SELECT 1, :nome WHERE changes() = 1;", /luz caiu/], ["BEGIN IMMEDIATE; INSERT INTO bilhetes VALUES (1, :nome); UPDATE descidas SET livres = livres - 1 WHERE id = 1; COMMIT;", /cinco bilhetes/], ["BEGIN IMMEDIATE; INSERT INTO bilhetes SELECT id, :nome FROM descidas WHERE id = 1 AND livres > 0; UPDATE descidas SET livres = livres - 1 WHERE id = 1; COMMIT;", /não fecha/]],
   'trocar-escoras.2': [["ALTER TABLE cargas ADD COLUMN gramas INTEGER; UPDATE cargas SET gramas = CAST(peso AS REAL) * 1000", /número certo/], ["ALTER TABLE cargas ADD COLUMN gramas INTEGER NOT NULL", /sem DEFAULT/], ["ALTER TABLE cargas ADD COLUMN gramas INTEGER; UPDATE cargas SET gramas = CASE WHEN trim(peso) LIKE '%kg' THEN round(replace(peso, ',', '.') * 1000) ELSE CAST(peso AS INTEGER) END", /número certo|deviam ficar/], ["ALTER TABLE cargas ADD COLUMN gramas INTEGER; UPDATE cargas SET gramas = CASE WHEN trim(peso) GLOB '[0-9]* kg' THEN CAST(replace(peso, ',', '.') * 1000 AS INTEGER) WHEN trim(peso) GLOB '[0-9]* g' THEN CAST(peso AS INTEGER) END", /use `round`/]],
-  'trocar-escoras.4': [["BEGIN; PRAGMA foreign_keys = OFF; CREATE TABLE n (id INTEGER PRIMARY KEY, galeria TEXT NOT NULL, gramas INT NOT NULL CHECK (gramas > 0)); INSERT INTO n SELECT id, ifnull(galeria, 'Sem galeria'), gramas FROM cargas; DROP TABLE cargas; ALTER TABLE n RENAME TO cargas; CREATE INDEX i ON cargas (galeria); COMMIT;", /sumiram/], ["PRAGMA foreign_keys = OFF; ALTER TABLE cargas RENAME TO velha; CREATE TABLE cargas (id INTEGER PRIMARY KEY, galeria TEXT NOT NULL, gramas INT NOT NULL CHECK (gramas > 0)); INSERT INTO cargas SELECT id, ifnull(galeria, 'Sem galeria'), gramas FROM velha; DROP TABLE velha; CREATE INDEX i ON cargas (galeria); PRAGMA foreign_keys = ON;", /renomear a antiga/], ["PRAGMA foreign_keys = OFF; CREATE TABLE n (id INTEGER PRIMARY KEY, galeria TEXT NOT NULL, gramas INT NOT NULL CHECK (gramas > 0)); INSERT INTO n SELECT id, ifnull(galeria, 'Sem galeria'), gramas FROM cargas; DROP TABLE cargas; ALTER TABLE n RENAME TO cargas; PRAGMA foreign_keys = ON;", /Recrie-o/]],
+  'trocar-escoras.4': [["BEGIN; PRAGMA foreign_keys = OFF; CREATE TABLE n (id INTEGER PRIMARY KEY, galeria TEXT NOT NULL REFERENCES galerias, gramas INT NOT NULL CHECK (gramas > 0)); INSERT INTO n SELECT id, ifnull(galeria, 'Sem galeria'), gramas FROM cargas; DROP TABLE cargas; ALTER TABLE n RENAME TO cargas; CREATE INDEX i ON cargas (galeria); COMMIT;", /sumiram/], ["PRAGMA foreign_keys = OFF; ALTER TABLE cargas RENAME TO velha; CREATE TABLE cargas (id INTEGER PRIMARY KEY, galeria TEXT NOT NULL REFERENCES galerias, gramas INT NOT NULL CHECK (gramas > 0)); INSERT INTO cargas SELECT id, ifnull(galeria, 'Sem galeria'), gramas FROM velha; DROP TABLE velha; CREATE INDEX i ON cargas (galeria); PRAGMA foreign_keys = ON;", /renomear a antiga/], ["PRAGMA foreign_keys = OFF; CREATE TABLE n (id INTEGER PRIMARY KEY, galeria TEXT NOT NULL REFERENCES galerias, gramas INT NOT NULL CHECK (gramas > 0)); INSERT INTO n SELECT id, ifnull(galeria, 'Sem galeria'), gramas FROM cargas; DROP TABLE cargas; ALTER TABLE n RENAME TO cargas; PRAGMA foreign_keys = ON;", /Recrie-o/]],
   'trocar-escoras.5': [["CREATE TABLE equipes (descida_id INTEGER, mineiro_id INTEGER); INSERT INTO equipes SELECT d.id, m.id FROM descidas d JOIN mineiros m ON instr(d.equipe, m.nome)", /listas antigas/], ["CREATE TABLE equipes (descida_id INTEGER, mineiro_id INTEGER, PRIMARY KEY (descida_id, mineiro_id)); INSERT INTO mineiros VALUES (3,'Caio'),(4,'Dora'); INSERT INTO equipes VALUES (1,1),(1,2),(2,2),(2,3),(2,4),(3,1);", /só `id` e `dia`/]],
   'janela-de-vidro.1': [["CREATE VIEW ramais_recepcao AS SELECT m.nome, g.nome AS galeria, m.ramal FROM mineiros m JOIN galerias g ON g.id = m.galeria_id WHERE saiu_em IS NULL", /Eli/], ["CREATE TABLE ramais_recepcao AS SELECT m.nome, g.nome AS galeria, m.ramal FROM mineiros m LEFT JOIN galerias g ON g.id = m.galeria_id WHERE saiu_em IS NULL", /CREATE VIEW/], ["CREATE VIEW ramais_recepcao AS SELECT * FROM mineiros", /três|colunas/]],
   'janela-de-vidro.2': [["CREATE VIEW resumo_galerias AS SELECT g.nome AS galeria, ifnull(SUM(DISTINCT c.kg), 0) AS kg, ifnull(SUM(DISTINCT d.valor), 0) AS gasto FROM galerias g LEFT JOIN cargas c ON c.galeria_id = g.id LEFT JOIN gastos d ON d.galeria_id = g.id GROUP BY g.id", /DISTINCT/], ["CREATE VIEW resumo_galerias AS SELECT nome AS galeria, (SELECT SUM(kg) FROM cargas WHERE galeria_id = g.id) AS kg, (SELECT SUM(valor) FROM gastos WHERE galeria_id = g.id) AS gasto FROM galerias g", /falta o 0/]],
@@ -109,3 +109,130 @@ export const ERRADAS = {
   'a-obra-grande.4': [[M3, /INSTEAD OF INSERT/], [M4.replace('VALUES (NEW.dia, lower(trim(NEW.email)), lower(trim(NEW.item)), NEW.qtd, NEW.centavos)', 'SELECT NEW.dia, email, item, NEW.qtd, NEW.centavos FROM gente JOIN produto WHERE email = lower(trim(NEW.email)) AND item = lower(trim(NEW.item))'), /caladas/], [M4.replace('CHECK (data IS date(data))', ''), /30 de fevereiro/], [M4.replace('quem TEXT NOT NULL REFERENCES gente', 'quem TEXT NOT NULL'), /não deu erro|estrangeira/]],
   'a-obra-grande.5': [[M4, /v_painel/], [`${M4} ${PAINEL}`, /varre tudo/], [`${M4} CREATE INDEX i ON compra (data); CREATE TABLE v_painel AS SELECT '2026-01' AS mes, 1 AS total, 1 AS acumulado, 0 AS variacao`, /chave primária/]],
 };
+
+// Segunda leva: caminhos diferentes para o mesmo resultado, e os enganos que a revisão encontrou.
+const MAIS_OUTRAS = {
+  'quadro-movel.1': [
+    "SELECT p.galeria,p.dia,p.kg,p.kg-a.kg FROM producao p LEFT JOIN producao a ON a.galeria=p.galeria AND a.dia=(SELECT MAX(dia) FROM producao x WHERE x.galeria=p.galeria AND x.dia<p.dia)",
+    "SELECT galeria,dia,kg,kg-first_value(kg) OVER (PARTITION BY galeria ORDER BY dia ROWS BETWEEN 1 PRECEDING AND 1 PRECEDING) FROM producao",
+  ],
+  'quadro-movel.4': [
+    "SELECT galeria,dia,round((SELECT avg(kg) FROM producao x WHERE x.galeria=p.galeria AND julianday(p.dia)-julianday(x.dia) BETWEEN 0 AND 2),1) FROM producao p",
+    "SELECT galeria,dia,ROUND(AVG(kg) OVER (PARTITION BY galeria ORDER BY unixepoch(dia) RANGE BETWEEN 172800 PRECEDING AND CURRENT ROW),1) FROM producao",
+  ],
+  'lanternas-acesas.4': [
+    "WITH m AS (SELECT *, round((julianday(momento)-julianday(LAG(momento) OVER (PARTITION BY mineiro ORDER BY momento)))*1440) AS d FROM passagens), s AS (SELECT *, SUM(CASE WHEN d<=30 THEN 0 ELSE 1 END) OVER (PARTITION BY mineiro ORDER BY momento) v FROM m) SELECT mineiro,MIN(momento),MAX(momento),COUNT(*) FROM s GROUP BY mineiro,v",
+  ],
+  'desvio-direto.1': [
+    "SELECT COUNT(*),SUM(valor) FROM pedidos WHERE momento GLOB '2026-02*'",
+    "SELECT COUNT(*),SUM(valor) FROM pedidos WHERE momento BETWEEN '2026-02-01' AND '2026-02-28 23:59'",
+  ],
+  'maquina-emperrada.2': [
+    "SELECT id,momento,kg FROM cargas WHERE momento>:momento OR (momento=:momento AND id>:id) ORDER BY momento,id LIMIT 5",
+    "SELECT * FROM (SELECT id,momento,kg FROM cargas WHERE momento=:momento AND id>:id UNION ALL SELECT id,momento,kg FROM cargas WHERE momento>:momento) ORDER BY momento,id LIMIT 5",
+  ],
+  'maquina-emperrada.1': [
+    "SELECT a.mineiro_id,a.id,a.kg FROM cargas a LEFT JOIN cargas x ON x.mineiro_id=a.mineiro_id AND (x.kg>a.kg OR (x.kg=a.kg AND x.id<a.id)) GROUP BY a.id HAVING COUNT(x.id)<3",
+  ],
+  'um-trilho-so.2': [
+    "UPDATE estoque SET saldo=saldo-:qtd WHERE item='lampião' AND saldo>=:qtd RETURNING saldo",
+  ],
+  'um-trilho-so.5': [
+    "BEGIN IMMEDIATE; UPDATE descidas SET livres=livres-1 WHERE id=1 AND livres>0 RETURNING id AS ganhou; INSERT INTO bilhetes SELECT 1,:nome WHERE :ganhou IS NOT NULL; COMMIT;",
+    "BEGIN IMMEDIATE; INSERT INTO bilhetes SELECT 1,:nome WHERE (SELECT livres FROM descidas WHERE id=1)>0; UPDATE descidas SET livres=4-(SELECT COUNT(*) FROM bilhetes WHERE descida_id=1) WHERE id=1; COMMIT;",
+    "BEGIN IMMEDIATE; UPDATE descidas SET livres=livres-1 WHERE id=1 AND livres>0; SELECT changes() AS n; INSERT INTO bilhetes SELECT 1,:nome WHERE :n=1; COMMIT;",
+    "BEGIN IMMEDIATE; UPDATE descidas SET livres=livres-1 WHERE id=1 AND livres>0; INSERT INTO bilhetes SELECT 1,:nome WHERE changes()=1; END TRANSACTION;",
+    "SELECT versao FROM fichas; BEGIN IMMEDIATE; SELECT livres FROM descidas WHERE id=1; INSERT INTO bilhetes SELECT 1,:nome WHERE :livres>0; UPDATE descidas SET livres=livres-1 WHERE id=1 AND :livres>0; COMMIT;",
+  ],
+  'um-trilho-so.3': [
+    "SELECT texto, versao FROM fichas WHERE id=1; UPDATE fichas SET (texto,versao)=(:texto||:nota,:versao+1) WHERE id=1 AND versao=:versao",
+    "SELECT * FROM fichas WHERE id=1; UPDATE fichas SET texto=concat(:texto,:nota),versao=versao+1 WHERE id=:id AND texto=:texto",
+  ],
+  'trocar-escoras.1': [
+    "SELECT id,peso FROM cargas WHERE CASE WHEN trim(peso) LIKE '% kg' OR trim(peso) LIKE '% g' THEN trim(peso) NOT GLOB '[0-9]*' ELSE peso IS NOT NULL END",
+  ],
+  'trocar-escoras.2': [
+    "ALTER TABLE cargas ADD COLUMN gramas INTEGER; UPDATE cargas SET gramas=round(replace(substr(trim(peso),1,instr(trim(peso),' ')-1),',','.')*1000) WHERE trim(peso) GLOB '[0-9]* kg'; UPDATE cargas SET gramas=rtrim(trim(peso),' g') WHERE trim(peso) GLOB '[0-9]* g';",
+    "ALTER TABLE cargas ADD COLUMN gramas INTEGER GENERATED ALWAYS AS (CASE WHEN trim(peso) GLOB '[0-9]* kg' THEN CAST(round(replace(trim(peso),',','.')*1000) AS INTEGER) WHEN trim(peso) GLOB '[0-9]* g' THEN CAST(peso AS INTEGER) END) VIRTUAL",
+  ],
+  'janela-de-vidro.4': [
+    "CREATE TRIGGER a INSTEAD OF UPDATE ON ramais_recepcao WHEN NEW.nome IS OLD.nome BEGIN UPDATE mineiros SET ramal=NEW.ramal WHERE id=OLD.id; END; CREATE TRIGGER b INSTEAD OF UPDATE ON ramais_recepcao WHEN NEW.nome IS NOT OLD.nome BEGIN SELECT RAISE(ROLLBACK,'nao'); END;",
+  ],
+  'janela-de-vidro.2': [
+    "CREATE VIEW resumo_galerias AS SELECT g.nome galeria, total(kg) kg, (SELECT total(valor) FROM gastos d WHERE d.galeria_id=g.id) gasto FROM galerias g LEFT JOIN cargas c ON c.galeria_id=g.id GROUP BY g.id",
+  ],
+  'papel-na-fresta.4': [
+    "SELECT nome,ramal FROM mineiros WHERE publico=1 AND lower(nome) GLOB '*'||lower(:trecho)||'*'",
+    "SELECT nome,ramal FROM mineiros WHERE publico AND replace(lower(nome),lower(:trecho),'')<>lower(nome)",
+  ],
+  'papel-na-fresta.5': [
+    "SELECT nome,ramal,entrou FROM mineiros WHERE publico=1 ORDER BY CASE WHEN :ordem='ramal' THEN ramal WHEN :ordem='entrou' THEN entrou ELSE nome END LIMIT iif(:limite<1,1,min(:limite,5))",
+  ],
+  'papel-na-fresta.2': [
+    "' UNION SELECT galeria,senha FROM cofres WHERE '1'='1",
+    "'; SELECT * FROM cofres; --",
+  ],
+  'papel-na-fresta.1': [
+    "Aru' OR nome LIKE 'Vigia%",
+  ],
+  'chave-certa.1': [
+    "SELECT papel,tabela,acao FROM concessoes WHERE (papel,tabela,acao) NOT IN (SELECT papel,tabela,acao FROM usos WHERE dia>='2025-04-01')",
+  ],
+  'chave-certa.2': [
+    "WITH RECURSIVE a(p,q) AS (SELECT papel,dentro_de FROM membros UNION SELECT a.p,m.dentro_de FROM a JOIN membros m ON m.papel=a.q) SELECT papel,papel FROM concessoes WHERE tabela='estoque' AND acao='DELETE' UNION SELECT p,q FROM a JOIN concessoes c ON c.papel=q WHERE tabela='estoque' AND acao='DELETE'",
+  ],
+  'chave-certa.4': [
+    "SELECT CASE WHEN c.papel IS NULL THEN 'GRANT '||p.acao||' ON '||p.tabela||' TO '||p.papel ELSE 'REVOKE '||c.acao||' ON '||c.tabela||' FROM '||c.papel END||';' FROM pedido p FULL JOIN concessoes c USING(papel,tabela,acao) WHERE p.papel IS NULL OR c.papel IS NULL ORDER BY 1",
+    "SELECT CASE WHEN c.papel IS NULL THEN 'GRANT '||p.acao||' ON '||p.tabela||' TO '||p.papel ELSE 'REVOKE '||c.acao||' ON '||c.tabela||' FROM '||c.papel END||';' FROM pedido p FULL JOIN concessoes c ON p.papel=c.papel AND p.tabela=c.tabela AND p.acao=c.acao WHERE p.papel IS NULL OR c.papel IS NULL ORDER BY 1",
+  ],
+  'cristais-gemeos.5': [
+    "CREATE TEMP TABLE f AS SELECT a.id, MIN(b.id) k FROM fornecedores a JOIN fornecedores b ON replace(replace(a.registro,'-',''),' ','')=replace(replace(b.registro,'-',''),' ','') GROUP BY a.id; UPDATE compras SET fornecedor_id=coalesce((SELECT k FROM f WHERE f.id=fornecedor_id),fornecedor_id); DELETE FROM fornecedores WHERE id IN (SELECT id FROM f WHERE id<>k); ALTER TABLE fornecedores ADD COLUMN chave TEXT GENERATED ALWAYS AS (replace(replace(registro,'-',''),' ','')); CREATE UNIQUE INDEX u ON fornecedores(chave);",
+  ],
+  'pecas-no-molde.3': [
+    "CREATE TABLE reservas (id INTEGER PRIMARY KEY, galeria_id INTEGER NOT NULL REFERENCES galerias, mineiro_id INTEGER NOT NULL REFERENCES mineiros, dia TEXT CHECK(dia IS NOT NULL), turno TEXT NOT NULL CHECK (turno IN ('manhã','tarde','noite')), cordas INTEGER NOT NULL CHECK (cordas BETWEEN 1 AND 10), UNIQUE (mineiro_id, dia, turno)) STRICT",
+  ],
+  'pecas-no-molde.4': [
+    "CREATE TABLE chefias (id INTEGER PRIMARY KEY, galeria_id INTEGER NOT NULL REFERENCES galerias, mineiro_id INTEGER NOT NULL REFERENCES mineiros, inicio TEXT NOT NULL, fim TEXT, atual INTEGER GENERATED ALWAYS AS (iif(fim IS NULL,galeria_id,NULL)) UNIQUE, CHECK(fim IS NULL OR fim>=inicio))",
+  ],
+  'trocar-escoras.4': [
+    "ALTER TABLE cargas ADD COLUMN g TEXT REFERENCES galerias(nome); UPDATE cargas SET g = COALESCE(galeria, 'Sem galeria'); DROP INDEX cargas_galeria; ALTER TABLE cargas DROP COLUMN galeria; ALTER TABLE cargas RENAME COLUMN g TO galeria; ALTER TABLE cargas ALTER COLUMN galeria SET NOT NULL; ALTER TABLE cargas ALTER COLUMN gramas SET NOT NULL; ALTER TABLE cargas ADD CHECK (gramas > 0); CREATE INDEX cargas_galeria ON cargas (galeria);",
+  ],
+};
+const MAIS_ERRADAS = {
+  'maquina-emperrada.4': [
+    ["CREATE INDEX a ON cargas(momento,mineiro_id,kg); CREATE VIEW atingiram AS SELECT m.mineiro_id,s.total,m.kg AS meta FROM metas m JOIN (SELECT mineiro_id,SUM(kg) total FROM cargas WHERE momento>='2026-02-01' AND momento<'2026-03-01' GROUP BY mineiro_id) s ON s.mineiro_id=m.mineiro_id WHERE m.mes='2026-02' AND s.total>=m.kg", /falta um permanente/],
+  ],
+  'quadro-movel.4': [
+    ["SELECT galeria,dia,printf('%.1f',AVG(kg) OVER (PARTITION BY galeria ORDER BY julianday(dia) RANGE BETWEEN 2 PRECEDING AND CURRENT ROW)) FROM producao", /veio como texto/],
+  ],
+  'lanternas-acesas.4': [
+    ["WITH m AS (SELECT *, (julianday(momento)-julianday(LAG(momento) OVER (PARTITION BY mineiro ORDER BY momento)))*24*60 AS d FROM passagens), s AS (SELECT *, SUM(CASE WHEN d<=30 THEN 0 ELSE 1 END) OVER (PARTITION BY mineiro ORDER BY momento) v FROM m) SELECT mineiro,MIN(momento),MAX(momento),COUNT(*) FROM s GROUP BY mineiro,v", /casa decimal/],
+  ],
+  'um-trilho-so.1': [
+    ["BEGIN IMMEDIATE; UPDATE estoque SET saldo=saldo-:qtd WHERE item='corda';", /Falta o COMMIT/],
+    ["UPDATE estoque SET saldo = saldo - 3 WHERE item = 'corda'", /sumiu ou foi contada errado/],
+  ],
+  'um-trilho-so.2': [
+    ["UPDATE estoque SET saldo=CASE WHEN saldo>=:qtd THEN saldo-:qtd ELSE saldo END WHERE item='lampião'", /nenhuma linha/],
+  ],
+  'um-trilho-so.5': [
+    ["BEGIN IMMEDIATE; INSERT INTO bilhetes SELECT id, :nome FROM descidas WHERE id = 1 AND livres > 0; UPDATE descidas SET livres = livres - changes() WHERE id = 1;", /Falta o COMMIT/],
+  ],
+  'trocar-escoras.1': [
+    ["SELECT id, peso FROM cargas WHERE NOT (peso GLOB '[0-9]* kg' OR peso GLOB '[0-9]* g')", /trim/],
+  ],
+  'trocar-escoras.4': [
+    ["UPDATE cargas SET galeria = 'Sem galeria' WHERE galeria IS NULL; ALTER TABLE cargas ALTER COLUMN galeria SET NOT NULL; ALTER TABLE cargas ALTER COLUMN gramas SET NOT NULL; ALTER TABLE cargas ADD CHECK (gramas > 0)", /REFERENCES galerias/],
+  ],
+  'cristais-gemeos.4': [
+    ["UPDATE mineiros SET telefone=(SELECT telefone FROM mineiros g WHERE lower(trim(g.email))=lower(trim(mineiros.email)) AND telefone IS NOT NULL ORDER BY id LIMIT 1) WHERE telefone IS NULL AND email IS NOT NULL; UPDATE descidas SET mineiro_id=(SELECT MIN(b.id) FROM mineiros a JOIN mineiros b ON lower(trim(a.email))=lower(trim(b.email)) WHERE a.id=mineiro_id) WHERE mineiro_id IN (SELECT id FROM mineiros WHERE email IS NOT NULL); DELETE FROM mineiros WHERE email IS NOT NULL AND id NOT IN (SELECT MIN(id) FROM mineiros WHERE email IS NOT NULL GROUP BY lower(trim(email)));", /BEGIN/],
+  ],
+  'pecas-no-molde.5': [
+    ["CREATE TABLE usos (id INTEGER PRIMARY KEY, galeria_id INTEGER NOT NULL, de TEXT NOT NULL, ate TEXT NOT NULL, CHECK (ate > de)); CREATE TRIGGER a BEFORE INSERT ON usos WHEN EXISTS (SELECT 1 FROM usos u WHERE u.galeria_id = NEW.galeria_id AND u.de < NEW.ate AND NEW.de < u.ate) BEGIN SELECT RAISE(ABORT, 'x'); END; CREATE TRIGGER b BEFORE UPDATE OF de,ate ON usos WHEN EXISTS (SELECT 1 FROM usos u WHERE u.id<>OLD.id AND u.galeria_id = NEW.galeria_id AND u.de < NEW.ate AND NEW.de < u.ate) BEGIN SELECT RAISE(ABORT, 'x'); END;", /trocou a galeria/],
+  ],
+  'pecas-no-molde.3': [
+    ["CREATE TABLE reservas (id INTEGER PRIMARY KEY, galeria_id INTEGER NOT NULL REFERENCES galerias, mineiro_id INTEGER NOT NULL REFERENCES mineiros, dia TEXT, turno TEXT NOT NULL CHECK (turno IN ('manhã','tarde','noite')), cordas INTEGER NOT NULL CHECK (cordas BETWEEN 1 AND 10), UNIQUE (mineiro_id, dia, turno)) STRICT", /Entrou: dia em branco/],
+  ],
+};
+for (const [k, v] of Object.entries(MAIS_OUTRAS)) (OUTRAS[k] ||= []).push(...v);
+for (const [k, v] of Object.entries(MAIS_ERRADAS)) (ERRADAS[k] ||= []).push(...v);
