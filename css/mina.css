@@ -163,3 +163,13 @@ html.alto-contraste .mina-area .fala-balao code, html.alto-contraste .mina-area 
 }
 .mina-dir .retorno { margin: 0; }
 .mina-missao .chave.fk { background: #4f6249; }
+/* coluna sem apelido: o nome é a expressão inteira; quebra em vez de empurrar os valores para fora da tela */
+.mina-missao .tab-rolagem th { white-space: normal; max-width: 15em; overflow-wrap: break-word; vertical-align: bottom; }
+/* com "Mina" no menu, o topo dos tablets aperta: some o texto de Ajustes (o nome continua para leitor de tela) e o espaço entre os links */
+@media (min-width: 701px) and (max-width: 940px) {
+  .topo .topo-linha { gap: 8px; }
+  .topo .menu a { padding: 7px 8px; }
+  .topo .rot-ajustes { display: none; }
+  .topo .controles { gap: 6px; }
+}
+@media (min-width: 701px) and (max-width: 780px) { .topo .voltar-cf .vt { display: none; } .topo .voltar-cf { padding: 8px 9px; } }

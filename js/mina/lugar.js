@@ -35,7 +35,7 @@ export function telaMina(C, raiz) {
   limpar(raiz).append(h('article', { class: 'mina' },
     h('div', { class: 'envelope mina-cab' },
       h('div', {}, h('p', { class: 'sobre' }, L('Nível avançado', 'Advanced level')), h('h1', { tabindex: '-1' }, L('A Mina Funda', 'The Deep Mine')),
-        h('p', { class: 'lead' }, L('Embaixo da última câmara há um poço. Cada galeria é um problema de SQL de gente grande, com o banco de verdade e dados teimosos. Entre na que quiser, na ordem que quiser.', 'Below the last chamber there\'s a shaft. Each gallery is a grown-up SQL problem, with a real database and stubborn data. Go into any you like, in any order.')),
+        h('p', { class: 'lead' }, L('Embaixo da última câmara há um poço. Cada galeria traz um problema de SQL como os do trabalho, com o banco de verdade e dados teimosos. Entre na que quiser, na ordem que quiser.', 'Below the last chamber there\'s a shaft. Each gallery holds an SQL problem like the ones at work, with a real database and stubborn data. Go into any you like, in any order.')),
         r.proxima ? h('p', { class: 'acoes' }, h('a', { class: 'btn primario grande', href: `#/mina/${r.proxima.id}` }, `${rotuloGaleria(r.proxima)}: ${tx(r.proxima.titulo)}`, ' ›')) : null),
       h('div', { class: 'mina-conta' }, seloSVG(SELO_MINA, completa),
         h('div', {}, h('p', { class: 'mina-n' }, h('b', {}, String(r.feitas)), L(` de ${r.total} galerias iluminadas`, ` of ${r.total} galleries lit`)),

@@ -83,21 +83,27 @@
   <section aria-labelledby="t-exemplo">
     <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
     <pre tabindex="0"><code data-pt="WITH RECURSIVE sobe(id, nome, acima, passo) AS (
-  SELECT id, nome, acima, 0 FROM salas WHERE nome = &#39;Ninho&#39;   -- âncora
+  -- âncora
+  SELECT id, nome, acima, 0 FROM salas WHERE nome = &#39;Ninho&#39;
   UNION ALL
-  SELECT s.id, s.nome, s.acima, sobe.passo + 1                -- passo
+  -- passo
+  SELECT s.id, s.nome, s.acima, sobe.passo + 1
   FROM sobe JOIN salas s ON s.id = sobe.acima
 )
 SELECT passo, nome FROM sobe ORDER BY passo;" data-en="WITH RECURSIVE sobe(id, nome, acima, passo) AS (
-  SELECT id, nome, acima, 0 FROM salas WHERE nome = &#39;Ninho&#39;   -- anchor
+  -- anchor
+  SELECT id, nome, acima, 0 FROM salas WHERE nome = &#39;Ninho&#39;
   UNION ALL
-  SELECT s.id, s.nome, s.acima, sobe.passo + 1                -- step
+  -- step
+  SELECT s.id, s.nome, s.acima, sobe.passo + 1
   FROM sobe JOIN salas s ON s.id = sobe.acima
 )
 SELECT passo, nome FROM sobe ORDER BY passo;">WITH RECURSIVE sobe(id, nome, acima, passo) AS (
-  SELECT id, nome, acima, 0 FROM salas WHERE nome = &#39;Ninho&#39;   -- âncora
+  -- âncora
+  SELECT id, nome, acima, 0 FROM salas WHERE nome = &#39;Ninho&#39;
   UNION ALL
-  SELECT s.id, s.nome, s.acima, sobe.passo + 1                -- passo
+  -- passo
+  SELECT s.id, s.nome, s.acima, sobe.passo + 1
   FROM sobe JOIN salas s ON s.id = sobe.acima
 )
 SELECT passo, nome FROM sobe ORDER BY passo;</code></pre>

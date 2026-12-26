@@ -8,7 +8,7 @@ Jogo gratuito e open source da [Code Fauna](https://yucavalcante.com/code-fauna/
 
 ## Situação
 
-Completo. O endereço principal, [yucavalcante.com/mole-sql/](https://yucavalcante.com/mole-sql/), abre o jogo; a ementa (10 mundos em 4 atos) fica em [`/ementa/`](https://yucavalcante.com/mole-sql/ementa/) e o endereço antigo `/jogar/` redireciona para o jogo. Os 10 mundos do GDD e o projeto final estão jogáveis: 19 missões em 10 laboratórios (tabelas e chaves; filtros e ordenação; JOINs e cardinalidade; GROUP BY e HAVING; subconsultas, CTEs e janelas; normalização e restrições; transações e integridade; índices e planos; JSON e busca vetorial; projeto final "O acervo da comunidade").
+Completo. O endereço principal, [yucavalcante.com/mole-sql/](https://yucavalcante.com/mole-sql/), abre o jogo; a ementa (10 mundos em 4 atos) fica em [`/ementa/`](https://yucavalcante.com/mole-sql/ementa/) e o endereço antigo `/jogar/` redireciona para o jogo. Os 10 mundos do GDD e o projeto final estão jogáveis: **19 missões + 15 avançadas**. As 19 do curso ficam em 10 laboratórios (tabelas e chaves; filtros e ordenação; JOINs e cardinalidade; GROUP BY e HAVING; subconsultas, CTEs e janelas; normalização e restrições; transações e integridade; índices e planos; JSON e busca vetorial; projeto final "O acervo da comunidade").
 
 ## Como o jogo funciona
 
@@ -26,6 +26,8 @@ Completo. O endereço principal, [yucavalcante.com/mole-sql/](https://yucavalcan
 - **Progresso** no `localStorage`, com retomada da etapa em que a pessoa parou.
 - **Conta opcional da Code Fauna** (Google, GitHub ou Microsoft, pelo Supabase com PKCE): a mesma dos outros jogos. Salva o progresso na tabela `progresso_sql` (esquema em [`supabase/esquema.sql`](supabase/esquema.sql)) e permite baixar os dados ou apagar a conta. A biblioteca do Supabase só carrega quando a pessoa abre "Entrar" ou já tem sessão: quem não entra não faz nenhuma requisição de conta.
 - **Certificado** ao concluir as 19 missões (as 18 das câmaras e o projeto final). Com a conta, sai com código `CF-MSQ-…` e QR code, emitido pelo banco depois de conferir o progresso (base comum do hub, `docs/certificados.md`), e qualquer pessoa confere em yucavalcante.com/code-fauna/validar/. Sem conta, pode ser impresso, mas sem código.
+- **Nível avançado, a Mina Funda** (`#/mina`): um poço embaixo da última câmara, com 14 galerias e um salão de projeto. São 15 missões e 72 exercícios de trabalho de verdade: janelas com moldura, CTE recursiva, ausência e `NULL`, agregação condicional, ilhas e sessões, fusão de duplicados, modelagem e restrições, índices e planos, transações concorrentes, migração segura, views, injeção de SQL, permissão mínima, consulta lenta e um projeto aberto. Cada galeria abre quando a câmara do mesmo assunto termina (ou foi liberada pelo teste de nível), em qualquer ordem. É opcional: tem contagem e selo próprios, não dá XP e não muda travas nem certificado; só o dia de estudo conta para a sequência.
+- **Correção na mina:** sempre pelo comportamento. A consulta roda também em bancos com outros dados; o roteiro passa por provas (inserir o que tem de ser recusado, rodar duas vezes, parar no meio); o índice é julgado pelo plano; e o exercício de concorrência roda duas sessões em todas as ordens possíveis. O texto avisa quando o comportamento é do SQLite e outro banco faz diferente.
 - **Métricas anônimas e opcionais** (tabela `eventos`, jogo `sql`): início, etapas certas ou erradas e o tipo de erro, para melhorar as missões. Sem nome, conta, IP ou identificador, e nunca o SQL digitado. Desligadas no localhost, com "Não rastrear" ou Global Privacy Control, ou pelo ajuste "Métricas anônimas".
 
 ## Estrutura do jogo
@@ -34,7 +36,7 @@ Completo. O endereço principal, [yucavalcante.com/mole-sql/](https://yucavalcan
 index.html                o jogo (CSP sem nada de fora); jogar/ só redireciona para cá
 css/jogo.css              visual do jogo (alto contraste, texto maior, sem animação)
 css/fontes.css, fontes/   Inter Tight e JetBrains Mono servidas pelo próprio site (OFL)
-js/jogo/app.js            entrada e rotas: #/ (toca), #/mapa, #/diagnostico, #/revisao, #/certificado, #/licao/<id>, #/missao/<id>
+js/jogo/app.js            entrada e rotas: #/ (toca), #/mapa, #/diagnostico, #/revisao, #/certificado, #/licao/<id>, #/missao/<id>, #/mina, #/mina/<id>
 js/jogo/cena.js           a cena da toca e o túnel do mapa (SVG)
 js/jogo/mascote.js        Mole (toupeira), Luma (vaga-lume) e Flint (tatu) em SVG, com animações e reações
 js/jogo/jornada.js        XP, nível, sequência, travas das missões e próxima missão
@@ -49,8 +51,12 @@ js/jogo/conquistas.js     conquistas: marcos de competência, sem liberar nada
 js/jogo/conta.js          conta opcional (Supabase), sincronização e emissão do certificado
 js/jogo/certificado.js    tela do certificado, com código e QR quando emitido pela conta
 js/jogo/metricas.js       métricas anônimas e opcionais
+js/mina/                  a Mina Funda: lugar.js (o poço), missao.js (a tela da missão), corretor.js (consultas, roteiros, plano, sessões),
+                          abertura.js (o que abre), pecas.js e erros.js
+css/mina.css, img/mina/   visual da mina; as imagens saem de ferramentas/arte/gerar_mina.cjs
+conteudo/avancado/        as 15 missões avançadas (módulos .js) e o índice delas
 supabase/esquema.sql      tabela progresso_sql e cadastro do certificado MSQ
-aulas/<slug>/             uma página estática por missão (SEO), gerada pelo script abaixo
+aulas/<slug>/             uma página estática por missão, do curso e da mina (SEO), gerada pelo script abaixo
 ferramentas/gerar-paginas.mjs  gera as aulas, o JSON-LD Course da página inicial e o sitemap; rode após mudar o conteúdo
 js/jogo/i18n.js, ui.js    textos PT/EN e peças de tela
 js/vendor/sqljs/          sql.js 1.17.0 (worker e wasm)
@@ -59,6 +65,8 @@ testes/                   regras (node --test), conteúdo com SQLite real e pont
 ```
 
 Para criar uma missão, copie um arquivo de `conteudo/missoes/`, liste o id em `conteudo/laboratorios.json` e rode os testes: eles conferem as duas línguas, as três pistas, se a consulta de referência roda, se a previsão bate e se o exemplo comentado resolve a etapa.
+
+Para mexer numa missão avançada, edite o módulo em `conteudo/avancado/` (o `indice.js` guarda ordem, câmara e número de exercícios) e rode `node --test testes/mina.test.mjs`: a solução e as alternativas de `testes/mina_casos.mjs` têm de passar, e cada erro típico tem de falhar com o retorno dele. O progresso fica em `estado.avancado`, fora das missões do curso.
 
 ## Ementa
 
@@ -102,6 +110,9 @@ node --test testes/logica.test.mjs testes/conteudo.test.mjs
 node testes/e2e/toca.cjs           # com o servidor rodando
 node testes/e2e/missoes.cjs
 node testes/e2e/transacoes.cjs
+node --test testes/mina_estado.test.mjs testes/mina.test.mjs   # nível avançado
+node testes/e2e/mina.cjs
+TELAS=mina node testes/e2e/acessibilidade.cjs                  # precisa de axe-core
 ```
 
 ## Acessibilidade

@@ -103,6 +103,17 @@ const estado = (n, extra = {}) => ({ v: 1, ajustes: { idioma: 'pt', som: false }
     await q.context().close();
   }
 
+  // larguras intermediárias: o menu ganhou um link e não pode empurrar a página para o lado
+  {
+    const q = await pagina(estado(8)); const passam = [];
+    for (const w of [320, 390, 701, 768, 820, 900, 1024, 1440]) for (const u of ['', '#/mapa', '#/mina', '#/mina/amonite']) {
+      await q.setViewportSize({ width: w, height: 900 }); await q.goto(`${BASE}/${u}`); await q.waitForSelector(u === '#/mina' ? '.galeria' : u === '#/mina/amonite' ? '.mina-aula' : u ? '.mapa-mina' : '.linha-mina');
+      const sobra = await q.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (sobra > 0) passam.push(`${w}px ${u || '#/'} (${sobra})`);
+    }
+    ok(!passam.length, `nenhuma rolagem lateral de 320 a 1440 px ${passam.join(', ')}`);
+    await q.context().close();
+  }
+
   // 4. Inglês, no celular
   {
     const st = estado(ordem.length); st.ajustes.idioma = 'en';
