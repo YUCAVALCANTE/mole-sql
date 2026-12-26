@@ -23,7 +23,7 @@ jobs:
       - name: Respostas sem padrão (posição e tamanho das alternativas)
         run: node testes/respostas.mjs
       - name: Sintaxe do JavaScript
-        run: for f in js/*.js js/jogo/*.js; do node --check "$f"; done
+        run: for f in js/*.js js/jogo/*.js js/mina/*.js conteudo/avancado/*.js; do node --check "$f"; done
       - name: Regras de correção e conteúdo das missões (com o SQLite de verdade)
         run: |
           npm i --no-save sql.js@1.17.0
@@ -56,3 +56,28 @@ jobs:
           node testes/e2e/conta.cjs
           node testes/e2e/metricas.cjs
           node testes/e2e/acessibilidade.cjs
+
+  # Nível avançado (Mina Funda), num trabalho só dele: estado, soluções e erros típicos com o SQLite de verdade, e as missões jogadas no navegador.
+  nivel-avancado:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright, axe e sql.js
+        run: |
+          npm i --no-save playwright axe-core@4 sql.js@1.17.0
+          npx playwright install --with-deps chromium
+      - name: Progresso separado do curso
+        run: node --test testes/mina_estado.test.mjs
+      - name: Soluções passam, erros típicos falham (com o SQLite de verdade)
+        run: node --test testes/mina.test.mjs
+      - name: Contador comum da Code Fauna (cópia vazia para os testes locais)
+        run: mkdir -p code-fauna/js && printf '// vazio nos testes\n' > code-fauna/js/medicao.js
+      - name: Jogar a Mina Funda e conferir a acessibilidade
+        run: |
+          python3 -m http.server 8765 &
+          sleep 2
+          node testes/e2e/mina.cjs
+          TELAS=mina node testes/e2e/acessibilidade.cjs

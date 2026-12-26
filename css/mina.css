@@ -1,0 +1,273 @@
+/* Mole.sql · Mina Funda (nível avançado): o poço, as galerias e a bancada. Usa as cores e as peças de jogo.css. */
+
+/* ---------- a entrada: no início e no fim do mapa ---------- */
+.linha-mina { display: flex; align-items: center; gap: 14px; margin: 16px 0 0; padding: 10px 14px 10px 10px; color: #f4ede0; text-decoration: none; background: #2c2019 url(../img/mina/rocha-1.webp) 0 0/600px auto; border: 2px solid #1e1510; border-radius: 9px 5px 10px 6px; box-shadow: 3px 5px 0 rgba(20,12,8,.55); }
+.linha-mina:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.linha-mina img { flex: none; width: 132px; height: auto; }
+.linha-mina b { display: block; font-size: 1.12rem; line-height: 1.25; }
+.linha-mina .proxima-rot { color: #e8c487; }
+.linha-mina .proxima-seta { color: #e8c487; }
+.linha-mina-n { display: block; font-size: .92rem; color: #d9cbb4; }
+.mapa-mina { position: relative; display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); gap: 0 34px; align-items: center; padding: 34px clamp(12px, 3vw, 40px) 54px; background: #2c2019 url(../img/mina/rocha-1.webp) 0 0/900px 640px; border-top: 3px dashed rgba(200,226,182,.35); }
+.mapa-mina img { display: block; width: 100%; height: auto; }
+.mapa-mina h2 { margin: 0; font-size: 1.5rem; }
+.mapa-mina .btn { margin: 14px 0 6px; }
+
+/* ---------- o poço ---------- */
+.mina-cab { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px 36px; align-items: center; padding-top: 28px; }
+.mina-cab .lead { margin: 0; }
+.mina-conta { display: flex; gap: 16px; align-items: flex-start; padding: 16px 18px; background: rgba(24,15,9,.45); border: 2px solid #1e1510; border-radius: 8px 12px 9px 13px; }
+.mina-conta .selo-svg { width: 72px; height: 72px; }
+.mina-conta p { margin: 0 0 6px; }
+.mina-conta p:last-child { margin: 0; }
+.mina-n { font-size: 1.1rem; }
+.mina-n b { font-size: 1.5rem; color: #f0be55; }
+.mina-corte { --poco: 138px; --eixo: 50%; position: relative; overflow: clip; border: 3px solid #1e1510; border-radius: 14px 18px 12px 20px; padding: 26px clamp(10px, 2vw, 26px) 34px;
+  background: linear-gradient(180deg, rgba(16,10,7,0) 40%, rgba(12,8,6,.62)), url(../img/mina/rocha-2.webp) 0 0/900px 640px, #2a1f18; }
+.mina-boca { position: relative; z-index: 2; display: block; width: min(660px, 100%); height: auto; margin: 0 auto -34px; }
+.mina-poco { position: relative; z-index: 1; }
+.mina-poco::before { content: ""; position: absolute; z-index: 0; left: calc(var(--eixo) - var(--poco) / 2); top: -10px; bottom: 380px; width: var(--poco); background: url(../img/mina/poco.webp) 50% 0/100% auto repeat-y; }
+.elevador { position: absolute; z-index: 3; left: calc(var(--eixo) - 50px); top: 20px; bottom: 460px; width: 100px; pointer-events: none; }
+.gaiola { position: sticky; top: 42vh; width: 100px; }
+.gaiola img { display: block; width: 100%; height: auto; }
+.gaiola-mole { position: absolute; left: 14%; bottom: 13%; width: 74%; height: auto; }
+.galerias { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--poco) minmax(0, 1fr); grid-auto-rows: minmax(230px, auto); }
+.galeria { position: relative; z-index: 1; grid-row: var(--linha) / span 2; padding: 6px 0 30px; }
+.galeria.dir { grid-column: 3; margin-left: -16px; }
+.galeria.esq { grid-column: 1; margin-right: -16px; }
+.galeria.salao { grid-column: 1 / -1; grid-row: calc(var(--linha) + 1); margin-top: 6px; padding-bottom: 0; }
+.galeria-forma { position: relative; }
+.galeria-forma img { display: block; width: 100%; height: auto; }
+.galeria.esq .galeria-forma img { transform: scaleX(-1); }
+.galeria.fechada .galeria-forma img { filter: brightness(.5) saturate(.6); }
+.galeria.feita .galeria-forma img { filter: drop-shadow(0 0 18px rgba(255,205,120,.45)); }
+.galeria .placa { width: min(430px, 92%); margin: -34px auto 0; }
+.galeria.salao .placa { width: min(560px, 94%); margin-top: -48px; }
+.galeria h2 { margin: 0; font-size: 1.3rem; }
+.galeria h2 a { display: inline-block; text-decoration: none; padding: 2px 0; }
+.galeria h2 a::after { content: ""; position: absolute; inset: -20px; } /* a placa toda leva para a galeria */
+.galeria h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.galeria .placa:has(a:hover) { filter: brightness(1.1); }
+.galeria .placa:has(a:focus-visible) { outline: 3px solid var(--ambar-claro); outline-offset: 2px; }
+.galeria h2 a:focus-visible { outline: none; }
+.galeria-estado { margin: 8px 0 0; font-weight: 700; font-size: .95rem; color: #f1e4c8; }
+.galeria.feita .galeria-estado { color: #c8e2b6; }
+.galeria.andamento .galeria-estado { color: #f0be55; }
+.mina-volta { padding-top: 24px; }
+
+/* ---------- a bancada ---------- */
+.mina-area code, .mina-area .editor, .mina-area .tab-dados { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+.foco.mina-missao > .missao-topo, .mina-area { max-width: 1480px; margin: 18px auto 0; padding: 0 28px; width: 100%; }
+/* a abertura da lição: a galeria grande à direita e o nome numa tábua */
+.foco.mina-missao > .missao-topo { position: relative; min-height: 268px; padding-right: 480px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.foco.mina-missao > .missao-topo::after { content: ""; position: absolute; right: 28px; top: 50%; width: 440px; aspect-ratio: 1024/608; transform: translateY(-50%); background: var(--vista) center/contain no-repeat; -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%); mask-image: linear-gradient(90deg, transparent, #000 16%); }
+.topo-placa { position: relative; z-index: 1; max-width: 100%; padding: 6px 20px 8px; background: #4a3322 padding-box; border: 20px solid transparent; border-image: url(../img/toca/tabua.webp) 40 fill / 20px stretch; }
+.topo-placa h1 { margin: 2px 0 0; }
+.topo-placa .sobre { color: var(--ambar-claro); }
+/* no exercício, a mesma galeria vira a parede do fundo, atrás do nome */
+.foco.mina-missao > .missao-topo.curto { flex-direction: row; justify-content: space-between; align-items: center; gap: 10px 16px; width: calc(100% - 56px); max-width: 1424px; min-height: 104px; margin-top: 14px; padding: 12px 18px;
+  background: linear-gradient(90deg, #241810 calc(100% - 735px), rgba(36,24,16,.12) calc(100% - 470px), rgba(36,24,16,.12) calc(100% - 200px), rgba(36,24,16,.6)), var(--vista) calc(100% + 24px) 46%/760px auto no-repeat #241810; border: 3px solid #1e1510; border-radius: 12px 18px 13px 20px / 16px 12px 18px 13px; box-shadow: 3px 5px 0 rgba(20,12,8,.5); }
+.foco.mina-missao > .missao-topo.curto::after { content: none; }
+.missao-topo.curto .topo-placa { padding: 0; background: none; border: 0; }
+.missao-topo.curto h1 { font-size: 1.35rem; }
+.missao-topo.curto .sobre { margin: 0; }
+.rever { flex: none; background: #2a1c12 !important; }
+.rever:hover { background: #4a3322 !important; }
+.mina-area p code, .mina-area li code, .mina-area strong code, .opcao code { padding: .08em .34em; border-radius: 5px; background: rgba(0,0,0,.3); font-size: .9em; overflow-wrap: anywhere; }
+.mina-area .fala-balao code, .mina-area .retorno code, .opcao code { background: rgba(81,67,51,.14); }
+.mina-area .fala-balao p { font-size: 1.05rem; }
+.mina-area .codigo { word-break: normal; overflow-wrap: anywhere; }
+.mina-area .codigo code { padding: 0; background: none; }
+.codigo mark { background: #f0be55; color: #1e1510; border-radius: 4px; padding: 1px 5px; font-weight: 700; }
+
+.mina-aula { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 0 34px; align-items: start; }
+.mina-aula .cartao h2 { font-size: 1.25rem; }
+/* três materiais: folha de caderno para a explicação, lousa para o código, tábua para os recados */
+.mina-aula .folha { color: var(--tinta); background: linear-gradient(90deg, transparent 13px, rgba(180,87,58,.4) 13px 15px, transparent 15px), #f1e4c8; border-radius: 4px 9px 5px 10px; box-shadow: 3px 5px 0 rgba(20,12,8,.5); padding: 18px 24px 20px 32px; }
+.mina-aula .folha h2 { color: #6b3a1f; }
+.mina-aula .folha p code, .mina-aula .folha strong code { background: rgba(81,67,51,.16); }
+.mina-aula .lousa { background: #1b2628; border: 16px solid transparent; border-image: url(../img/toca/tabua.webp) 34 / 16px stretch; border-radius: 0; padding: 12px 16px 16px; background-clip: padding-box; box-shadow: none; }
+.mina-aula .lousa .codigo { background: #121b1d; border: 0; border-radius: 6px; }
+.mina-aula .tabua { background: #4a3322 padding-box; border: 20px solid transparent; border-image: url(../img/toca/tabua.webp) 40 fill / 20px stretch; border-radius: 0; padding: 2px 10px 6px; }
+.mina-exs { grid-column: 1 / -1; margin-top: 24px; }
+.mina-exs h2 { font-size: 1.1rem; margin: 0 0 10px; }
+.mina-exs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; }
+.mina-exs button { width: 48px; height: 48px; font: 800 1.05rem var(--mono); color: var(--texto); background: #4a3322; border: 2px solid #1e1510; border-radius: 12px 18px 13px 19px / 16px 12px 18px 13px; box-shadow: 2px 4px 0 #1e1510; cursor: pointer; }
+.mina-exs button:hover { background: #5d4229; }
+.mina-exs button.feito { background: #55704a; }
+
+.mina-escolha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 8px 34px; align-items: start; }
+.mina-escolha .opcoes { margin-top: 26px; }
+.mina-bancada { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 0 30px; align-items: start; }
+.mina-missao .etapa-rotulo { display: flex; align-items: center; gap: 8px; outline: none; font-size: .84rem; line-height: 1.5; }
+.mina-dir { position: sticky; top: 76px; max-height: calc(100vh - 176px); overflow-y: auto; display: grid; gap: 18px; padding: 2px 6px 6px 2px; scrollbar-color: #7a5c3e transparent; }
+.mina-res, .mina-tabelas { min-width: 0; }
+.mina-res { padding: 4px 8px 6px; background: #4a3322 padding-box; border: 20px solid transparent; border-image: url(../img/toca/tabua.webp) 40 fill / 20px stretch; }
+/* as tabelas ficam num gaveteiro: a frente de cada gaveta é uma tábua com etiqueta de papel */
+.mina-tabelas .camara-tab { margin: 0 0 10px; background: #241810; border: 2px solid #1e1510; border-radius: 6px 9px 7px 10px; box-shadow: 2px 4px 0 rgba(20,12,8,.5); overflow: clip; }
+.mina-tabelas .camara-tab > :not(summary) { margin-left: 14px; margin-right: 14px; }
+.mina-tabelas .camara-tab > :last-child { margin-bottom: 14px; }
+.mina-tabelas .camara-tab summary { align-items: center; padding: 8px 14px; background: #5b3f28 linear-gradient(180deg, rgba(255,225,170,.12) 0 2px, transparent 2px calc(100% - 3px), rgba(0,0,0,.3) calc(100% - 3px)); }
+.mina-tabelas .camara-tab[open] summary { margin-bottom: 10px; }
+.mina-tabelas .camara-tab summary:hover { background-color: #69492f; }
+.mina-tabelas .camara-tab summary::before { color: #f0d9a8; }
+.mina-tabelas .tab-nome { margin: 0; padding: 1px 10px; color: var(--tinta); background: #f1e4c8; border: 1px solid #1e1510; border-radius: 3px 5px 3px 6px; overflow-wrap: anywhere; }
+.mina-tabelas .tab-n { margin-left: auto; color: #f4ede0; white-space: nowrap; }
+.sentido { font-style: italic; font-size: .86rem; color: #f0d9a8; }
+.colunas .sentido::before { content: "= "; }
+.glossas { margin: -4px 0 14px; font-size: .94rem; color: var(--suave); }
+.glossas > span { font-weight: 700; color: var(--ambar-claro); }
+.tab-aviso { margin: 6px 0 0; font-size: .88rem; color: #f0e2c6; }
+.mina-res > h2, .mina-tabelas > h3 { margin: 0 0 8px; font-size: 1.12rem; color: var(--ambar-claro); }
+.mina-res h3 { margin: 14px 0 6px; font-size: .98rem; }
+.res-corpo > :first-child h3, .res-corpo > h3:first-child { margin-top: 0; }
+.res-vazio { margin: 0; color: var(--suave); }
+.mina-tabelas .camara-tab:last-child { margin-bottom: 0; }
+.mina-tabelas .tab-rolagem { max-height: 250px; }
+.mina-tabelas .tab-desc { font-size: .94rem; }
+.mina-area .tab-dados { font-size: .92rem; }
+.confronto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 0 14px; }
+.mais-saidas { margin-top: 12px; }
+.mais-saidas summary, .mina-tabelas summary { min-height: 32px; cursor: pointer; }
+.mina-params { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 14px; font-size: .96rem; }
+.mina-params > div { display: flex; gap: 8px; align-items: center; }
+.mina-params ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.mina-area .mina-params code { background: rgba(240,190,85,.16); border: 1px solid rgba(240,190,85,.4); padding: 3px 8px; }
+.codigo .tx, .editor-copia .tx { color: #b9dba6; }
+.codigo .nu, .editor-copia .nu { color: #f3b79a; }
+.codigo .pr, .editor-copia .pr { color: #9fd6d2; }
+.codigo .fn, .editor-copia .fn { color: #d8c8ef; }
+.mina-area .codigo .kw, .editor-copia .kw { color: #f0be55; font-weight: 600; }
+.editor-copia .cm { color: #a9bd9f; font-style: italic; }
+/* o editor é uma lousa com moldura de madeira. A cópia pintada e a textarea têm a mesma letra, a mesma largura e a mesma margem */
+.mina-missao .editor { font-size: 1rem; }
+.editor-quadro { max-height: min(62vh, 620px); overflow-y: auto; overscroll-behavior: auto; background: #1b2628 padding-box; border: 14px solid transparent; border-image: url(../img/toca/tabua.webp) 34 / 14px stretch; scrollbar-color: #7a5c3e transparent; }
+.editor-quadro:focus-within { outline: 3px solid var(--ambar); outline-offset: 1px; }
+.editor-papel { position: relative; display: grid; min-height: 184px; background: linear-gradient(90deg, #131c1e 43px, #3a4a4c 43px 44px, transparent 44px); }
+.editor-copia, .mina-missao .editor.com-cores { grid-area: 1 / 1; min-width: 0; margin: 0; border: 0; border-radius: 0; padding: 12px 12px 12px 56px; font: 500 1rem/1.55 var(--mono); letter-spacing: 0; tab-size: 2; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+.editor-copia { counter-reset: linha; color: #f4ede0; pointer-events: none; }
+.editor-copia .kw { font-weight: 500; }
+.editor-copia .cm { font-style: normal; }
+.editor-copia .ln { position: relative; min-height: 1.55em; counter-increment: linha; }
+.editor-copia .ln::before { content: counter(linha); position: absolute; left: -56px; width: 34px; text-align: right; font-size: .84em; line-height: 1.845; color: #a5b5b3; }
+.mina-missao .editor.com-cores { position: relative; min-height: 0; height: 100%; resize: none; overflow: hidden; background: transparent; box-shadow: none; -webkit-text-fill-color: transparent; caret-color: #f0be55; }
+.editor.com-cores::selection { background: rgba(240,190,85,.38); }
+@supports (-webkit-touch-callout: none) { .editor-copia { padding-left: 59px; padding-right: 15px; } .editor-copia .ln::before { left: -59px; } } /* a textarea do iPhone tem 3 px a mais por dentro */
+@media (forced-colors: active) { .editor-copia { display: none; } .mina-missao .editor.com-cores { -webkit-text-fill-color: currentColor; } }
+.editor-linha { min-height: 0; height: 52px; }
+.small-escuro { font-size: .92rem; }
+
+.provas ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.provas li { display: flex; gap: 10px; align-items: baseline; padding: 6px 10px; border-radius: 8px; background: rgba(244,237,224,.07); }
+.prova-marca { flex: none; width: 1.2em; font-weight: 800; }
+.provas .passou .prova-marca { color: #b9dba6; }
+.provas .falhou { background: rgba(214,106,78,.2); }
+.provas .falhou .prova-marca { color: #ffb9a4; }
+
+.plano ul { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid rgba(200,226,182,.3); }
+.plano > ul { padding: 0; border: 0; }
+.plano li { margin: 6px 0; }
+.mina-area .plano code { display: inline-block; padding: 4px 9px; background: #15110d; border-left: 4px solid #7f7463; }
+.mina-area .plano .bom > code { border-color: #9cc487; }
+.mina-area .plano .caro > code { border-color: #ef9a7c; }
+
+.linha-tempo ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.linha-tempo li { width: 86%; padding: 8px 12px; border-radius: 10px; background: #33424a; border: 2px solid #1e1510; }
+.linha-tempo .sessao-B { margin-left: auto; background: #5a3a2b; }
+.linha-tempo .queda { background: #15110d; border: 2px dashed #ffb9a4; }
+.linha-tempo p { margin: 4px 0 0; }
+.sessao-nome { display: block; font-size: .88rem; }
+.mina-area .linha-tempo li > code { display: block; white-space: pre-wrap; background: rgba(0,0,0,.28); margin-top: 3px; }
+.mina-fim { max-width: 860px; margin: 20px auto; }
+
+html.alto-contraste .mina-corte, html.alto-contraste .mapa-mina, html.alto-contraste .mina-conta { background: #000; border-color: #fff; }
+html.alto-contraste .linha-tempo li, html.alto-contraste .provas li, html.alto-contraste .mina-exs button { background: #000; border: 2px solid #fff; }
+html.alto-contraste .linha-tempo .queda { border-style: dashed; }
+html.alto-contraste .mina-res, html.alto-contraste .mina-aula .cartao, html.alto-contraste .topo-placa { background: #000; color: #fff; border: 2px solid #fff; border-image: none; padding: 16px; }
+html.alto-contraste .mina-aula .cartao h2 { color: #ffd98a; }
+html.alto-contraste .mina-aula .cartao p code, html.alto-contraste .mina-tabelas .camara-tab, html.alto-contraste .mina-tabelas .camara-tab summary, html.alto-contraste .linha-mina { background: #000; border-color: #fff; }
+html.alto-contraste .foco.mina-missao > .missao-topo.curto { background: #000; border-color: #fff; }
+html.alto-contraste .missao-topo.curto .topo-placa { border: 0; padding: 0; }
+html.alto-contraste .editor-quadro { background: #000; border: 2px solid #fff; border-image: none; }
+html.alto-contraste .editor-papel { background: linear-gradient(90deg, transparent 43px, #fff 43px 44px, transparent 44px); }
+html.alto-contraste .editor-copia .ln::before { color: #fff; }
+html.alto-contraste .mina-area .fala-balao code, html.alto-contraste .mina-area .retorno code, html.alto-contraste .opcao code { background: #ddd; }
+
+@media (max-width: 999px) {
+  .mina-aula, .mina-escolha, .mina-bancada { grid-template-columns: minmax(0, 1fr); }
+  .mina-escolha .opcoes { margin-top: 8px; }
+  .mina-tabelas, .mina-res { margin: 0 0 16px; }
+  .mina-res { margin-top: 14px; }
+  .foco.mina-missao > .missao-topo { padding-right: 380px; min-height: 220px; }
+  .foco.mina-missao > .missao-topo::after { width: 340px; }
+  .foco.mina-missao > .missao-topo.curto { background: linear-gradient(90deg, #241810 calc(100% - 485px), rgba(36,24,16,.7) calc(100% - 300px), rgba(36,24,16,.2) calc(100% - 200px), rgba(36,24,16,.5)), var(--vista) calc(100% + 14px) 45%/500px auto no-repeat #241810; }
+}
+@media (max-width: 760px) {
+  .mapa-mina { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 24px; }
+  .mina-cab { grid-template-columns: minmax(0, 1fr); }
+  .envelope-mapa:has(.mina-corte) { padding: 0 8px; }
+  .mina-corte { --poco: 62px; --eixo: 31px; padding: 18px 6px 22px 0; }
+  .mina-boca { width: 560px; max-width: none; margin: 0 0 -26px calc(var(--eixo) - 280px); }
+  .mina-poco::before { bottom: 340px; }
+  .elevador { left: 2px; width: 58px; bottom: 360px; }
+  .gaiola { width: 58px; top: 46vh; }
+  .galerias { display: block; padding-top: 34px; }
+  /* no celular a galeria é uma janelinha ao lado da placa: o poço cabe em poucos gestos */
+  .galeria.dir, .galeria.esq { display: grid; grid-template-columns: minmax(92px, 34%) minmax(0, 1fr); align-items: center; margin: 0 0 0 46px; padding: 0 0 12px; }
+  .galeria.esq .galeria-forma img { transform: none; }
+  .galeria.fechada .galeria-forma img { filter: brightness(.72) saturate(.7); }
+  .galeria .placa { width: auto; margin: 0 0 0 -12px; padding: 0 4px 2px; border-width: 14px; border-image-width: 14px; }
+  .galeria .placa::before, .galeria .placa::after { content: none; }
+  .galeria.dir h2, .galeria.esq h2 { font-size: 1.08rem; }
+  .galeria .camara-tema { font-size: .88rem; line-height: 1.35; margin: 2px 0 0; }
+  .galeria-estado { margin-top: 4px; font-size: .86rem; }
+  .galeria.salao { margin-top: 0; }
+  .galeria.salao .galeria-forma { overflow: hidden; }
+  .galeria.salao .galeria-forma img { width: 620px; max-width: none; margin-left: calc(var(--eixo) - 310px); }
+  .galeria.salao .placa { margin: -30px 6px 0 12px; width: auto; }
+  .foco.mina-missao > .missao-topo, .mina-area { padding: 0 16px; }
+  .foco.mina-missao > .missao-topo { display: block; min-height: 0; margin-top: 8px; }
+  .foco.mina-missao > .missao-topo::after { position: static; display: block; order: -1; width: 100%; max-width: 420px; margin: -14px auto 0; transform: none; }
+  .foco.mina-missao > .missao-topo .topo-placa { width: fit-content; padding: 0 8px 2px; }
+  .foco.mina-missao > .missao-topo.curto { display: flex; width: calc(100% - 32px); min-height: 78px; margin-top: 10px; padding: 8px 10px 8px 12px; background: linear-gradient(90deg, rgba(36,24,16,.94) 0, rgba(36,24,16,.84) 55%, rgba(36,24,16,.45)), var(--vista) calc(100% + 14px) 45%/400px auto no-repeat #241810; }
+  .foco.mina-missao > .missao-topo.curto .topo-placa { padding: 0; }
+  .foco.mina-missao > .missao-topo.curto { flex-wrap: nowrap; }
+  .missao-topo.curto .topo-placa { flex: 1; min-width: 0; }
+  .missao-topo.curto h1 { font-size: 1.12rem; }
+  .missao-topo.curto .rever { padding: 7px 11px; }
+  .missao-topo.curto .sobre { font-size: .7rem; letter-spacing: .08em; }
+  .mina-missao .barra-acao { flex-wrap: nowrap; padding: 9px 16px calc(9px + env(safe-area-inset-bottom)); }
+  .mina-missao .barra-acao .btn { min-width: 0; padding-left: 12px; padding-right: 12px; text-align: center; }
+  .editor-quadro { border-width: 10px; border-image-width: 10px; }
+  .editor-papel { min-height: 160px; background: linear-gradient(90deg, #131c1e 31px, #3a4a4c 31px 32px, transparent 32px); }
+  .editor-copia, .mina-missao .editor.com-cores { padding-left: 40px; padding-right: 8px; }
+  .editor-copia .ln::before { left: -40px; width: 26px; }
+  .mina-aula .folha { padding: 14px 16px 16px 26px; }
+  .mina-aula .lousa { padding: 8px 8px 12px; }
+  .mina-aula .tabua { padding: 0 2px 4px; }
+  .mina-res { padding: 0; }
+  .mina-tabelas .camara-tab > :not(summary) { margin-left: 10px; margin-right: 10px; }
+  .linha-mina img { width: 96px; }
+  .mina-missao .fala { gap: 10px; }
+}
+@media (max-width: 380px) {
+  .mina-conta { flex-direction: column; }
+}
+.mina-dir .retorno { margin: 0; }
+.mina-missao .chave.fk { background: #4f6249; }
+/* coluna sem apelido: o nome é a expressão inteira, e fica numa linha só, cortado com reticências (o texto todo continua lá para quem ouve) */
+.mina-missao .tab-rolagem th { max-width: 17em; overflow: hidden; text-overflow: ellipsis; }
+.mina-missao .tab-rolagem th.num { text-align: right; }
+/* a barra de baixo é a soleira da galeria: opaca, para o texto não aparecer por trás dos botões */
+.mina-missao .barra-acao { padding: 12px 24px calc(12px + env(safe-area-inset-bottom)); background: #2f2015; border-top: 3px solid #1e1510; box-shadow: inset 0 2px 0 #6a4a2e; }
+html.alto-contraste .mina-missao .barra-acao { background: #000; border-color: #fff; box-shadow: none; }
+/* com "Mina" no menu, o topo dos tablets aperta: some o texto de Ajustes (o nome continua para leitor de tela) e o espaço entre os links */
+@media (min-width: 701px) and (max-width: 940px) {
+  .topo .topo-linha { gap: 8px; }
+  .topo .menu a { padding: 7px 8px; }
+  .topo .rot-ajustes { display: none; }
+  .topo .controles { gap: 6px; }
+}
+@media (min-width: 701px) and (max-width: 780px) { .topo .voltar-cf .vt { display: none; } .topo .voltar-cf { padding: 8px 9px; } }
+
+@supports (-webkit-touch-callout: none) { @media (max-width: 760px) { .editor-copia { padding-left: 43px; padding-right: 11px; } .editor-copia .ln::before { left: -43px; } } }

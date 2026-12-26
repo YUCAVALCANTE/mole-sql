@@ -49,6 +49,14 @@ Cuidados do redesenho:
 - O botão de som tem `aria-pressed` e o mesmo estado no topo, nos ajustes e na tela focada.
 - Com "reduzir movimento" (sistema ou ajuste), param a respiração, o piscar, o túnel, os confetes e as reações; os olhos deixam de seguir o ponteiro.
 
+Nível avançado, a Mina Funda (dezembro de 2026): 19 telas próprias (início, mapa, poço fechado e aberto, alto contraste, texto maior, lição, consulta certa e errada, escolha, plano, duas sessões, texto digitado, provas, fim e aula estática), nos três tamanhos. Resultado: 0 problemas nas 57 combinações. Cuidados:
+
+- O poço é uma lista ordenada de galerias; o desenho é decorativo e cada estado (fechada, aberta, em andamento, iluminada) está escrito. Galeria fechada não é link e diz o que falta para abrir.
+- O retorno é anunciado (`aria-live`), as provas dizem "passou" ou "não passou" em texto, e a ordem do foco acompanha a da tela: ao estreitar a janela, o resultado desce para baixo do editor sem perder o foco.
+- O editor é uma `textarea` comum. As cores do SQL e os números de linha ficam numa cópia atrás dela, escondida do leitor de tela e do modo de cores forçadas do sistema.
+- Tab sai do editor (não insere espaços); Ctrl + Enter executa.
+- O teste de foco coberto passou a olhar o que está de fato por cima no ponto (`elementFromPoint`), porque a coluna fixa do resultado passa por baixo da barra de botões.
+
 ## O que ainda falta
 
 1. Leitor de tela de verdade (NVDA, VoiceOver, TalkBack), principalmente o editor de SQL e as tabelas de resultado.
@@ -61,4 +69,5 @@ Cuidados do redesenho:
 python3 -m http.server 8765
 npm i --no-save playwright axe-core
 node testes/e2e/acessibilidade.cjs
+TELAS=mina node testes/e2e/acessibilidade.cjs   # nível avançado
 ```

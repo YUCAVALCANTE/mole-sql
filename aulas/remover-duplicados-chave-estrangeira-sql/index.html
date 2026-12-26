@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/cristais-gemeos.js. Não edite à mão. -->
+<title>Remover duplicados em SQL sem perder registros ligados · Mole.sql</title>
+<meta name="description" content="Funda cadastros repetidos em SQL: escolha quem fica, reaponte as chaves estrangeiras, aproveite os dados do gêmeo e tranque com índice único.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/remover-duplicados-chave-estrangeira-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Remover duplicados em SQL sem perder registros ligados · Mole.sql">
+<meta property="og:description" content="Funda cadastros repetidos em SQL: escolha quem fica, reaponte as chaves estrangeiras, aproveite os dados do gêmeo e tranque com índice único.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/remover-duplicados-chave-estrangeira-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Remover duplicados em SQL sem perder registros ligados",
+  "description": "Funda cadastros repetidos em SQL: escolha quem fica, reaponte as chaves estrangeiras, aproveite os dados do gêmeo e tranque com índice único.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/remover-duplicados-chave-estrangeira-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Remover duplicados em SQL sem perder registros ligados",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="Remover duplicados em SQL sem perder registros ligados" data-en="Removing duplicates in SQL without losing linked rows">Remover duplicados em SQL sem perder registros ligados</h1>
+  <p class="lead" data-pt="Funda cadastros repetidos em SQL: escolha quem fica, reaponte as chaves estrangeiras, aproveite os dados do gêmeo e tranque com índice único." data-en="Merge repeated records in SQL: choose who stays, repoint the foreign keys, keep the twin&#39;s data and lock it with a unique index.">Funda cadastros repetidos em SQL: escolha quem fica, reaponte as chaves estrangeiras, aproveite os dados do gêmeo e tranque com índice único.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/cristais-gemeos">▶ <span data-pt="Abrir a galeria “Os cristais gêmeos”" data-en="Open the gallery “The twin crystals”">Abrir a galeria “Os cristais gêmeos”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “A planta”; por aqui você entra direto." data-en="Advanced level, free, no account. In the mine, this gallery opens with the “The blueprint” chamber; from here you go straight in.">Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “A planta”; por aqui você entra direto.</span></p>
+  <p data-rico data-pt="Aru aparece três vezes no cadastro: `aru@mina.org`, `ARU@mina.org` com um espaço no fim e `Aru@Mina.org`. Cada gêmeo juntou as próprias descidas, e só alguns têm telefone. Apagar os repetidos levaria as descidas junto, ou o banco recusaria. O serviço é **fundir**: ficar com um, passar tudo para ele e fechar a porta por onde os gêmeos entraram." data-en="Aru is in the register three times: `aru@mina.org`, `ARU@mina.org` with a trailing space and `Aru@Mina.org`. Each twin has gathered its own descents, and only some have a phone. Deleting the repeats would take the descents with them, or the database would refuse. The job is to **merge**: keep one, hand everything over to it and shut the door the twins came through.">Aru aparece três vezes no cadastro: <code>aru@mina.org</code>, <code>ARU@mina.org</code> com um espaço no fim e <code>Aru@Mina.org</code>. Cada gêmeo juntou as próprias descidas, e só alguns têm telefone. Apagar os repetidos levaria as descidas junto, ou o banco recusaria. O serviço é <strong>fundir</strong>: ficar com um, passar tudo para ele e fechar a porta por onde os gêmeos entraram.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="Primeiro, o que é “o mesmo”" data-en="First, what “the same” means">Primeiro, o que é “o mesmo”</span></h2>
+    <p data-rico data-pt="Repetido é uma decisão sobre o assunto, e não sobre o texto. Há duas Belas Rocha com e-mails diferentes: podem ser duas pessoas. E há três Arus com e-mails que só diferem em maiúsculas e espaços. A chave de comparação aqui é o e-mail **normalizado**: `lower(trim(email))`." data-en="Duplicate is a decision about the subject, not about the text. There are two Bela Rochas with different emails: they may be two people. And there are three Arus whose emails differ only in capitals and spaces. The comparison key here is the **normalised** email: `lower(trim(email))`.">Repetido é uma decisão sobre o assunto, e não sobre o texto. Há duas Belas Rocha com e-mails diferentes: podem ser duas pessoas. E há três Arus com e-mails que só diferem em maiúsculas e espaços. A chave de comparação aqui é o e-mail <strong>normalizado</strong>: <code>lower(trim(email))</code>.</p>
+    <p data-rico data-pt="Linha com e-mail nulo não é repetida de ninguém: não saber o e-mail de Dora e de Eli não faz deles a mesma pessoa. O `GROUP BY` pensa diferente e junta todos os nulos num grupo só, então filtre-os antes." data-en="A row with a null email duplicates nobody: not knowing Dora&#39;s and Eli&#39;s emails doesn&#39;t make them the same person. `GROUP BY` thinks otherwise and puts all nulls in one group, so filter them out first.">Linha com e-mail nulo não é repetida de ninguém: não saber o e-mail de Dora e de Eli não faz deles a mesma pessoa. O <code>GROUP BY</code> pensa diferente e junta todos os nulos num grupo só, então filtre-os antes.</p>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="A ordem da fusão" data-en="The order of a merge">A ordem da fusão</span></h2>
+    <p data-rico data-pt="Escolha quem fica por uma regra que dê sempre a mesma resposta, como o menor `id`. Depois: complete o que falta em quem fica, **reaponte** os filhos, e só então apague os gêmeos. Se trocar a ordem, a chave estrangeira recusa (`foreign_keys` ligado) ou, pior, os filhos ficam órfãos sem aviso (desligado, que é o padrão do SQLite)." data-en="Choose who stays by a rule that always gives the same answer, like the lowest `id`. Then: fill in what&#39;s missing in the survivor, **repoint** the children, and only then delete the twins. Swap the order and the foreign key refuses (with `foreign_keys` on) or, worse, the children are orphaned without a word (off, which is SQLite&#39;s default).">Escolha quem fica por uma regra que dê sempre a mesma resposta, como o menor <code>id</code>. Depois: complete o que falta em quem fica, <strong>reaponte</strong> os filhos, e só então apague os gêmeos. Se trocar a ordem, a chave estrangeira recusa (<code>foreign_keys</code> ligado) ou, pior, os filhos ficam órfãos sem aviso (desligado, que é o padrão do SQLite).</p>
+    <p data-rico data-pt="Tudo numa transação. No meio da fusão existe um momento em que as descidas já mudaram e os gêmeos ainda estão lá. Ninguém pode ver esse momento, nem ficar preso nele se a luz cair." data-en="All in one transaction. Halfway through the merge there&#39;s a moment when the descents have moved and the twins are still there. Nobody should see that moment, nor get stuck in it if the power goes out.">Tudo numa transação. No meio da fusão existe um momento em que as descidas já mudaram e os gêmeos ainda estão lá. Ninguém pode ver esse momento, nem ficar preso nele se a luz cair.</p>
+  </section>
+  <section aria-labelledby="t-s3">
+    <h2 id="t-s3"><span data-pt="Depois, trancar" data-en="Then, lock it">Depois, trancar</span></h2>
+    <p data-rico data-pt="Limpar sem trancar é varrer com a janela aberta. `CREATE UNIQUE INDEX … ON mineiros (lower(trim(email)))` faz o próprio banco recusar o próximo gêmeo. Nulos continuam passando: para o índice único, um `NULL` nunca é igual a outro." data-en="Cleaning without locking is sweeping with the window open. `CREATE UNIQUE INDEX … ON mineiros (lower(trim(email)))` makes the database itself refuse the next twin. Nulls still get through: to a unique index, one `NULL` is never equal to another.">Limpar sem trancar é varrer com a janela aberta. <code>CREATE UNIQUE INDEX … ON mineiros (lower(trim(email)))</code> faz o próprio banco recusar o próximo gêmeo. Nulos continuam passando: para o índice único, um <code>NULL</code> nunca é igual a outro.</p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>SELECT lower(trim(email)) AS chave, COUNT(*) AS quantos, MIN(id) AS fica
+FROM mineiros WHERE email IS NOT NULL
+GROUP BY chave;</code></pre>
+    <p data-rico data-pt="Aru soma três, com o 1 de sobrevivente. As duas Belas ficam separadas, porque a chave é o e-mail. Só depois de olhar esta lista vale a pena escrever um `DELETE`." data-en="Aru adds up to three, with 1 as the survivor. The two Belas stay apart, because the key is the email. Only after looking at this list is it worth writing a `DELETE`.">Aru soma três, com o 1 de sobrevivente. As duas Belas ficam separadas, porque a chave é o e-mail. Só depois de olhar esta lista vale a pena escrever um <code>DELETE</code>.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="`lower()` do SQLite só entende letras sem acento: `lower(&#39;É&#39;)` continua `É`. No PostgreSQL, depende da ordenação do banco e costuma acertar. Índice sobre expressão existe nos dois; no MySQL, desde a 8.0.13; no SQL Server, cria-se uma coluna calculada e o índice vai nela, e lá o índice único aceita um `NULL` só." data-en="SQLite&#39;s `lower()` only understands unaccented letters: `lower(&#39;É&#39;)` stays `É`. In PostgreSQL it depends on the database&#39;s collation and usually gets it right. Expression indexes exist in both; in MySQL, since 8.0.13; in SQL Server you create a computed column and index that, and there a unique index accepts only one `NULL`."><code>lower()</code> do SQLite só entende letras sem acento: <code>lower(&#39;É&#39;)</code> continua <code>É</code>. No PostgreSQL, depende da ordenação do banco e costuma acertar. Índice sobre expressão existe nos dois; no MySQL, desde a 8.0.13; no SQL Server, cria-se uma coluna calculada e o índice vai nela, e lá o índice único aceita um <code>NULL</code> só.</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="O Beaver.flow ensina a deduplicar um lote que chega, antes de gravar. Aqui é o caso mais espinhoso: o repetido já está no banco há meses, com histórico pendurado. Guarde uma tabela de quem virou quem. Alguém vai perguntar pelo cadastro 6 amanhã, e a fusão não tem volta." data-en="Beaver.flow teaches how to deduplicate an incoming batch before writing it. This is the thornier case: the duplicate has been in the database for months, with history hanging off it. Keep a table of who became whom. Someone will ask about record 6 tomorrow, and a merge can&#39;t be undone.">O Beaver.flow ensina a deduplicar um lote que chega, antes de gravar. Aqui é o caso mais espinhoso: o repetido já está no banco há meses, com histórico pendurado. Guarde uma tabela de quem virou quem. Alguém vai perguntar pelo cadastro 6 amanhã, e a fusão não tem volta.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="Liste só os cadastros **que devem sumir**: `id` do gêmeo e `id` de quem fica (o menor do grupo). A chave é o e-mail sem espaços nas pontas e sem diferença de maiúsculas." data-en="List only the records **that should go**: the twin&#39;s `id` and the `id` of the one that stays (the lowest in the group). The key is the email with no surrounding spaces and ignoring capitals.">Liste só os cadastros <strong>que devem sumir</strong>: <code>id</code> do gêmeo e <code>id</code> de quem fica (o menor do grupo). A chave é o e-mail sem espaços nas pontas e sem diferença de maiúsculas.</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="Na tabela `leituras`, o sensor reenviou linhas **iguais em tudo**. Apague as cópias e deixe uma de cada. Não há chave: no SQLite toda tabela comum tem um `rowid` escondido." data-en="In the `leituras` table, the sensor resent rows that are **identical in every column**. Delete the copies and leave one of each. There&#39;s no key: in SQLite every ordinary table has a hidden `rowid`.">Na tabela <code>leituras</code>, o sensor reenviou linhas <strong>iguais em tudo</strong>. Apague as cópias e deixe uma de cada. Não há chave: no SQLite toda tabela comum tem um <code>rowid</code> escondido.</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="Antes da fusão, um colega sugere trocar a chave estrangeira de `descidas` por `ON DELETE CASCADE`: “aí o `DELETE` dos gêmeos roda sem reclamar”. O que acontece?" data-en="Before the merge, a colleague suggests changing the foreign key in `descidas` to `ON DELETE CASCADE`: “then the `DELETE` of the twins runs without complaint”. What happens?">Antes da fusão, um colega sugere trocar a chave estrangeira de <code>descidas</code> por <code>ON DELETE CASCADE</code>: “aí o <code>DELETE</code> dos gêmeos roda sem reclamar”. O que acontece?</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="Funda os gêmeos de `mineiros` numa transação só. Fica o menor `id`; se ele não tem `telefone`, herda o do gêmeo **de menor `id` que tenha um**. Todas as descidas passam para quem fica. Quem não tem gêmeo não muda." data-en="Merge the twins in `mineiros` in a single transaction. The lowest `id` stays; if it has no `telefone`, it inherits the one from the twin **with the lowest `id` that has one**. All descents move to the survivor. Whoever has no twin doesn&#39;t change.">Funda os gêmeos de <code>mineiros</code> numa transação só. Fica o menor <code>id</code>; se ele não tem <code>telefone</code>, herda o do gêmeo <strong>de menor <code>id</code> que tenha um</strong>. Todas as descidas passam para quem fica. Quem não tem gêmeo não muda.</span></li>
+        <li><b data-pt="Exercício 5" data-en="Exercise 5">Exercício 5</b> <span data-rico data-pt="Sem ajuda agora. Em `fornecedores`, o `registro` identifica a empresa, mas às vezes vem com hífen ou espaço. Funda os repetidos (fica o menor `id`), sem perder nenhuma compra, e **tranque**: o banco deve recusar um registro que só mude em hífens ou espaços. Vários fornecedores sem registro continuam permitidos." data-en="No help now. In `fornecedores`, `registro` identifies the company, but it sometimes arrives with a hyphen or a space. Merge the repeats (the lowest `id` stays), losing no purchase, and **lock it**: the database must refuse a registration that differs only in hyphens or spaces. Several suppliers with no registration are still allowed.">Sem ajuda agora. Em <code>fornecedores</code>, o <code>registro</code> identifica a empresa, mas às vezes vem com hífen ou espaço. Funda os repetidos (fica o menor <code>id</code>), sem perder nenhuma compra, e <strong>tranque</strong>: o banco deve recusar um registro que só mude em hífens ou espaços. Vários fornecedores sem registro continuam permitidos.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>mineiros</code>: <span data-rico data-pt="o cadastro, com gêmeos" data-en="the register, with twins">o cadastro, com gêmeos</span></li>
+        <li><code>descidas</code>: <span data-rico data-pt="cada descida aponta para um cadastro" data-en="each descent points to a register entry">cada descida aponta para um cadastro</span></li>
+        <li><code>leituras</code>: <span data-rico data-pt="leituras de um sensor que reenvia; sem chave nenhuma" data-en="readings from a sensor that resends; with no key at all">leituras de um sensor que reenvia; sem chave nenhuma</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/cristais-gemeos">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../ilhas-lacunas-sessoes-sql/">← <span data-pt="Ilhas, lacunas e sessões em SQL (gaps and islands)" data-en="Gaps, islands and sessions in SQL">Ilhas, lacunas e sessões em SQL (gaps and islands)</span></a>
+    <a href="../modelagem-restricoes-check-gatilho-sql/"><span data-pt="Modelagem e restrições em SQL: CHECK, UNIQUE e gatilho" data-en="Data modelling and constraints in SQL: CHECK and UNIQUE">Modelagem e restrições em SQL: CHECK, UNIQUE e gatilho</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>

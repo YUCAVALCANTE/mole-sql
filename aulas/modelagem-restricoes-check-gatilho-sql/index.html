@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/pecas-no-molde.js. Não edite à mão. -->
+<title>Modelagem e restrições em SQL: CHECK, UNIQUE e gatilho · Mole.sql</title>
+<meta name="description" content="Ache dependências quebradas numa planilha e escreva regras que o banco faz cumprir: CHECK, chave composta, índice único parcial e gatilho.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/modelagem-restricoes-check-gatilho-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Modelagem e restrições em SQL: CHECK, UNIQUE e gatilho · Mole.sql">
+<meta property="og:description" content="Ache dependências quebradas numa planilha e escreva regras que o banco faz cumprir: CHECK, chave composta, índice único parcial e gatilho.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/modelagem-restricoes-check-gatilho-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Modelagem e restrições em SQL: CHECK, UNIQUE e gatilho",
+  "description": "Ache dependências quebradas numa planilha e escreva regras que o banco faz cumprir: CHECK, chave composta, índice único parcial e gatilho.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/modelagem-restricoes-check-gatilho-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Modelagem e restrições em SQL: CHECK, UNIQUE e gatilho",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="Modelagem e restrições em SQL: CHECK, UNIQUE e gatilho" data-en="Data modelling and constraints in SQL: CHECK and UNIQUE">Modelagem e restrições em SQL: CHECK, UNIQUE e gatilho</h1>
+  <p class="lead" data-pt="Ache dependências quebradas numa planilha e escreva regras que o banco faz cumprir: CHECK, chave composta, índice único parcial e gatilho." data-en="Find broken dependencies in a spreadsheet and write rules the database enforces: CHECK, composite keys, partial unique indexes and triggers.">Ache dependências quebradas numa planilha e escreva regras que o banco faz cumprir: CHECK, chave composta, índice único parcial e gatilho.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/pecas-no-molde">▶ <span data-pt="Abrir a galeria “Peças no molde”" data-en="Open the gallery “Pieces in the mould”">Abrir a galeria “Peças no molde”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “A planta”; por aqui você entra direto." data-en="Advanced level, free, no account. In the mine, this gallery opens with the “The blueprint” chamber; from here you go straight in.">Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “A planta”; por aqui você entra direto.</span></p>
+  <p data-rico data-pt="O molde da oficina só aceita a peça que tem a forma dele. O caderno de ferramentas aceita qualquer coisa: o Aru tem dois telefones, a corda tem dois preços, e ninguém sabe qual vale. Na câmara 07 você separou tabelas. Agora vai descobrir **onde** a planilha se contradiz e fazer moldes que recusem o erro na entrada." data-en="The workshop mould only accepts the piece that has its shape. The tool notebook accepts anything: Aru has two phones, rope has two prices, and nobody knows which one holds. In chamber 07 you split tables. Now you&#39;ll find **where** the spreadsheet contradicts itself and make moulds that refuse the error on the way in.">O molde da oficina só aceita a peça que tem a forma dele. O caderno de ferramentas aceita qualquer coisa: o Aru tem dois telefones, a corda tem dois preços, e ninguém sabe qual vale. Na câmara 07 você separou tabelas. Agora vai descobrir <strong>onde</strong> a planilha se contradiz e fazer moldes que recusem o erro na entrada.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="Quem determina quem" data-en="What determines what">Quem determina quem</span></h2>
+    <p data-rico data-pt="Uma coluna **depende** de outra quando saber a segunda basta para saber a primeira. O telefone depende do chefe; o preço depende da ferramenta; a quantidade depende do par galeria e ferramenta. Cada dependência aponta para uma tabela, e a coluna que determina é a chave dela." data-en="One column **depends** on another when knowing the second is enough to know the first. The phone depends on the chief; the price depends on the tool; the quantity depends on the pair of gallery and tool. Each dependency points to a table, and the determining column is its key.">Uma coluna <strong>depende</strong> de outra quando saber a segunda basta para saber a primeira. O telefone depende do chefe; o preço depende da ferramenta; a quantidade depende do par galeria e ferramenta. Cada dependência aponta para uma tabela, e a coluna que determina é a chave dela.</p>
+    <p data-rico data-pt="Se a planilha guarda a dependência repetida, ela pode se contradizer. Dá para perguntar ao banco: agrupe por quem determina e conte quantos valores diferentes aparecem. Mais de um é contradição, e alguém vai ter de decidir antes de migrar." data-en="If the spreadsheet stores the dependency repeatedly, it can contradict itself. You can ask the database: group by the determining column and count how many different values appear. More than one is a contradiction, and someone will have to decide before migrating.">Se a planilha guarda a dependência repetida, ela pode se contradizer. Dá para perguntar ao banco: agrupe por quem determina e conte quantos valores diferentes aparecem. Mais de um é contradição, e alguém vai ter de decidir antes de migrar.</p>
+    <pre tabindex="0"><code>chefe → telefone
+ferramenta → preco
+(galeria, ferramenta) → qtd</code></pre>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="Regra que mora no banco" data-en="Rules that live in the database">Regra que mora no banco</span></h2>
+    <p data-rico data-pt="Validação no programa vale para aquele programa. Amanhã alguém importa um arquivo ou corrige na mão, e ela não está lá. `NOT NULL`, `UNIQUE`, `CHECK` e `FOREIGN KEY` valem para todo mundo, sempre, até para duas pessoas gravando ao mesmo tempo." data-en="Validation in the application holds for that application. Tomorrow someone imports a file or fixes something by hand, and it isn&#39;t there. `NOT NULL`, `UNIQUE`, `CHECK` and `FOREIGN KEY` hold for everyone, always, even for two people writing at the same time.">Validação no programa vale para aquele programa. Amanhã alguém importa um arquivo ou corrige na mão, e ela não está lá. <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code> e <code>FOREIGN KEY</code> valem para todo mundo, sempre, até para duas pessoas gravando ao mesmo tempo.</p>
+    <p data-rico data-pt="Atenção ao `CHECK` com nulo: `CHECK (qtd &gt; 0)` deixa passar `NULL`, porque desconhecido não é falso. No `WHERE` o desconhecido é barrado; no `CHECK`, ele entra. Quando o valor é obrigatório, escreva também `NOT NULL`." data-en="Watch `CHECK` with nulls: `CHECK (qtd &gt; 0)` lets `NULL` through, because unknown isn&#39;t false. In a `WHERE` unknown is blocked; in a `CHECK` it gets in. When the value is required, write `NOT NULL` too.">Atenção ao <code>CHECK</code> com nulo: <code>CHECK (qtd &gt; 0)</code> deixa passar <code>NULL</code>, porque desconhecido não é falso. No <code>WHERE</code> o desconhecido é barrado; no <code>CHECK</code>, ele entra. Quando o valor é obrigatório, escreva também <code>NOT NULL</code>.</p>
+  </section>
+  <section aria-labelledby="t-s3">
+    <h2 id="t-s3"><span data-pt="Regra que olha para outras linhas" data-en="Rules that look at other rows">Regra que olha para outras linhas</span></h2>
+    <p data-rico data-pt="`CHECK` só enxerga a própria linha. Para “um só ativo por galeria”, um **índice único parcial** resolve: `CREATE UNIQUE INDEX … ON t (galeria_id) WHERE fim IS NULL`. Para “dois períodos não se cruzam”, o SQLite precisa de um **gatilho** que procure o conflito e recuse com `RAISE(ABORT, &#39;mensagem&#39;)`." data-en="`CHECK` only sees its own row. For “only one active per gallery”, a **partial unique index** does it: `CREATE UNIQUE INDEX … ON t (galeria_id) WHERE fim IS NULL`. For “two periods can&#39;t overlap”, SQLite needs a **trigger** that looks for the conflict and refuses with `RAISE(ABORT, &#39;message&#39;)`."><code>CHECK</code> só enxerga a própria linha. Para “um só ativo por galeria”, um <strong>índice único parcial</strong> resolve: <code>CREATE UNIQUE INDEX … ON t (galeria_id) WHERE fim IS NULL</code>. Para “dois períodos não se cruzam”, o SQLite precisa de um <strong>gatilho</strong> que procure o conflito e recuse com <code>RAISE(ABORT, &#39;mensagem&#39;)</code>.</p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>SELECT chefe, COUNT(DISTINCT telefone) AS telefones, group_concat(DISTINCT telefone) AS quais
+FROM caderno GROUP BY chefe;</code></pre>
+    <p data-rico data-pt="Dora tem um telefone em todas as linhas; Aru tem dois. A tabela `chefes` com chave no nome só aceitaria um deles. A consulta achou a decisão que falta tomar, e é melhor achá-la agora do que no meio da migração." data-en="Dora has one phone on every row; Aru has two. A `chefes` table keyed on the name would accept only one of them. The query found the decision still to be made, and it&#39;s better to find it now than halfway through the migration.">Dora tem um telefone em todas as linhas; Aru tem dois. A tabela <code>chefes</code> com chave no nome só aceitaria um deles. A consulta achou a decisão que falta tomar, e é melhor achá-la agora do que no meio da migração.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="No SQLite as chaves estrangeiras só valem com `PRAGMA foreign_keys = ON` em cada conexão (aqui já vem ligado), e o tipo da coluna é uma sugestão, a menos que a tabela seja `STRICT`. Nos outros bancos o tipo é lei. Períodos que não se cruzam, no PostgreSQL, saem sem gatilho: `EXCLUDE USING gist (…)`, com a extensão `btree_gist` para a parte da igualdade, ou, da versão 18 em diante, uma chave `UNIQUE (…, periodo WITHOUT OVERLAPS)`. O MySQL não tem índice parcial." data-en="In SQLite foreign keys only apply with `PRAGMA foreign_keys = ON` on each connection (already on here), and a column&#39;s type is a suggestion unless the table is `STRICT`. In other databases the type is law. Non-overlapping periods in PostgreSQL need no trigger: `EXCLUDE USING gist (…)`, with the `btree_gist` extension for the equality part, or, from version 18, a `UNIQUE (…, periodo WITHOUT OVERLAPS)` key. MySQL has no partial indexes.">No SQLite as chaves estrangeiras só valem com <code>PRAGMA foreign_keys = ON</code> em cada conexão (aqui já vem ligado), e o tipo da coluna é uma sugestão, a menos que a tabela seja <code>STRICT</code>. Nos outros bancos o tipo é lei. Períodos que não se cruzam, no PostgreSQL, saem sem gatilho: <code>EXCLUDE USING gist (…)</code>, com a extensão <code>btree_gist</code> para a parte da igualdade, ou, da versão 18 em diante, uma chave <code>UNIQUE (…, periodo WITHOUT OVERLAPS)</code>. O MySQL não tem índice parcial.</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="Restrição custa um pouco a cada escrita e economiza a limpeza inteira depois. Ela não substitui a mensagem amigável na tela: o programa valida para ajudar a pessoa, o banco valida para proteger o dado. Regra que muda toda semana (um desconto, uma meta) é melhor fora do esquema." data-en="A constraint costs a little on every write and saves the whole clean-up later. It doesn&#39;t replace a friendly message on screen: the application validates to help the person, the database validates to protect the data. Rules that change every week (a discount, a target) are better kept out of the schema.">Restrição custa um pouco a cada escrita e economiza a limpeza inteira depois. Ela não substitui a mensagem amigável na tela: o programa valida para ajudar a pessoa, o banco valida para proteger o dado. Regra que muda toda semana (um desconto, uma meta) é melhor fora do esquema.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="Que ferramentas aparecem no `caderno` com **mais de um preço**? Mostre `ferramenta`, o menor e o maior preço." data-en="Which tools appear in the `caderno` with **more than one price**? Show `ferramenta`, the lowest and the highest price.">Que ferramentas aparecem no <code>caderno</code> com <strong>mais de um preço</strong>? Mostre <code>ferramenta</code>, o menor e o maior preço.</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="O preço da corda mudou de 30 para 35 no meio do ano, e as compras antigas foram pagas a 30. Onde fica o preço no modelo?" data-en="The price of rope went from 30 to 35 mid-year, and earlier purchases were paid at 30. Where does the price go in the model?">O preço da corda mudou de 30 para 35 no meio do ano, e as compras antigas foram pagas a 30. Onde fica o preço no modelo?</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="Crie `reservas` com `id` (o banco numera sozinho), `galeria_id`, `mineiro_id`, `dia`, `turno`, `cordas`. Regras: a galeria e o mineiro têm de existir; `turno` é `manhã`, `tarde` ou `noite`; `cordas` é um inteiro de 1 a 10; **tudo é obrigatório**; e um mineiro não pode ter duas reservas no mesmo dia e turno." data-en="Create `reservas` with `id` (numbered by the database), `galeria_id`, `mineiro_id`, `dia`, `turno`, `cordas`. Rules: the gallery and the miner must exist; `turno` is `manhã`, `tarde` or `noite`; `cordas` is an integer from 1 to 10; **everything is required**; and a miner can&#39;t have two bookings on the same day and shift.">Crie <code>reservas</code> com <code>id</code> (o banco numera sozinho), <code>galeria_id</code>, <code>mineiro_id</code>, <code>dia</code>, <code>turno</code>, <code>cordas</code>. Regras: a galeria e o mineiro têm de existir; <code>turno</code> é <code>manhã</code>, <code>tarde</code> ou <code>noite</code>; <code>cordas</code> é um inteiro de 1 a 10; <strong>tudo é obrigatório</strong>; e um mineiro não pode ter duas reservas no mesmo dia e turno.</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="Cada galeria teve vários chefes ao longo do tempo. Crie `chefias` com `galeria_id`, `mineiro_id`, `inicio` e `fim` (nulo enquanto dura). Cada galeria tem **no máximo um chefe atual**, `fim` não pode ser antes de `inicio`, e o histórico pode ter quantas linhas quiser." data-en="Each gallery has had several chiefs over time. Create `chefias` with `galeria_id`, `mineiro_id`, `inicio` and `fim` (null while it lasts). Each gallery has **at most one current chief**, `fim` can&#39;t be before `inicio`, and the history can have as many rows as needed.">Cada galeria teve vários chefes ao longo do tempo. Crie <code>chefias</code> com <code>galeria_id</code>, <code>mineiro_id</code>, <code>inicio</code> e <code>fim</code> (nulo enquanto dura). Cada galeria tem <strong>no máximo um chefe atual</strong>, <code>fim</code> não pode ser antes de <code>inicio</code>, e o histórico pode ter quantas linhas quiser.</span></li>
+        <li><b data-pt="Exercício 5" data-en="Exercise 5">Exercício 5</b> <span data-rico data-pt="A sala do guincho é uma só por galeria. Crie `usos` (`id`, `galeria_id`, `de`, `ate`), com horários como `&#39;2026-03-02 08:00&#39;`, em que `ate` é depois de `de`, e faça o banco **recusar períodos que se cruzam na mesma galeria**, ao inserir e ao alterar. Um uso que começa na hora exata em que o outro termina é permitido." data-en="There is one winch room per gallery. Create `usos` (`id`, `galeria_id`, `de`, `ate`), with times like `&#39;2026-03-02 08:00&#39;`, where `ate` is after `de`, and make the database **refuse overlapping periods in the same gallery**, on insert and on update. A use that starts at the exact moment another ends is allowed.">A sala do guincho é uma só por galeria. Crie <code>usos</code> (<code>id</code>, <code>galeria_id</code>, <code>de</code>, <code>ate</code>), com horários como <code>&#39;2026-03-02 08:00&#39;</code>, em que <code>ate</code> é depois de <code>de</code>, e faça o banco <strong>recusar períodos que se cruzam na mesma galeria</strong>, ao inserir e ao alterar. Um uso que começa na hora exata em que o outro termina é permitido.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>caderno</code>: <span data-rico data-pt="a planilha de ferramentas, com contradições" data-en="the tool spreadsheet, with contradictions">a planilha de ferramentas, com contradições</span></li>
+        <li><code>galerias</code>: <span data-rico data-pt="galerias já cadastradas" data-en="galleries already registered">galerias já cadastradas</span></li>
+        <li><code>mineiros</code>: <span data-rico data-pt="mineiros já cadastrados" data-en="miners already registered">mineiros já cadastrados</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/pecas-no-molde">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../remover-duplicados-chave-estrangeira-sql/">← <span data-pt="Remover duplicados em SQL sem perder registros ligados" data-en="Removing duplicates in SQL without losing linked rows">Remover duplicados em SQL sem perder registros ligados</span></a>
+    <a href="../indice-composto-explain-query-plan-sql/"><span data-pt="Índice composto e EXPLAIN QUERY PLAN em SQL" data-en="Composite indexes and EXPLAIN QUERY PLAN in SQL">Índice composto e EXPLAIN QUERY PLAN em SQL</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>

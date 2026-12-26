@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/desvio-direto.js. Não edite à mão. -->
+<title>Índice composto e EXPLAIN QUERY PLAN em SQL · Mole.sql</title>
+<meta name="description" content="Leia o plano da consulta, reescreva filtros que anulam o índice e crie índices compostos, de cobertura, parciais e sobre expressão, com provas.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/indice-composto-explain-query-plan-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Índice composto e EXPLAIN QUERY PLAN em SQL · Mole.sql">
+<meta property="og:description" content="Leia o plano da consulta, reescreva filtros que anulam o índice e crie índices compostos, de cobertura, parciais e sobre expressão, com provas.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/indice-composto-explain-query-plan-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Índice composto e EXPLAIN QUERY PLAN em SQL",
+  "description": "Leia o plano da consulta, reescreva filtros que anulam o índice e crie índices compostos, de cobertura, parciais e sobre expressão, com provas.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/indice-composto-explain-query-plan-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Índice composto e EXPLAIN QUERY PLAN em SQL",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="Índice composto e EXPLAIN QUERY PLAN em SQL" data-en="Composite indexes and EXPLAIN QUERY PLAN in SQL">Índice composto e EXPLAIN QUERY PLAN em SQL</h1>
+  <p class="lead" data-pt="Leia o plano da consulta, reescreva filtros que anulam o índice e crie índices compostos, de cobertura, parciais e sobre expressão, com provas." data-en="Read the query plan, rewrite filters that defeat the index and create composite, covering, partial and expression indexes, with proof.">Leia o plano da consulta, reescreva filtros que anulam o índice e crie índices compostos, de cobertura, parciais e sobre expressão, com provas.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/desvio-direto">▶ <span data-pt="Abrir a galeria “O desvio direto”" data-en="Open the gallery “The direct passage”">Abrir a galeria “O desvio direto”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “O índice”; por aqui você entra direto." data-en="Advanced level, free, no account. In the mine, this gallery opens with the “The index” chamber; from here you go straight in.">Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “O índice”; por aqui você entra direto.</span></p>
+  <p data-rico data-pt="O painel dos pedidos demora. Tem gente dizendo “cria um índice em cada coluna”. Só que já existe um índice em `momento`, e a consulta passa ao lado dele sem entrar, como quem caminha a galeria inteira tendo um desvio direto na parede. Com 6.000 pedidos ainda dá para esperar; com 6 milhões, não." data-en="The orders dashboard is slow. Someone says “add an index on every column”. Except there&#39;s already an index on `momento`, and the query walks right past it, like someone crossing the whole gallery with a direct passage in the wall. With 6,000 orders you can still wait; with 6 million, you can&#39;t.">O painel dos pedidos demora. Tem gente dizendo “cria um índice em cada coluna”. Só que já existe um índice em <code>momento</code>, e a consulta passa ao lado dele sem entrar, como quem caminha a galeria inteira tendo um desvio direto na parede. Com 6.000 pedidos ainda dá para esperar; com 6 milhões, não.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="Ler o plano" data-en="Reading the plan">Ler o plano</span></h2>
+    <p data-rico data-pt="Na câmara 09 você criou um índice e viu a busca encurtar. Aqui a prova é o plano. `EXPLAIN QUERY PLAN` mostra o caminho escolhido sem percorrê-lo. `SCAN` é passar por todas as linhas; `SEARCH … USING INDEX` é descer direto ao trecho; `COVERING INDEX` é nem precisar abrir a tabela; `USE TEMP B-TREE FOR ORDER BY` é juntar tudo e ordenar depois." data-en="In chamber 09 you created an index and saw the search get shorter. Here the proof is the plan. `EXPLAIN QUERY PLAN` shows the chosen route without walking it. `SCAN` means passing every row; `SEARCH … USING INDEX` means going straight to the stretch; `COVERING INDEX` means not even opening the table; `USE TEMP B-TREE FOR ORDER BY` means gathering everything and sorting afterwards.">Na câmara 09 você criou um índice e viu a busca encurtar. Aqui a prova é o plano. <code>EXPLAIN QUERY PLAN</code> mostra o caminho escolhido sem percorrê-lo. <code>SCAN</code> é passar por todas as linhas; <code>SEARCH … USING INDEX</code> é descer direto ao trecho; <code>COVERING INDEX</code> é nem precisar abrir a tabela; <code>USE TEMP B-TREE FOR ORDER BY</code> é juntar tudo e ordenar depois.</p>
+    <p data-rico data-pt="Tempo medido uma vez engana: a segunda execução já encontra tudo na memória. O plano não depende da sorte do dia." data-en="A time measured once misleads: the second run finds everything already in memory. The plan doesn&#39;t depend on the day&#39;s luck.">Tempo medido uma vez engana: a segunda execução já encontra tudo na memória. O plano não depende da sorte do dia.</p>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="O filtro que apaga o índice" data-en="The filter that rubs out the index">O filtro que apaga o índice</span></h2>
+    <p data-rico data-pt="O índice em `momento` guarda os valores de `momento`, em ordem. `strftime(&#39;%Y-%m&#39;, momento) = &#39;2026-02&#39;` pergunta por outra coisa, um valor calculado que não está lá, e o banco precisa calcular linha por linha. Deixe a coluna sozinha de um lado: `momento &gt;= &#39;2026-02-01&#39; AND momento &lt; &#39;2026-03-01&#39;` diz o mesmo e vira um trecho contínuo do índice." data-en="The index on `momento` stores the values of `momento`, in order. `strftime(&#39;%Y-%m&#39;, momento) = &#39;2026-02&#39;` asks for something else, a computed value that isn&#39;t there, and the database has to compute it row by row. Leave the column alone on one side: `momento &gt;= &#39;2026-02-01&#39; AND momento &lt; &#39;2026-03-01&#39;` says the same and becomes one continuous stretch of the index.">O índice em <code>momento</code> guarda os valores de <code>momento</code>, em ordem. <code>strftime(&#39;%Y-%m&#39;, momento) = &#39;2026-02&#39;</code> pergunta por outra coisa, um valor calculado que não está lá, e o banco precisa calcular linha por linha. Deixe a coluna sozinha de um lado: <code>momento &gt;= &#39;2026-02-01&#39; AND momento &lt; &#39;2026-03-01&#39;</code> diz o mesmo e vira um trecho contínuo do índice.</p>
+  </section>
+  <section aria-labelledby="t-s3">
+    <h2 id="t-s3"><span data-pt="A ordem das colunas no índice" data-en="The order of columns in the index">A ordem das colunas no índice</span></h2>
+    <p data-rico data-pt="Um índice em `(setor, momento)` é uma lista ordenada por setor e, dentro de cada setor, por momento. Serve para “setor tal”, para “setor tal a partir de tal dia” e para “setor tal, do mais novo ao mais velho”, sem ordenar nada. A regra prática: primeiro as colunas de igualdade, depois a de intervalo ou de ordenação." data-en="An index on `(setor, momento)` is a list sorted by sector and, within each sector, by moment. It serves “this sector”, “this sector from this day on” and “this sector, newest to oldest”, with no sorting. The rule of thumb: equality columns first, then the one used for a range or for ordering.">Um índice em <code>(setor, momento)</code> é uma lista ordenada por setor e, dentro de cada setor, por momento. Serve para “setor tal”, para “setor tal a partir de tal dia” e para “setor tal, do mais novo ao mais velho”, sem ordenar nada. A regra prática: primeiro as colunas de igualdade, depois a de intervalo ou de ordenação.</p>
+    <p data-rico data-pt="E cada índice cobra: todo `INSERT` escreve nele também. Um índice em `(setor)` é redundante se já existe `(setor, momento)`, porque o segundo começa pelo primeiro." data-en="And every index charges a fee: each `INSERT` writes to it too. An index on `(setor)` is redundant if `(setor, momento)` exists, because the second one starts with the first.">E cada índice cobra: todo <code>INSERT</code> escreve nele também. Um índice em <code>(setor)</code> é redundante se já existe <code>(setor, momento)</code>, porque o segundo começa pelo primeiro.</p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>EXPLAIN QUERY PLAN
+SELECT COUNT(*) FROM pedidos WHERE date(momento) = &#39;2026-02-10&#39;;
+
+EXPLAIN QUERY PLAN
+SELECT COUNT(*) FROM pedidos
+WHERE momento &gt;= &#39;2026-02-10&#39; AND momento &lt; &#39;2026-02-11&#39;;</code></pre>
+    <p data-rico data-pt="As duas contam os mesmos pedidos. A primeira faz `SCAN`: usa o índice só como uma cópia mais magra da tabela, e lê as 6.000 entradas. A segunda faz `SEARCH` com `momento&gt;? AND momento&lt;?`, e lê doze." data-en="Both count the same orders. The first does a `SCAN`: it uses the index only as a thinner copy of the table and reads all 6,000 entries. The second does a `SEARCH` with `momento&gt;? AND momento&lt;?` and reads twelve.">As duas contam os mesmos pedidos. A primeira faz <code>SCAN</code>: usa o índice só como uma cópia mais magra da tabela, e lê as 6.000 entradas. A segunda faz <code>SEARCH</code> com <code>momento&gt;? AND momento&lt;?</code>, e lê doze.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="Cada banco tem o seu plano. No PostgreSQL é `EXPLAIN (ANALYZE, BUFFERS)`, que executa de verdade e mostra linhas estimadas e reais; `Seq Scan` lá é o `SCAN` daqui. O SQLite só estima, e sem `ANALYZE` chuta. A regra de que o índice exige a primeira coluna tem exceção: o SQLite, depois de `ANALYZE`, e o PostgreSQL, a partir da versão 18, às vezes saltam uma primeira coluna de poucos valores. O MySQL não tem índice parcial." data-en="Each database has its own plan. In PostgreSQL it&#39;s `EXPLAIN (ANALYZE, BUFFERS)`, which really runs the query and shows estimated and actual rows; its `Seq Scan` is the `SCAN` here. SQLite only estimates, and without `ANALYZE` it guesses. The rule that an index needs its first column has exceptions: SQLite, after `ANALYZE`, and PostgreSQL, from version 18, sometimes skip over a first column with few values. MySQL has no partial indexes.">Cada banco tem o seu plano. No PostgreSQL é <code>EXPLAIN (ANALYZE, BUFFERS)</code>, que executa de verdade e mostra linhas estimadas e reais; <code>Seq Scan</code> lá é o <code>SCAN</code> daqui. O SQLite só estima, e sem <code>ANALYZE</code> chuta. A regra de que o índice exige a primeira coluna tem exceção: o SQLite, depois de <code>ANALYZE</code>, e o PostgreSQL, a partir da versão 18, às vezes saltam uma primeira coluna de poucos valores. O MySQL não tem índice parcial.</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="Antes de criar um índice, junte as consultas que mais pesam e procure um que sirva a várias. Depois, veja quais índices ninguém usa: o PostgreSQL conta os usos em `pg_stat_user_indexes`. Em tabela grande em produção, `CREATE INDEX CONCURRENTLY` evita travar as escritas enquanto ele é construído. O Beaver.flow trata do outro extremo, ler tabelas inteiras em colunas; índice é para achar poucas linhas." data-en="Before creating an index, gather the heaviest queries and look for one that serves several. Then see which indexes nobody uses: PostgreSQL counts uses in `pg_stat_user_indexes`. On a large table in production, `CREATE INDEX CONCURRENTLY` avoids blocking writes while it&#39;s built. Beaver.flow covers the other end, reading whole tables by column; an index is for finding few rows.">Antes de criar um índice, junte as consultas que mais pesam e procure um que sirva a várias. Depois, veja quais índices ninguém usa: o PostgreSQL conta os usos em <code>pg_stat_user_indexes</code>. Em tabela grande em produção, <code>CREATE INDEX CONCURRENTLY</code> evita travar as escritas enquanto ele é construído. O Beaver.flow trata do outro extremo, ler tabelas inteiras em colunas; índice é para achar poucas linhas.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="Esta consulta dá o total de fevereiro de 2026 e varre tudo. Reescreva o filtro para o plano mostrar `SEARCH`, com o mesmo resultado: quantidade e soma de `valor`." data-en="This query gives the February 2026 total and scans everything. Rewrite the filter so the plan shows `SEARCH`, with the same result: count and sum of `valor`.">Esta consulta dá o total de fevereiro de 2026 e varre tudo. Reescreva o filtro para o plano mostrar <code>SEARCH</code>, com o mesmo resultado: quantidade e soma de <code>valor</code>.</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="O painel de cada setor pede o dia inteiro: `SELECT id, momento, valor FROM pedidos WHERE setor = &#39;Norte&#39; ORDER BY momento DESC LIMIT 10`. Crie **um** índice para ela ir direto ao setor e já encontrar os pedidos em ordem, sem ordenar depois." data-en="Each sector&#39;s dashboard asks this all day: `SELECT id, momento, valor FROM pedidos WHERE setor = &#39;Norte&#39; ORDER BY momento DESC LIMIT 10`. Create **one** index so it goes straight to the sector and finds the orders already in sequence, with no sorting afterwards.">O painel de cada setor pede o dia inteiro: <code>SELECT id, momento, valor FROM pedidos WHERE setor = &#39;Norte&#39; ORDER BY momento DESC LIMIT 10</code>. Crie <strong>um</strong> índice para ela ir direto ao setor e já encontrar os pedidos em ordem, sem ordenar depois.</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="A consulta é `WHERE setor = &#39;Sul&#39; AND momento &gt;= &#39;2026-03-01&#39;`. Por que `(setor, momento)` lê menos que `(momento, setor)`?" data-en="The query is `WHERE setor = &#39;Sul&#39; AND momento &gt;= &#39;2026-03-01&#39;`. Why does `(setor, momento)` read less than `(momento, setor)`?">A consulta é <code>WHERE setor = &#39;Sul&#39; AND momento &gt;= &#39;2026-03-01&#39;</code>. Por que <code>(setor, momento)</code> lê menos que <code>(momento, setor)</code>?</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="O relatório soma por setor: `SELECT SUM(valor) FROM pedidos WHERE setor = &#39;Sul&#39; AND momento &gt;= &#39;2026-01-01&#39;`. O índice `pedidos_setor_momento` já acha as linhas, mas para cada uma o banco volta à tabela só para buscar `valor`. **Troque** esse índice por um que responda sozinho." data-en="The report adds up by sector: `SELECT SUM(valor) FROM pedidos WHERE setor = &#39;Sul&#39; AND momento &gt;= &#39;2026-01-01&#39;`. The index `pedidos_setor_momento` already finds the rows, but for each one the database goes back to the table just to fetch `valor`. **Replace** that index with one that answers on its own.">O relatório soma por setor: <code>SELECT SUM(valor) FROM pedidos WHERE setor = &#39;Sul&#39; AND momento &gt;= &#39;2026-01-01&#39;</code>. O índice <code>pedidos_setor_momento</code> já acha as linhas, mas para cada uma o banco volta à tabela só para buscar <code>valor</code>. <strong>Troque</strong> esse índice por um que responda sozinho.</span></li>
+        <li><b data-pt="Exercício 5" data-en="Exercise 5">Exercício 5</b> <span data-rico data-pt="Sem ajuda agora. A tabela tem **quatro** índices e deve terminar com no máximo quatro, sem nenhum que seja só o começo de outro. Duas consultas lentas: `… WHERE situacao = &#39;aberto&#39; ORDER BY momento` (só 150 de 6.000 estão abertos: o índice dela deve guardar **só os abertos**) e `… WHERE lower(email) = &#39;toupeira12@mina.org&#39;`. O painel do setor e a busca por mês continuam diretos." data-en="No help now. The table has **four** indexes and must end with at most four, none of them just the beginning of another. Two slow queries: `… WHERE situacao = &#39;aberto&#39; ORDER BY momento` (only 150 of 6,000 are open: its index should store **only the open ones**) and `… WHERE lower(email) = &#39;toupeira12@mina.org&#39;`. The sector dashboard and the monthly search stay direct.">Sem ajuda agora. A tabela tem <strong>quatro</strong> índices e deve terminar com no máximo quatro, sem nenhum que seja só o começo de outro. Duas consultas lentas: <code>… WHERE situacao = &#39;aberto&#39; ORDER BY momento</code> (só 150 de 6.000 estão abertos: o índice dela deve guardar <strong>só os abertos</strong>) e <code>… WHERE lower(email) = &#39;toupeira12@mina.org&#39;</code>. O painel do setor e a busca por mês continuam diretos.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>pedidos</code>: <span data-rico data-pt="6.000 pedidos; já existe um índice em `momento`" data-en="6,000 orders; there&#39;s already an index on `momento`">6.000 pedidos; já existe um índice em <code>momento</code></span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/desvio-direto">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../modelagem-restricoes-check-gatilho-sql/">← <span data-pt="Modelagem e restrições em SQL: CHECK, UNIQUE e gatilho" data-en="Data modelling and constraints in SQL: CHECK and UNIQUE">Modelagem e restrições em SQL: CHECK, UNIQUE e gatilho</span></a>
+    <a href="../transacoes-concorrentes-isolamento-sql/"><span data-pt="Transações ao mesmo tempo: atualização perdida em SQL" data-en="Concurrent transactions: the lost update in SQL">Transações ao mesmo tempo: atualização perdida em SQL</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>

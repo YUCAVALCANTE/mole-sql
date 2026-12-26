@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/maquina-emperrada.js. Não edite à mão. -->
+<title>Consulta lenta em SQL: achar a causa e reescrever · Mole.sql</title>
+<meta name="description" content="Quatro consultas certas e lentas: junção sem índice, subconsulta por linha, OFFSET que lê tudo e filtro tardio. Reescreva cada uma com o plano.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/consulta-lenta-reescrever-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Consulta lenta em SQL: achar a causa e reescrever · Mole.sql">
+<meta property="og:description" content="Quatro consultas certas e lentas: junção sem índice, subconsulta por linha, OFFSET que lê tudo e filtro tardio. Reescreva cada uma com o plano.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/consulta-lenta-reescrever-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Consulta lenta em SQL: achar a causa e reescrever",
+  "description": "Quatro consultas certas e lentas: junção sem índice, subconsulta por linha, OFFSET que lê tudo e filtro tardio. Reescreva cada uma com o plano.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/consulta-lenta-reescrever-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Consulta lenta em SQL: achar a causa e reescrever",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="Consulta lenta em SQL: achar a causa e reescrever" data-en="Slow SQL queries: find the cause and rewrite them">Consulta lenta em SQL: achar a causa e reescrever</h1>
+  <p class="lead" data-pt="Quatro consultas certas e lentas: junção sem índice, subconsulta por linha, OFFSET que lê tudo e filtro tardio. Reescreva cada uma com o plano." data-en="Four correct but slow queries: an unindexed join, a per-row subquery, an OFFSET that reads everything and a late filter. Rewrite each with the plan.">Quatro consultas certas e lentas: junção sem índice, subconsulta por linha, OFFSET que lê tudo e filtro tardio. Reescreva cada uma com o plano.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/maquina-emperrada">▶ <span data-pt="Abrir a galeria “A máquina emperrada”" data-en="Open the gallery “The jammed machine”">Abrir a galeria “A máquina emperrada”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “O índice”; por aqui você entra direto." data-en="Advanced level, free, no account. In the mine, this gallery opens with the “The index” chamber; from here you go straight in.">Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “O índice”; por aqui você entra direto.</span></p>
+  <p data-rico data-pt="Quatro engrenagens do relatório emperraram. Todas dão a resposta **certa**, e nenhuma dá hoje. Trocar a máquina por uma maior adia o problema: duas delas fazem um trabalho que cresce com o quadrado das linhas, e com o dobro de cargas levam o quádruplo do tempo. Traga a lanterna e olhe por dentro." data-en="Four gears of the report have jammed. They all give the **right** answer, and none gives it today. A bigger machine only postpones the trouble: two of them do work that grows with the square of the rows, and with twice the loads they take four times as long. Bring your lantern and look inside.">Quatro engrenagens do relatório emperraram. Todas dão a resposta <strong>certa</strong>, e nenhuma dá hoje. Trocar a máquina por uma maior adia o problema: duas delas fazem um trabalho que cresce com o quadrado das linhas, e com o dobro de cargas levam o quádruplo do tempo. Traga a lanterna e olhe por dentro.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="Um método, e não um palpite" data-en="A method, not a guess">Um método, e não um palpite</span></h2>
+    <p data-rico data-pt="Primeiro **reproduza**: a consulta exata, com os valores que doem. Depois leia o plano de dentro para fora e procure a etapa que se repete. Mude **uma coisa** e compare. Só então confira que o resultado continua o mesmo: consulta rápida e errada não é conserto." data-en="First **reproduce it**: the exact query, with the values that hurt. Then read the plan from the inside out and look for the step that repeats. Change **one thing** and compare. Only then check the result is still the same: a fast wrong query isn&#39;t a fix.">Primeiro <strong>reproduza</strong>: a consulta exata, com os valores que doem. Depois leia o plano de dentro para fora e procure a etapa que se repete. Mude <strong>uma coisa</strong> e compare. Só então confira que o resultado continua o mesmo: consulta rápida e errada não é conserto.</p>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="O que procurar no plano" data-en="What to look for in the plan">O que procurar no plano</span></h2>
+    <p data-rico data-pt="Dois `SCAN` um dentro do outro: a segunda tabela é lida inteira para cada linha da primeira. `CORRELATED SCALAR SUBQUERY`: a subconsulta roda uma vez por linha. `AUTOMATIC COVERING INDEX`: o SQLite achou melhor montar um índice na hora e jogá-lo fora no fim, um pedido claro de índice permanente." data-en="Two `SCAN`s nested: the second table is read whole for every row of the first. `CORRELATED SCALAR SUBQUERY`: the subquery runs once per row. `AUTOMATIC COVERING INDEX`: SQLite thought it better to build an index on the spot and throw it away at the end, a clear request for a permanent index.">Dois <code>SCAN</code> um dentro do outro: a segunda tabela é lida inteira para cada linha da primeira. <code>CORRELATED SCALAR SUBQUERY</code>: a subconsulta roda uma vez por linha. <code>AUTOMATIC COVERING INDEX</code>: o SQLite achou melhor montar um índice na hora e jogá-lo fora no fim, um pedido claro de índice permanente.</p>
+  </section>
+  <section aria-labelledby="t-s3">
+    <h2 id="t-s3"><span data-pt="Reescritas que mudam a conta" data-en="Rewrites that change the arithmetic">Reescritas que mudam a conta</span></h2>
+    <p data-rico data-pt="Subconsulta que compara cada linha com as outras vira **função de janela**: uma ordenação e uma passada. Filtro que vale para todos sobe para **antes** da junção. E a página 500 com `OFFSET 5000` lê e descarta 5.000 linhas; guardar a última linha vista e pedir “o que vem depois dela” lê só dez." data-en="A subquery comparing each row with the others becomes a **window function**: one sort and one pass. A filter that applies to everything moves up **before** the join. And page 500 with `OFFSET 5000` reads and discards 5,000 rows; keeping the last row seen and asking for “what comes after it” reads just ten.">Subconsulta que compara cada linha com as outras vira <strong>função de janela</strong>: uma ordenação e uma passada. Filtro que vale para todos sobe para <strong>antes</strong> da junção. E a página 500 com <code>OFFSET 5000</code> lê e descarta 5.000 linhas; guardar a última linha vista e pedir “o que vem depois dela” lê só dez.</p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>EXPLAIN QUERY PLAN
+SELECT c.id, c.kg,
+  (SELECT SUM(x.kg) FROM cargas x WHERE x.momento &lt;= c.momento) AS acumulado
+FROM cargas c;</code></pre>
+    <p data-rico data-pt="`SCAN c` e, dentro dele, `CORRELATED SCALAR SUBQUERY` com `SCAN x`: para cada uma das 3.000 cargas, as 3.000 de novo. São 9 milhões de leituras. Com `SUM(kg) OVER (ORDER BY momento)` são 3.000 e uma ordenação." data-en="`SCAN c` and, inside it, `CORRELATED SCALAR SUBQUERY` with `SCAN x`: for each of the 3,000 loads, all 3,000 again. That&#39;s 9 million reads. With `SUM(kg) OVER (ORDER BY momento)` it&#39;s 3,000 and one sort."><code>SCAN c</code> e, dentro dele, <code>CORRELATED SCALAR SUBQUERY</code> com <code>SCAN x</code>: para cada uma das 3.000 cargas, as 3.000 de novo. São 9 milhões de leituras. Com <code>SUM(kg) OVER (ORDER BY momento)</code> são 3.000 e uma ordenação.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="O PostgreSQL e o SQL Server sabem transformar algumas subconsultas em junção sozinhos e têm junção por *hash*, que o SQLite não tem: aqui toda junção é laço dentro de laço, e o índice pesa ainda mais. No PostgreSQL, desconfie quando linhas estimadas e reais diferem muito: as estatísticas estão velhas, e `ANALYZE` as refaz." data-en="PostgreSQL and SQL Server can turn some subqueries into joins on their own, and they have hash joins, which SQLite doesn&#39;t: here every join is a loop inside a loop, and the index matters even more. In PostgreSQL, be suspicious when estimated and actual rows differ widely: the statistics are stale, and `ANALYZE` rebuilds them.">O PostgreSQL e o SQL Server sabem transformar algumas subconsultas em junção sozinhos e têm junção por <em lang="en">hash</em>, que o SQLite não tem: aqui toda junção é laço dentro de laço, e o índice pesa ainda mais. No PostgreSQL, desconfie quando linhas estimadas e reais diferem muito: as estatísticas estão velhas, e <code>ANALYZE</code> as refaz.</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="A consulta que mais pesa nem sempre é a mais lenta: uma de 20 ms chamada 100 mil vezes por hora ganha de um relatório de um minuto. No PostgreSQL, `pg_stat_statements` soma o tempo por consulta. Desconfie do programa que faz uma consulta por linha da lista (o “N+1”): nenhuma delas é lenta sozinha." data-en="The heaviest query isn&#39;t always the slowest: one taking 20 ms called 100 thousand times an hour beats a one-minute report. In PostgreSQL, `pg_stat_statements` adds up time per query. Be suspicious of a program that runs one query per row of a list (the “N+1”): none of them is slow by itself.">A consulta que mais pesa nem sempre é a mais lenta: uma de 20 ms chamada 100 mil vezes por hora ganha de um relatório de um minuto. No PostgreSQL, <code>pg_stat_statements</code> soma o tempo por consulta. Desconfie do programa que faz uma consulta por linha da lista (o “N+1”): nenhuma delas é lenta sozinha.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="Este relatório compara cada carga com todas as outras do mesmo mineiro para achar a **posição** dela no ranking de peso, e fica com as três mais pesadas de cada um. Mesmo resultado (`mineiro_id`, `id`, `kg`; no empate, o menor `id` na frente), sem subconsulta por linha." data-en="This report compares each load with every other load by the same miner to find its **position** in the weight ranking, and keeps each miner&#39;s three heaviest. Same result (`mineiro_id`, `id`, `kg`; on a tie, the lower `id` first), with no per-row subquery.">Este relatório compara cada carga com todas as outras do mesmo mineiro para achar a <strong>posição</strong> dela no ranking de peso, e fica com as três mais pesadas de cada um. Mesmo resultado (<code>mineiro_id</code>, <code>id</code>, <code>kg</code>; no empate, o menor <code>id</code> na frente), sem subconsulta por linha.</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="A lista de cargas usa `ORDER BY momento, id LIMIT 5 OFFSET 1450`, e cada página é mais lenta que a anterior. Troque: receba o `:momento` e o `:id` da **última linha vista** e devolva as 5 seguintes (`id`, `momento`, `kg`), com `SEARCH` no plano e sem `OFFSET`. Duas cargas podem ter o mesmo momento." data-en="The load list uses `ORDER BY momento, id LIMIT 5 OFFSET 1450`, and each page is slower than the last. Replace it: take the `:momento` and `:id` of the **last row seen** and return the next 5 (`id`, `momento`, `kg`), with `SEARCH` in the plan and no `OFFSET`. Two loads may share the same moment.">A lista de cargas usa <code>ORDER BY momento, id LIMIT 5 OFFSET 1450</code>, e cada página é mais lenta que a anterior. Troque: receba o <code>:momento</code> e o <code>:id</code> da <strong>última linha vista</strong> e devolva as 5 seguintes (<code>id</code>, <code>momento</code>, <code>kg</code>), com <code>SEARCH</code> no plano e sem <code>OFFSET</code>. Duas cargas podem ter o mesmo momento.</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="Uma consulta levou 9 segundos ontem. Hoje, na sua máquina, com uma cópia de 200 linhas do banco, leva 3 milésimos. O que você faz primeiro?" data-en="A query took 9 seconds yesterday. Today, on your machine, with a 200-row copy of the database, it takes 3 milliseconds. What do you do first?">Uma consulta levou 9 segundos ontem. Hoje, na sua máquina, com uma cópia de 200 linhas do banco, leva 3 milésimos. O que você faz primeiro?</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="Sem ajuda agora, com índice **e** reescrita. Crie a view `atingiram` com `mineiro_id`, `total` e `meta` de quem carregou em **fevereiro de 2026** pelo menos a meta do mês. A versão emperrada está no editor. O plano de `SELECT * FROM atingiram` deve achar fevereiro por um trecho de índice (`momento&gt;? AND momento&lt;?`), sem subconsulta correlacionada nem índice automático. No máximo **dois** índices novos." data-en="No help now, with an index **and** a rewrite. Create the view `atingiram` with `mineiro_id`, `total` and `meta` for those who carried at least the month&#39;s target in **February 2026**. The jammed version is in the editor. The plan of `SELECT * FROM atingiram` must find February through a stretch of an index (`momento&gt;? AND momento&lt;?`), with no correlated subquery and no automatic index. **Two** new indexes at most.">Sem ajuda agora, com índice <strong>e</strong> reescrita. Crie a view <code>atingiram</code> com <code>mineiro_id</code>, <code>total</code> e <code>meta</code> de quem carregou em <strong>fevereiro de 2026</strong> pelo menos a meta do mês. A versão emperrada está no editor. O plano de <code>SELECT * FROM atingiram</code> deve achar fevereiro por um trecho de índice (<code>momento&gt;? AND momento&lt;?</code>), sem subconsulta correlacionada nem índice automático. No máximo <strong>dois</strong> índices novos.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>mineiros</code>: <span data-rico data-pt="300 mineiros" data-en="300 miners">300 mineiros</span></li>
+        <li><code>cargas</code>: <span data-rico data-pt="3.000 cargas, sem índice em `mineiro_id` nem em `momento`" data-en="3,000 loads, with no index on `mineiro_id` or `momento`">3.000 cargas, sem índice em <code>mineiro_id</code> nem em <code>momento</code></span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/maquina-emperrada">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../permissao-minima-grant-revoke-sql/">← <span data-pt="Permissão mínima: GRANT, REVOKE e auditoria em SQL" data-en="Least privilege: GRANT, REVOKE and auditing in SQL">Permissão mínima: GRANT, REVOKE e auditoria em SQL</span></a>
+    <a href="../projeto-modelagem-limpeza-dados-sql/"><span data-pt="Projeto de SQL: do livro sujo ao banco com regras" data-en="SQL project: from a messy ledger to a sound database">Projeto de SQL: do livro sujo ao banco com regras</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>

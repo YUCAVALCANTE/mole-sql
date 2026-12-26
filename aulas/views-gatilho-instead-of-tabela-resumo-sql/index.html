@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/janela-de-vidro.js. Não edite à mão. -->
+<title>Views em SQL: esconder colunas, resumir e atualizar · Mole.sql</title>
+<meta name="description" content="Crie views que escondem dados sensíveis e resumem sem contar em dobro, aceite escrita com INSTEAD OF e mantenha uma tabela de resumo com gatilhos.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/views-gatilho-instead-of-tabela-resumo-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Views em SQL: esconder colunas, resumir e atualizar · Mole.sql">
+<meta property="og:description" content="Crie views que escondem dados sensíveis e resumem sem contar em dobro, aceite escrita com INSTEAD OF e mantenha uma tabela de resumo com gatilhos.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/views-gatilho-instead-of-tabela-resumo-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Views em SQL: esconder colunas, resumir e atualizar",
+  "description": "Crie views que escondem dados sensíveis e resumem sem contar em dobro, aceite escrita com INSTEAD OF e mantenha uma tabela de resumo com gatilhos.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/views-gatilho-instead-of-tabela-resumo-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Views em SQL: esconder colunas, resumir e atualizar",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="Views em SQL: esconder colunas, resumir e atualizar" data-en="SQL views: hide columns, summarise and update">Views em SQL: esconder colunas, resumir e atualizar</h1>
+  <p class="lead" data-pt="Crie views que escondem dados sensíveis e resumem sem contar em dobro, aceite escrita com INSTEAD OF e mantenha uma tabela de resumo com gatilhos." data-en="Create views that hide sensitive data and summarise without double counting, accept writes with INSTEAD OF and keep a summary table with triggers.">Crie views que escondem dados sensíveis e resumem sem contar em dobro, aceite escrita com INSTEAD OF e mantenha uma tabela de resumo com gatilhos.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/janela-de-vidro">▶ <span data-pt="Abrir a galeria “A janela de vidro”" data-en="Open the gallery “The glass window”">Abrir a galeria “A janela de vidro”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “O resumo”; por aqui você entra direto." data-en="Advanced level, free, no account. In the mine, this gallery opens with the “The summary” chamber; from here you go straight in.">Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “O resumo”; por aqui você entra direto.</span></p>
+  <p data-rico data-pt="A recepção precisa do ramal de cada mineiro. Deram a ela a tabela inteira, com salário e alergia. O escritório copiou a conta das galerias em sete planilhas, e cada uma dá um total. Uma **janela de vidro** resolve os dois casos: mostra só o que deve, e quem olha vê sempre a sala como ela está agora." data-en="The front desk needs each miner&#39;s extension. They were given the whole table, salary and allergy included. The office copied the gallery sums into seven spreadsheets, and each gives a different total. A **glass window** solves both: it shows only what it should, and whoever looks always sees the room as it is now.">A recepção precisa do ramal de cada mineiro. Deram a ela a tabela inteira, com salário e alergia. O escritório copiou a conta das galerias em sete planilhas, e cada uma dá um total. Uma <strong>janela de vidro</strong> resolve os dois casos: mostra só o que deve, e quem olha vê sempre a sala como ela está agora.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="Uma consulta com nome" data-en="A query with a name">Uma consulta com nome</span></h2>
+    <p data-rico data-pt="`CREATE VIEW` guarda o texto de uma consulta, e não o resultado. Cada `SELECT` na view roda a consulta de novo, sobre os dados de agora. Quem usa não precisa saber das junções, e a regra (“quem saiu não aparece”) fica escrita num lugar só." data-en="`CREATE VIEW` stores the text of a query, not its result. Every `SELECT` on the view runs the query again, over the current data. Whoever uses it needn&#39;t know about the joins, and the rule (“whoever left doesn&#39;t show”) is written in one place."><code>CREATE VIEW</code> guarda o texto de uma consulta, e não o resultado. Cada <code>SELECT</code> na view roda a consulta de novo, sobre os dados de agora. Quem usa não precisa saber das junções, e a regra (“quem saiu não aparece”) fica escrita num lugar só.</p>
+    <p data-rico data-pt="Não escreva `SELECT *` numa view que esconde. Amanhã alguém acrescenta a coluna `laudo` na tabela, e no SQLite ela aparece sozinha na janela. Cite as colunas." data-en="Don&#39;t write `SELECT *` in a view meant to hide things. Tomorrow someone adds a `laudo` column to the table, and in SQLite it shows up in the window by itself. Name the columns.">Não escreva <code>SELECT *</code> numa view que esconde. Amanhã alguém acrescenta a coluna <code>laudo</code> na tabela, e no SQLite ela aparece sozinha na janela. Cite as colunas.</p>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="Escrever através do vidro" data-en="Writing through the glass">Escrever através do vidro</span></h2>
+    <p data-rico data-pt="No SQLite uma view não recebe escrita, a menos que você diga o que ela significa. Um gatilho `INSTEAD OF UPDATE ON a_view` recebe a tentativa e faz a mudança verdadeira na tabela, com `NEW` e `OLD`. O que o gatilho não trata não acontece: mudar o nome pela janela pode ser simplesmente recusado." data-en="In SQLite a view accepts no writes unless you say what they mean. An `INSTEAD OF UPDATE ON the_view` trigger receives the attempt and makes the real change on the table, with `NEW` and `OLD`. What the trigger doesn&#39;t handle doesn&#39;t happen: changing the name through the window can simply be refused.">No SQLite uma view não recebe escrita, a menos que você diga o que ela significa. Um gatilho <code>INSTEAD OF UPDATE ON a_view</code> recebe a tentativa e faz a mudança verdadeira na tabela, com <code>NEW</code> e <code>OLD</code>. O que o gatilho não trata não acontece: mudar o nome pela janela pode ser simplesmente recusado.</p>
+  </section>
+  <section aria-labelledby="t-s3">
+    <h2 id="t-s3"><span data-pt="Quando recalcular sai caro" data-en="When recomputing is costly">Quando recalcular sai caro</span></h2>
+    <p data-rico data-pt="Se a conta passa por milhões de linhas a cada abertura do painel, vale **guardar** o total numa tabela de resumo e mantê-lo com gatilhos. O preço: três caminhos para cobrir (entrar, sair e mudar), mais trabalho em cada escrita e um número que pode divergir se um caminho for esquecido. Comece pela view; guarde só depois de medir." data-en="If the sum goes through millions of rows each time the dashboard opens, it pays to **store** the total in a summary table and maintain it with triggers. The price: three paths to cover (in, out and change), more work on every write and a number that can drift if a path is forgotten. Start with the view; store only after measuring.">Se a conta passa por milhões de linhas a cada abertura do painel, vale <strong>guardar</strong> o total numa tabela de resumo e mantê-lo com gatilhos. O preço: três caminhos para cobrir (entrar, sair e mudar), mais trabalho em cada escrita e um número que pode divergir se um caminho for esquecido. Comece pela view; guarde só depois de medir.</p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>CREATE VIEW ramais AS
+  SELECT id, nome, ramal FROM mineiros WHERE saiu_em IS NULL;
+UPDATE mineiros SET ramal = &#39;22&#39; WHERE nome = &#39;Dora&#39;;
+SELECT * FROM ramais;</code></pre>
+    <p data-rico data-pt="A view foi criada antes de Dora ter ramal, e mesmo assim mostra 22: ela não guarda nada. Caio saiu em janeiro e não aparece." data-en="The view was created before Dora had an extension, and still it shows 22: it stores nothing. Caio left in January and doesn&#39;t show up.">A view foi criada antes de Dora ter ramal, e mesmo assim mostra 22: ela não guarda nada. Caio saiu em janeiro e não aparece.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="PostgreSQL e MySQL aceitam escrita direta em views simples (uma tabela, sem agregação); `WITH CHECK OPTION` impede gravar por ela uma linha que ela mesma não mostraria. O PostgreSQL tem `CREATE MATERIALIZED VIEW`, que guarda o resultado e só muda com `REFRESH`. O SQLite não tem: aqui, resumo guardado é tabela com gatilhos. Lá o `*` da view é congelado na criação; aqui, não." data-en="PostgreSQL and MySQL accept direct writes on simple views (one table, no aggregation); `WITH CHECK OPTION` stops you writing a row through it that it wouldn&#39;t show. PostgreSQL has `CREATE MATERIALIZED VIEW`, which stores the result and only changes on `REFRESH`. SQLite doesn&#39;t: here a stored summary is a table with triggers. There the view&#39;s `*` is frozen at creation; here it isn&#39;t.">PostgreSQL e MySQL aceitam escrita direta em views simples (uma tabela, sem agregação); <code>WITH CHECK OPTION</code> impede gravar por ela uma linha que ela mesma não mostraria. O PostgreSQL tem <code>CREATE MATERIALIZED VIEW</code>, que guarda o resultado e só muda com <code>REFRESH</code>. O SQLite não tem: aqui, resumo guardado é tabela com gatilhos. Lá o <code>*</code> da view é congelado na criação; aqui, não.</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="View é um contrato: quem lê depende dos nomes e do significado das colunas, e a tabela por baixo fica livre para mudar. Evite view sobre view sobre view; na quarta camada ninguém sabe por que está lenta. O desenho do painel em si é assunto da Owl.bi; aqui a preocupação é que todo painel leia o mesmo número." data-en="A view is a contract: readers depend on the names and meaning of the columns, and the table underneath stays free to change. Avoid a view on a view on a view; by the fourth layer nobody knows why it&#39;s slow. Designing the dashboard itself is Owl.bi&#39;s subject; here the concern is that every dashboard reads the same number.">View é um contrato: quem lê depende dos nomes e do significado das colunas, e a tabela por baixo fica livre para mudar. Evite view sobre view sobre view; na quarta camada ninguém sabe por que está lenta. O desenho do painel em si é assunto da Owl.bi; aqui a preocupação é que todo painel leia o mesmo número.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="Crie a view `ramais_recepcao` com `nome`, `galeria` (o **nome** dela) e `ramal`, só de quem ainda trabalha na mina. Eli não tem galeria fixa e tem de aparecer. Nada além dessas três colunas pode ser visto, nem hoje nem quando a tabela crescer." data-en="Create the view `ramais_recepcao` with `nome`, `galeria` (its **name**) and `ramal`, only for those still working in the mine. Eli has no fixed gallery and must show up. Nothing beyond those three columns may be seen, today or when the table grows.">Crie a view <code>ramais_recepcao</code> com <code>nome</code>, <code>galeria</code> (o <strong>nome</strong> dela) e <code>ramal</code>, só de quem ainda trabalha na mina. Eli não tem galeria fixa e tem de aparecer. Nada além dessas três colunas pode ser visto, nem hoje nem quando a tabela crescer.</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="Crie a view `resumo_galerias` com `galeria`, `kg` (soma das cargas) e `gasto` (soma dos gastos). As quatro galerias aparecem, com 0 onde não houve nada." data-en="Create the view `resumo_galerias` with `galeria`, `kg` (sum of the loads) and `gasto` (sum of the spending). All four galleries appear, with 0 where there was nothing.">Crie a view <code>resumo_galerias</code> com <code>galeria</code>, <code>kg</code> (soma das cargas) e <code>gasto</code> (soma dos gastos). As quatro galerias aparecem, com 0 onde não houve nada.</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="O painel lê `resumo_galerias` e passou a levar 6 segundos. Um colega propõe: “cria outra view em cima desta, só com a galeria Norte, que aí fica leve”. O que muda?" data-en="The dashboard reads `resumo_galerias` and now takes 6 seconds. A colleague proposes: “create another view on top of it, with just the Norte gallery, so it&#39;s light”. What changes?">O painel lê <code>resumo_galerias</code> e passou a levar 6 segundos. Um colega propõe: “cria outra view em cima desta, só com a galeria Norte, que aí fica leve”. O que muda?</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="Agora a recepção pode **corrigir o ramal** pela janela: `UPDATE ramais_recepcao SET ramal = &#39;15&#39; WHERE nome = &#39;Aru&#39;` deve mudar a tabela. Quem tentar mudar o `nome` por ali tem de receber um erro." data-en="Now the front desk may **fix the extension** through the window: `UPDATE ramais_recepcao SET ramal = &#39;15&#39; WHERE nome = &#39;Aru&#39;` must change the table. Anyone trying to change the `nome` that way must get an error.">Agora a recepção pode <strong>corrigir o ramal</strong> pela janela: <code>UPDATE ramais_recepcao SET ramal = &#39;15&#39; WHERE nome = &#39;Aru&#39;</code> deve mudar a tabela. Quem tentar mudar o <code>nome</code> por ali tem de receber um erro.</span></li>
+        <li><b data-pt="Exercício 5" data-en="Exercise 5">Exercício 5</b> <span data-rico data-pt="Sem ajuda agora. Medimos, e o resumo precisa ficar guardado. Crie a tabela `totais` com `galeria_id`, `cargas` (quantas) e `kg`, já preenchida com o que existe, e faça-a acompanhar `cargas` em **qualquer** mudança: entrada, saída, correção de peso e carga que troca de galeria. Uma galeria sem carga pode ficar fora ou com 0." data-en="No help now. We measured, and the summary needs to be stored. Create the table `totais` with `galeria_id`, `cargas` (how many) and `kg`, already filled with what exists, and make it follow `cargas` through **any** change: arrival, removal, weight correction and a load that changes gallery. A gallery with no loads may be left out or show 0.">Sem ajuda agora. Medimos, e o resumo precisa ficar guardado. Crie a tabela <code>totais</code> com <code>galeria_id</code>, <code>cargas</code> (quantas) e <code>kg</code>, já preenchida com o que existe, e faça-a acompanhar <code>cargas</code> em <strong>qualquer</strong> mudança: entrada, saída, correção de peso e carga que troca de galeria. Uma galeria sem carga pode ficar fora ou com 0.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>mineiros</code>: <span data-rico data-pt="cadastro completo, com salário e alergia; `saiu_em` nulo é quem está" data-en="the full register, with salary and allergy; a null `saiu_em` means still here">cadastro completo, com salário e alergia; <code>saiu_em</code> nulo é quem está</span></li>
+        <li><code>galerias</code>: <span data-rico data-pt="quatro galerias" data-en="four galleries">quatro galerias</span></li>
+        <li><code>cargas</code>: <span data-rico data-pt="quilos que saíram" data-en="kilos that came out">quilos que saíram</span></li>
+        <li><code>gastos</code>: <span data-rico data-pt="o que cada galeria gastou" data-en="what each gallery spent">o que cada galeria gastou</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/janela-de-vidro">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../migracao-segura-banco-de-dados-sql/">← <span data-pt="Migração segura de banco: expandir, copiar, retirar" data-en="Safe database migrations: expand, copy, contract">Migração segura de banco: expandir, copiar, retirar</span></a>
+    <a href="../injecao-de-sql-parametros/"><span data-pt="Injeção de SQL: como acontece e como se evita" data-en="SQL injection: how it happens and how to prevent it">Injeção de SQL: como acontece e como se evita</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>

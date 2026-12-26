@@ -18,7 +18,32 @@ const estado = (extra = {}) => JSON.stringify({ v: 1, ajustes: { idioma: 'pt', .
 // Só a primeira missão concluída: as outras ficam trancadas no mapa.
 const meio = () => JSON.stringify({ v: 1, ajustes: { idioma: 'pt' }, missoes: { [ids[0]]: feito[ids[0]] }, licoes: {}, dias: [hoje], meta: { porSemana: 0 }, revisao: {}, revisoes: [], antesVisto: true });
 
-const telas = [
+// TELAS=mina: só as telas do nível avançado (a Mina Funda), num trabalho separado do CI.
+const PRONTA = m => import(path.join(raiz, `conteudo/avancado/${m}.js`)).then(x => x.default);
+const rodarSql = (m, i) => async p => { const e = (await PRONTA(m)).etapas[i]; await p.fill('.editor', e.solucao || e.gabarito); await p.click('.barra-acao .btn.primario'); await p.waitForSelector('.retorno-ok'); };
+const passoNa = (m, passo, extra) => { const s = JSON.parse(estado(extra)); s.avancado = { [m]: { etapas: {}, aula: true, concluida: false, passo } }; return JSON.stringify(s); };
+const telasMina = [
+  { nome: 'início, com a linha da mina', url: '/', espera: '.linha-mina', st: estado() },
+  { nome: 'mapa, com a boca do poço', url: '/#/mapa', espera: '.mapa-mina', st: meio() },
+  { nome: 'poço fechado', url: '/#/mina', espera: '.galeria.fechada' },
+  { nome: 'poço aberto', url: '/#/mina', espera: '.galeria.aberta', st: estado() },
+  { nome: 'poço com alto contraste', url: '/#/mina', espera: '.galeria.aberta', st: estado({ contraste: true }) },
+  { nome: 'poço com texto maior', url: '/#/mina', espera: '.galeria.aberta', st: estado({ textoMaior: true }) },
+  { nome: 'lição', url: '/#/mina/papel-na-fresta', espera: '.mina-aula', st: estado(), antes: async p => { await p.click('text=Executar o exemplo'); await p.waitForSelector('.exemplo-saida table'); } },
+  { nome: 'lição com alto contraste', url: '/#/mina/um-trilho-so', espera: '.mina-aula', st: estado({ contraste: true }) },
+  { nome: 'exercício de consulta', url: '/#/mina/quadro-movel', espera: '.mina-tabelas .camara-tab', st: passoNa('quadro-movel', 1) },
+  { nome: 'consulta resolvida', url: '/#/mina/quadro-movel', espera: '.mina-tabelas .camara-tab', st: passoNa('quadro-movel', 1), antes: rodarSql('quadro-movel', 0) },
+  { nome: 'consulta errada, com dicas', url: '/#/mina/amonite', espera: '.mina-tabelas .camara-tab', st: passoNa('amonite', 1), antes: async p => { await p.fill('.editor', 'SELECT nome FROM salas'); await p.click('.barra-acao .btn.primario'); await p.waitForSelector('.retorno-nao, .retorno-quase'); for (let i = 0; i < 3; i++) await p.click('.pistas > .btn'); } },
+  { nome: 'escolha', url: '/#/mina/quadro-movel', espera: '.opcao', st: passoNa('quadro-movel', 3), antes: async p => { const e = (await PRONTA('quadro-movel')).etapas[2]; await p.click(`.opcao[data-op="${e.opcoes.findIndex(o => !o.ok)}"]`); await p.click(`.opcao[data-op="${e.opcoes.findIndex(o => o.ok)}"]`); await p.waitForSelector('.retorno-ok'); } },
+  { nome: 'plano da consulta', url: '/#/mina/desvio-direto', espera: '.mina-tabelas .camara-tab', st: passoNa('desvio-direto', 1), antes: rodarSql('desvio-direto', 0) },
+  { nome: 'duas sessões', url: '/#/mina/um-trilho-so', espera: '.mina-tabelas .camara-tab', st: passoNa('um-trilho-so', 2), antes: rodarSql('um-trilho-so', 1) },
+  { nome: 'duas sessões, alto contraste', url: '/#/mina/um-trilho-so', espera: '.mina-tabelas .camara-tab', st: passoNa('um-trilho-so', 2, { contraste: true }), antes: rodarSql('um-trilho-so', 1) },
+  { nome: 'texto digitado', url: '/#/mina/papel-na-fresta', espera: '.mina-tabelas .camara-tab', st: passoNa('papel-na-fresta', 1), antes: rodarSql('papel-na-fresta', 0) },
+  { nome: 'provas do roteiro', url: '/#/mina/pecas-no-molde', espera: '.mina-tabelas .camara-tab', st: passoNa('pecas-no-molde', 3), antes: rodarSql('pecas-no-molde', 2) },
+  { nome: 'fim da missão', url: '/#/mina/ganchos-vazios', espera: '.mina-tabelas .camara-tab', st: passoNa('ganchos-vazios', 4), antes: async p => { await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('mole-sql:v1')); s.avancado['ganchos-vazios'].etapas = { 0: { em: 1 }, 1: { em: 1 }, 2: { em: 1 } }; localStorage.setItem('mole-sql:v1', JSON.stringify(s)); }); await p.reload(); await p.waitForSelector('.mina-tabelas .camara-tab'); await rodarSql('ganchos-vazios', 3)(p); await p.click('text=Concluir a missão'); await p.waitForSelector('.mina-fim'); } },
+  { nome: 'aula avançada', url: '/aulas/injecao-de-sql-parametros/', espera: 'h1' },
+];
+const telas = process.env.TELAS === 'mina' ? telasMina : [
   { nome: 'ementa', url: '/ementa/', espera: '#ementa' },
   { nome: 'aula', url: `/aulas/${slug}/`, espera: 'h1' },
   { nome: 'toca, primeira visita', url: '/', espera: '.inicio-cartao .balao-mole' },
@@ -40,9 +65,10 @@ const telas = [
   for (const [modo, opts] of MODOS) for (const tela of telas) {
     const ctx = await b.newContext({ ...opts, locale: 'pt-BR', reducedMotion: 'reduce', bypassCSP: true });
     const p = await ctx.newPage();
-    if (tela.st) await p.addInitScript(s => localStorage.setItem('mole-sql:v1', s), tela.st);
+    if (tela.st) await p.addInitScript(s => { if (!localStorage.getItem('mole-sql:v1')) localStorage.setItem('mole-sql:v1', s); }, tela.st);
     await p.goto(BASE + tela.url);
     await p.waitForSelector(tela.espera);
+    if (tela.antes) await tela.antes(p);
     await p.waitForTimeout(700);
     await p.addScriptTag({ content: AXE });
     // O topo e a barra presos na tela passam por cima do conteúdo enquanto a página rola: para medir alvo e contraste, ficam no lugar deles.
@@ -66,7 +92,8 @@ const telas = [
         e.focus();
         if (document.activeElement !== e) continue;
         const q = e.getBoundingClientRect(), m = q.top + q.height / 2, x = q.left + q.width / 2;
-        if (presas.some(b => { const k = b.getBoundingClientRect(); return !b.contains(e) && !e.contains(b) && m > k.top && m < k.bottom && x > k.left && x < k.right; })) out.push((e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 30));
+        const z = document.elementFromPoint(x, m); // o que está mesmo por cima naquele ponto
+        if (presas.some(b => { const k = b.getBoundingClientRect(); return !b.contains(e) && !e.contains(b) && m > k.top && m < k.bottom && x > k.left && x < k.right && (!z || b.contains(z)); })) out.push((e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 30));
       }
       return out;
     });

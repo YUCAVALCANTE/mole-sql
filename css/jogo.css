@@ -221,7 +221,7 @@ html.alto-contraste .painel-camaras { background: #000; border-color: #fff; }
 .colunas .tipo { color: var(--suave); font: .72rem var(--mono); }
 .chave { font: 700 .7rem var(--mono); border-radius: 6px; padding: 1px 6px; }
 .chave.pk { background: var(--ambar); color: var(--tinta); }
-.chave.fk { background: var(--musgo); color: var(--papel); }
+.chave.fk { background: #4f6249; color: var(--papel); }
 .chave.nn { border: 1px solid var(--suave); color: var(--suave); }
 
 /* resultado */
@@ -255,7 +255,13 @@ html.sem-movimento *, html.sem-movimento *::before, html.sem-movimento *::after 
   .passos { margin-left: 0; }
 }
 @media (max-width: 700px) {
-  .menu { display: none; }
+  /* o menu desce para uma segunda linha, e é ela que fica presa no alto quando a página rola */
+  .topo { top: -58px; }
+  .topo-linha { flex-wrap: wrap; }
+  .topo-linha > :not(.menu) { margin-top: 10px; }
+  .menu { order: 9; flex: 1 0 100%; justify-content: space-between; margin: 0; padding-bottom: 4px; }
+  .menu a { flex: 1; text-align: center; padding: 8px 4px; }
+  .menu a[aria-current] { background: var(--linha); color: var(--texto); }
   .controles { margin-left: auto; }
   .voltar-cf .vt { display: none; }
   .topo-linha { gap: 8px; }
@@ -571,7 +577,7 @@ html.alto-contraste .ficha { background: #fff; color: #000; }
 
 /* ---------- tela focada ---------- */
 body.modo-foco #topo { display: none; }
-.foco-cab { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 10px 24px; background: rgba(33,26,20,.96); border-bottom: 1px solid var(--linha); }
+.foco-cab { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 10px 24px; background: #211a14; border-bottom: 1px solid var(--linha); }
 html.alto-contraste .foco-cab { background: #000; }
 .foco-sair { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linha); text-decoration: none; font-weight: 800; color: var(--suave); }
 .foco-sair:hover { color: var(--texto); border-color: var(--ambar); }

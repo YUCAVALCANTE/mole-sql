@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/amonite.js. Não edite à mão. -->
+<title>CTE recursiva em SQL: árvores, caminhos e ciclos · Mole.sql</title>
+<meta name="description" content="Escreva WITH RECURSIVE para descer uma hierarquia, montar o caminho, somar pela subárvore e parar quando o mapa tem ciclo.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/cte-recursiva-hierarquia-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="CTE recursiva em SQL: árvores, caminhos e ciclos · Mole.sql">
+<meta property="og:description" content="Escreva WITH RECURSIVE para descer uma hierarquia, montar o caminho, somar pela subárvore e parar quando o mapa tem ciclo.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/cte-recursiva-hierarquia-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "CTE recursiva em SQL: árvores, caminhos e ciclos",
+  "description": "Escreva WITH RECURSIVE para descer uma hierarquia, montar o caminho, somar pela subárvore e parar quando o mapa tem ciclo.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/cte-recursiva-hierarquia-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "CTE recursiva em SQL: árvores, caminhos e ciclos",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="CTE recursiva em SQL: árvores, caminhos e ciclos" data-en="Recursive CTEs in SQL: trees, paths and cycles">CTE recursiva em SQL: árvores, caminhos e ciclos</h1>
+  <p class="lead" data-pt="Escreva WITH RECURSIVE para descer uma hierarquia, montar o caminho, somar pela subárvore e parar quando o mapa tem ciclo." data-en="Write WITH RECURSIVE to walk down a hierarchy, build the path, add up a subtree and stop when the map has a cycle.">Escreva WITH RECURSIVE para descer uma hierarquia, montar o caminho, somar pela subárvore e parar quando o mapa tem ciclo.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/amonite">▶ <span data-pt="Abrir a galeria “A amonite”" data-en="Open the gallery “The ammonite”">Abrir a galeria “A amonite”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “A consulta funda”; por aqui você entra direto." data-en="Advanced level, free, no account. In the mine, this gallery opens with the “The deep query” chamber; from here you go straight in.">Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “A consulta funda”; por aqui você entra direto.</span></p>
+  <p data-rico data-pt="A amonite cresce câmara por câmara, e cada uma nasce encostada na anterior. As salas da mina também: cada sala guarda só o número da sala logo **acima**. Para saber por onde se chega ao Ninho é preciso subir de sala em sala, e ninguém sabe de antemão quantas são. Uma autojunção sobe um degrau. Para subir quantos houver, a consulta tem de chamar a si mesma." data-en="The ammonite grows chamber by chamber, each one starting from the one before. The rooms of the mine do too: each room stores only the number of the room just **above** it. To find out how to reach Ninho you climb from room to room, and nobody knows in advance how many there are. A self-join climbs one step. To climb as many as there are, the query has to call itself.">A amonite cresce câmara por câmara, e cada uma nasce encostada na anterior. As salas da mina também: cada sala guarda só o número da sala logo <strong>acima</strong>. Para saber por onde se chega ao Ninho é preciso subir de sala em sala, e ninguém sabe de antemão quantas são. Uma autojunção sobe um degrau. Para subir quantos houver, a consulta tem de chamar a si mesma.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="Âncora, passo e parada" data-en="Anchor, step and stop">Âncora, passo e parada</span></h2>
+    <p data-rico data-pt="Uma CTE recursiva tem duas partes ligadas por `UNION ALL`. A **âncora** roda uma vez e produz as primeiras linhas. O **passo** lê as linhas produzidas na rodada anterior, junta com a tabela e produz as próximas. Quando uma rodada não produz nada, acabou." data-en="A recursive CTE has two parts joined by `UNION ALL`. The **anchor** runs once and produces the first rows. The **step** reads the rows produced in the previous round, joins them to the table and produces the next ones. When a round produces nothing, it&#39;s over.">Uma CTE recursiva tem duas partes ligadas por <code>UNION ALL</code>. A <strong>âncora</strong> roda uma vez e produz as primeiras linhas. O <strong>passo</strong> lê as linhas produzidas na rodada anterior, junta com a tabela e produz as próximas. Quando uma rodada não produz nada, acabou.</p>
+    <p data-rico data-pt="O passo enxerga só a rodada anterior, e não tudo o que já saiu. Por isso qualquer informação de que você vá precisar lá embaixo (a profundidade, o caminho, a soma dos metros) tem de ser **carregada numa coluna**, de linha em linha." data-en="The step sees only the previous round, not everything produced so far. So any information you&#39;ll need further down (depth, path, metres added up) has to be **carried in a column**, from row to row.">O passo enxerga só a rodada anterior, e não tudo o que já saiu. Por isso qualquer informação de que você vá precisar lá embaixo (a profundidade, o caminho, a soma dos metros) tem de ser <strong>carregada numa coluna</strong>, de linha em linha.</p>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="Quando o mapa dá a volta" data-en="When the map loops back">Quando o mapa dá a volta</span></h2>
+    <p data-rico data-pt="Numa árvore, cada sala tem uma só acima, e a recursão sempre termina. Num mapa de túneis pode haver círculo: Forja, Oficina, Lago, Gruta e Forja de novo. A parte recursiva nunca fica sem linhas novas, e a consulta não termina." data-en="In a tree each room has a single one above it, and the recursion always ends. A map of tunnels can have loops: Forja, Oficina, Lago, Gruta and Forja again. The recursive part never runs out of new rows, and the query never ends.">Numa árvore, cada sala tem uma só acima, e a recursão sempre termina. Num mapa de túneis pode haver círculo: Forja, Oficina, Lago, Gruta e Forja de novo. A parte recursiva nunca fica sem linhas novas, e a consulta não termina.</p>
+    <p data-rico data-pt="Duas proteções resolvem casos diferentes. `UNION` no lugar de `UNION ALL` descarta linha **idêntica** a uma que já saiu: basta quando você só quer saber quais salas se alcança. Se a linha carrega profundidade ou caminho, ela muda a cada volta e nunca se repete; aí é preciso guardar o caminho e recusar a sala que já está nele." data-en="Two protections solve different cases. `UNION` instead of `UNION ALL` drops rows **identical** to one already produced: enough when you only want to know which rooms are reachable. If the row carries depth or path, it changes on every lap and never repeats; then you have to keep the path and refuse a room that&#39;s already in it.">Duas proteções resolvem casos diferentes. <code>UNION</code> no lugar de <code>UNION ALL</code> descarta linha <strong>idêntica</strong> a uma que já saiu: basta quando você só quer saber quais salas se alcança. Se a linha carrega profundidade ou caminho, ela muda a cada volta e nunca se repete; aí é preciso guardar o caminho e recusar a sala que já está nele.</p>
+    <pre tabindex="0"><code>WHERE instr(c.caminho, &#39;/&#39; || t.para || &#39;/&#39;) = 0</code></pre>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code data-pt="WITH RECURSIVE sobe(id, nome, acima, passo) AS (
+  -- âncora
+  SELECT id, nome, acima, 0 FROM salas WHERE nome = &#39;Ninho&#39;
+  UNION ALL
+  -- passo
+  SELECT s.id, s.nome, s.acima, sobe.passo + 1
+  FROM sobe JOIN salas s ON s.id = sobe.acima
+)
+SELECT passo, nome FROM sobe ORDER BY passo;" data-en="WITH RECURSIVE sobe(id, nome, acima, passo) AS (
+  -- anchor
+  SELECT id, nome, acima, 0 FROM salas WHERE nome = &#39;Ninho&#39;
+  UNION ALL
+  -- step
+  SELECT s.id, s.nome, s.acima, sobe.passo + 1
+  FROM sobe JOIN salas s ON s.id = sobe.acima
+)
+SELECT passo, nome FROM sobe ORDER BY passo;">WITH RECURSIVE sobe(id, nome, acima, passo) AS (
+  -- âncora
+  SELECT id, nome, acima, 0 FROM salas WHERE nome = &#39;Ninho&#39;
+  UNION ALL
+  -- passo
+  SELECT s.id, s.nome, s.acima, sobe.passo + 1
+  FROM sobe JOIN salas s ON s.id = sobe.acima
+)
+SELECT passo, nome FROM sobe ORDER BY passo;</code></pre>
+    <p data-rico data-pt="A âncora é o Ninho. Cada rodada procura a sala cujo `id` é o `acima` da última encontrada. Na Boca o `acima` é `NULL`, a junção não acha ninguém e a recursão para sozinha." data-en="The anchor is Ninho. Each round looks for the room whose `id` is the `acima` of the last one found. At Boca `acima` is `NULL`, the join finds nobody and the recursion stops by itself.">A âncora é o Ninho. Cada rodada procura a sala cujo <code>id</code> é o <code>acima</code> da última encontrada. Na Boca o <code>acima</code> é <code>NULL</code>, a junção não acha ninguém e a recursão para sozinha.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="PostgreSQL, MySQL 8 e SQLite escrevem `WITH RECURSIVE`; SQL Server e Oracle usam só `WITH`. O PostgreSQL (desde a versão 14) tem as cláusulas `SEARCH` e `CYCLE`, que controlam a ordem e o ciclo por você. O MySQL interrompe em 1000 rodadas por padrão e o SQL Server em 100. O SQLite não tem limite: aqui no jogo quem interrompe é o relógio de 4 segundos." data-en="PostgreSQL, MySQL 8 and SQLite write `WITH RECURSIVE`; SQL Server and Oracle use plain `WITH`. PostgreSQL (since version 14) has the `SEARCH` and `CYCLE` clauses, which handle ordering and cycles for you. MySQL stops at 1000 rounds by default and SQL Server at 100. SQLite has no limit: in this game it&#39;s the 4-second clock that stops it.">PostgreSQL, MySQL 8 e SQLite escrevem <code>WITH RECURSIVE</code>; SQL Server e Oracle usam só <code>WITH</code>. O PostgreSQL (desde a versão 14) tem as cláusulas <code>SEARCH</code> e <code>CYCLE</code>, que controlam a ordem e o ciclo por você. O MySQL interrompe em 1000 rodadas por padrão e o SQL Server em 100. O SQLite não tem limite: aqui no jogo quem interrompe é o relógio de 4 segundos.</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="É assim que se lê organograma, categoria dentro de categoria, comentário com resposta e lista de peças. Se a leitura é constante e a árvore quase não muda, muita equipe grava o caminho pronto numa coluna. Fica rápido de ler, e cada mudança de galho passa a custar a reescrita de todos os descendentes." data-en="This is how you read org charts, categories within categories, threaded comments and parts lists. If reads are constant and the tree barely changes, many teams store the ready-made path in a column. It becomes fast to read, and every branch that moves then costs rewriting all its descendants.">É assim que se lê organograma, categoria dentro de categoria, comentário com resposta e lista de peças. Se a leitura é constante e a árvore quase não muda, muita equipe grava o caminho pronto numa coluna. Fica rápido de ler, e cada mudança de galho passa a custar a reescrita de todos os descendentes.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="Desça a árvore a partir da sala que não tem ninguém acima. Mostre `nome`, a `profundidade` (Boca é 0) e a distância em metros da Boca até a sala, somando os trechos do caminho." data-en="Walk down the tree from the room with nothing above it. Show `nome`, the `profundidade` (Boca is 0) and the distance in metres from Boca to the room, adding up the stretches along the way.">Desça a árvore a partir da sala que não tem ninguém acima. Mostre <code>nome</code>, a <code>profundidade</code> (Boca é 0) e a distância em metros da Boca até a sala, somando os trechos do caminho.</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="Monte a placa de cada sala com o caminho completo, separado por ` &gt; `, como em `Boca &gt; Forja &gt; Oficina`. Mostre só a coluna do caminho, **em ordem de árvore**: cada sala logo depois da que está acima dela, e irmãs em ordem alfabética." data-en="Build each room&#39;s sign with its full path, separated by ` &gt; `, as in `Boca &gt; Forja &gt; Oficina`. Show only the path column, **in tree order**: each room right after the one above it, with siblings in alphabetical order.">Monte a placa de cada sala com o caminho completo, separado por <code> &gt; </code>, como em <code>Boca &gt; Forja &gt; Oficina</code>. Mostre só a coluna do caminho, <strong>em ordem de árvore</strong>: cada sala logo depois da que está acima dela, e irmãs em ordem alfabética.</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="Quantas salas dependem de cada uma? Mostre `nome` e o número de salas que ficam **abaixo** dela, em qualquer profundidade, sem contar a própria. Sala sem nada abaixo aparece com 0." data-en="How many rooms depend on each one? Show `nome` and the number of rooms **below** it, at any depth, not counting itself. A room with nothing below shows 0.">Quantas salas dependem de cada uma? Mostre <code>nome</code> e o número de salas que ficam <strong>abaixo</strong> dela, em qualquer profundidade, sem contar a própria. Sala sem nada abaixo aparece com 0.</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="Na tabela `tuneis` há um círculo: Forja, Oficina, Lago, Gruta, Forja. A consulta carrega `(sala, metros_percorridos)` e usa `UNION` para não repetir. Ela termina?" data-en="The `tuneis` table has a loop: Forja, Oficina, Lago, Gruta, Forja. The query carries `(sala, metros_percorridos)` and uses `UNION` to avoid repeats. Does it end?">Na tabela <code>tuneis</code> há um círculo: Forja, Oficina, Lago, Gruta, Forja. A consulta carrega <code>(sala, metros_percorridos)</code> e usa <code>UNION</code> para não repetir. Ela termina?</span></li>
+        <li><b data-pt="Exercício 5" data-en="Exercise 5">Exercício 5</b> <span data-rico data-pt="Pelos `tuneis` (mão única, com círculos), qual é o menor percurso da Boca até cada sala alcançável? Mostre `sala` e o total de `metros` do percurso mais curto. A Boca entra com 0." data-en="Through `tuneis` (one-way, with loops), what is the shortest route from Boca to each reachable room? Show `sala` and the total `metros` of the shortest route. Boca appears with 0.">Pelos <code>tuneis</code> (mão única, com círculos), qual é o menor percurso da Boca até cada sala alcançável? Mostre <code>sala</code> e o total de <code>metros</code> do percurso mais curto. A Boca entra com 0.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>salas</code>: <span data-rico data-pt="cada sala e a que fica logo acima dela" data-en="each room and the one just above it">cada sala e a que fica logo acima dela</span></li>
+        <li><code>tuneis</code>: <span data-rico data-pt="o mapa novo: túneis de mão única, com círculos" data-en="the new map: one-way tunnels, with loops">o mapa novo: túneis de mão única, com círculos</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/amonite">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../lag-soma-acumulada-media-movel-sql/">← <span data-pt="LAG, soma acumulada e média móvel em SQL" data-en="LAG, running totals and moving averages in SQL">LAG, soma acumulada e média móvel em SQL</span></a>
+    <a href="../not-in-null-not-exists-anti-join/"><span data-pt="NOT IN com NULL, NOT EXISTS e anti-join em SQL" data-en="NOT IN with NULL, NOT EXISTS and anti-joins in SQL">NOT IN com NULL, NOT EXISTS e anti-join em SQL</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>

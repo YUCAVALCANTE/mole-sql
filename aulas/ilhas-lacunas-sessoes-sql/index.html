@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gerado por ferramentas/gerar-paginas.mjs a partir de conteudo/avancado/lanternas-acesas.js. Não edite à mão. -->
+<title>Ilhas, lacunas e sessões em SQL (gaps and islands) · Mole.sql</title>
+<meta name="description" content="Ache sequências de dias seguidos, buracos entre elas e sessões de uso com janela, soma acumulada e a diferença de numerações.">
+<meta name="theme-color" content="#2a2119">
+<link rel="canonical" href="https://yucavalcante.com/mole-sql/aulas/ilhas-lacunas-sessoes-sql/">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Ilhas, lacunas e sessões em SQL (gaps and islands) · Mole.sql">
+<meta property="og:description" content="Ache sequências de dias seguidos, buracos entre elas e sessões de uso com janela, soma acumulada e a diferença de numerações.">
+<meta property="og:url" content="https://yucavalcante.com/mole-sql/aulas/ilhas-lacunas-sessoes-sql/">
+<meta property="og:image" content="https://yucavalcante.com/mole-sql/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/aula.css?v=2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Ilhas, lacunas e sessões em SQL (gaps and islands)",
+  "description": "Ache sequências de dias seguidos, buracos entre elas e sessões de uso com janela, soma acumulada e a diferença de numerações.",
+  "url": "https://yucavalcante.com/mole-sql/aulas/ilhas-lacunas-sessoes-sql/",
+  "inLanguage": [
+    "pt-BR",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "educationalLevel": "Avançado",
+  "learningResourceType": "Exercício interativo",
+  "teaches": "Ilhas, lacunas e sessões em SQL (gaps and islands)",
+  "image": "https://yucavalcante.com/mole-sql/img/og.png",
+  "isPartOf": {
+    "@type": "Course",
+    "name": "Curso de SQL grátis e jogando · Mole.sql",
+    "url": "https://yucavalcante.com/mole-sql/",
+    "provider": {
+      "@type": "Organization",
+      "name": "Code Fauna",
+      "url": "https://yucavalcante.com/code-fauna/"
+    }
+  }
+}
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="envelope topo-linha">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><img src="../../img/favicon.svg" alt="" width="34" height="34"><span>Mole<b>.sql</b></span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="conteudo" class="envelope aula">
+  <nav class="trilha" aria-label="Trilha"><a href="../../">Mole.sql</a> › <a href="../../#/mina"><span data-pt="Mina Funda" data-en="The Deep Mine">Mina Funda</span></a>: <span data-pt="nível avançado" data-en="advanced level">nível avançado</span></nav>
+  <h1 data-pt="Ilhas, lacunas e sessões em SQL (gaps and islands)" data-en="Gaps, islands and sessions in SQL">Ilhas, lacunas e sessões em SQL (gaps and islands)</h1>
+  <p class="lead" data-pt="Ache sequências de dias seguidos, buracos entre elas e sessões de uso com janela, soma acumulada e a diferença de numerações." data-en="Find runs of consecutive days, the gaps between them and usage sessions with windows, running sums and the difference of row numbers.">Ache sequências de dias seguidos, buracos entre elas e sessões de uso com janela, soma acumulada e a diferença de numerações.</p>
+  <p class="cta"><a class="botao" href="../../#/mina/lanternas-acesas">▶ <span data-pt="Abrir a galeria “As lanternas acesas”" data-en="Open the gallery “The lit lanterns”">Abrir a galeria “As lanternas acesas”</span></a></p>
+  <p class="nota"><span data-pt="Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “A consulta funda”; por aqui você entra direto." data-en="Advanced level, free, no account. In the mine, this gallery opens with the “The deep query” chamber; from here you go straight in.">Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “A consulta funda”; por aqui você entra direto.</span></p>
+  <p data-rico data-pt="Ao longo do corredor há lanternas acesas, um trecho escuro, mais acesas, outro escuro. A tabela guarda uma linha para cada dia em que a lanterna esteve acesa, e a pergunta é outra: **de quando até quando** ela ficou sem apagar? Nenhuma linha sabe a resposta sozinha. É preciso descobrir onde cada sequência começa." data-en="Along the corridor there are lit lanterns, a dark stretch, more lit ones, another dark stretch. The table keeps one row for each day a lantern was lit, and the question is different: **from when to when** did it stay lit without going out? No single row knows the answer. You have to find where each run begins.">Ao longo do corredor há lanternas acesas, um trecho escuro, mais acesas, outro escuro. A tabela guarda uma linha para cada dia em que a lanterna esteve acesa, e a pergunta é outra: <strong>de quando até quando</strong> ela ficou sem apagar? Nenhuma linha sabe a resposta sozinha. É preciso descobrir onde cada sequência começa.</p>
+  <section aria-labelledby="t-s1">
+    <h2 id="t-s1"><span data-pt="A diferença que não muda" data-en="The difference that doesn&#39;t change">A diferença que não muda</span></h2>
+    <p data-rico data-pt="Numere os dias de uma lanterna: 1, 2, 3… Em dias seguidos, a data anda de um em um e o número também, então **data menos número** dá sempre o mesmo valor. Quando há um buraco, a data salta e o número não. A diferença muda, e começa outra ilha. Agrupe por ela." data-en="Number a lantern&#39;s days: 1, 2, 3… On consecutive days the date moves one by one and so does the number, so **date minus number** always gives the same value. When there&#39;s a gap the date jumps and the number doesn&#39;t. The difference changes, and another island begins. Group by it.">Numere os dias de uma lanterna: 1, 2, 3… Em dias seguidos, a data anda de um em um e o número também, então <strong>data menos número</strong> dá sempre o mesmo valor. Quando há um buraco, a data salta e o número não. A diferença muda, e começa outra ilha. Agrupe por ela.</p>
+    <p data-rico data-pt="A numeração precisa de um dia por linha. Se a mesma data aparece duas vezes (manhã e noite), o número anda e a data não, e a ilha quebra no meio. Tire as repetições antes de numerar." data-en="The numbering needs one day per row. If the same date shows up twice (morning and night), the number moves and the date doesn&#39;t, and the island breaks in the middle. Remove repeats before numbering.">A numeração precisa de um dia por linha. Se a mesma data aparece duas vezes (manhã e noite), o número anda e a data não, e a ilha quebra no meio. Tire as repetições antes de numerar.</p>
+    <pre tabindex="0"><code data-pt="dia          n   dia − n
+2026-02-26   1   2026-02-25
+2026-02-27   2   2026-02-25
+2026-02-28   3   2026-02-25
+2026-03-01   4   2026-02-25
+2026-03-04   5   2026-02-27  ← outra ilha" data-en="day          n   day − n
+2026-02-26   1   2026-02-25
+2026-02-27   2   2026-02-25
+2026-02-28   3   2026-02-25
+2026-03-01   4   2026-02-25
+2026-03-04   5   2026-02-27  ← another island">dia          n   dia − n
+2026-02-26   1   2026-02-25
+2026-02-27   2   2026-02-25
+2026-02-28   3   2026-02-25
+2026-03-01   4   2026-02-25
+2026-03-04   5   2026-02-27  ← outra ilha</code></pre>
+  </section>
+  <section aria-labelledby="t-s2">
+    <h2 id="t-s2"><span data-pt="Marcar o começo e somar" data-en="Mark the start and add up">Marcar o começo e somar</span></h2>
+    <p data-rico data-pt="Há um segundo método, mais geral. Compare cada linha com a anterior usando `LAG` e marque 1 quando começa um grupo novo, 0 quando continua. A **soma acumulada** dessas marcas é o número do grupo: ela só sobe quando aparece um começo." data-en="There&#39;s a second, more general method. Compare each row with the previous one using `LAG` and mark 1 when a new group starts, 0 when it continues. The **running sum** of those marks is the group number: it only rises when a start appears.">Há um segundo método, mais geral. Compare cada linha com a anterior usando <code>LAG</code> e marque 1 quando começa um grupo novo, 0 quando continua. A <strong>soma acumulada</strong> dessas marcas é o número do grupo: ela só sobe quando aparece um começo.</p>
+    <p data-rico data-pt="Esse método serve quando “seguido” não quer dizer “dia +1”. Sessão de uso é o exemplo clássico: duas passagens são da mesma visita se há no máximo 30 minutos entre elas." data-en="That method works when “consecutive” doesn&#39;t mean “day + 1”. A usage session is the classic example: two passes belong to the same visit if there are at most 30 minutes between them.">Esse método serve quando “seguido” não quer dizer “dia +1”. Sessão de uso é o exemplo clássico: duas passagens são da mesma visita se há no máximo 30 minutos entre elas.</p>
+  </section>
+  <section aria-labelledby="t-exemplo">
+    <h2 id="t-exemplo"><span data-pt="Exemplo resolvido" data-en="Worked example">Exemplo resolvido</span></h2>
+    <pre tabindex="0"><code>WITH d AS (SELECT DISTINCT dia FROM acesas WHERE lanterna = &#39;L1&#39;)
+SELECT dia, ROW_NUMBER() OVER (ORDER BY dia) AS n,
+  date(dia, &#39;-&#39; || ROW_NUMBER() OVER (ORDER BY dia) || &#39; days&#39;) AS ilha
+FROM d;</code></pre>
+    <p data-rico data-pt="Quatro dias com a mesma `ilha` e dois com outra. O valor em si não significa nada, é só um carimbo que as linhas seguidas têm em comum. Repare que a virada de fevereiro para março não atrapalhou: quem faz a conta é a data." data-en="Four days with the same `ilha` and two with another. The value itself means nothing; it&#39;s just a stamp that consecutive rows share. Notice that crossing from February to March caused no trouble: the date does the arithmetic.">Quatro dias com a mesma <code>ilha</code> e dois com outra. O valor em si não significa nada, é só um carimbo que as linhas seguidas têm em comum. Repare que a virada de fevereiro para março não atrapalhou: quem faz a conta é a data.</p>
+  </section>
+  <section aria-labelledby="t-bancos">
+    <h2 id="t-bancos"><span data-pt="Em outros bancos" data-en="In other databases">Em outros bancos</span></h2>
+    <p data-rico data-pt="No PostgreSQL a conta fica `dia - ROW_NUMBER() OVER (…)::int`, porque `date` menos inteiro é data. No SQL Server, `DATEADD(day, -ROW_NUMBER() …, dia)`. A diferença em minutos, que aqui sai de `unixepoch(momento)`, no PostgreSQL é uma subtração de `timestamp` que devolve `interval`." data-en="In PostgreSQL the arithmetic is `dia - ROW_NUMBER() OVER (…)::int`, because `date` minus integer is a date. In SQL Server, `DATEADD(day, -ROW_NUMBER() …, dia)`. The difference in minutes, which here comes from `unixepoch(momento)`, in PostgreSQL is a `timestamp` subtraction that returns an `interval`.">No PostgreSQL a conta fica <code>dia - ROW_NUMBER() OVER (…)::int</code>, porque <code>date</code> menos inteiro é data. No SQL Server, <code>DATEADD(day, -ROW_NUMBER() …, dia)</code>. A diferença em minutos, que aqui sai de <code>unixepoch(momento)</code>, no PostgreSQL é uma subtração de <code>timestamp</code> que devolve <code>interval</code>.</p>
+  </section>
+  <section aria-labelledby="t-trabalho">
+    <h2 id="t-trabalho"><span data-pt="No trabalho" data-en="At work">No trabalho</span></h2>
+    <p data-rico data-pt="Dias seguidos de acesso, períodos de assinatura, máquina parada, série de vitórias: tudo é ilha. Aqui os dados já chegaram todos. Quando eles ainda estão chegando, e podem chegar atrasados, a sessão precisa de um prazo para fechar, e disso o Beaver.flow trata." data-en="Login streaks, subscription periods, machine downtime, winning streaks: all islands. Here the data has all arrived. When it&#39;s still arriving, and may arrive late, the session needs a deadline to close, and Beaver.flow deals with that.">Dias seguidos de acesso, períodos de assinatura, máquina parada, série de vitórias: tudo é ilha. Aqui os dados já chegaram todos. Quando eles ainda estão chegando, e podem chegar atrasados, a sessão precisa de um prazo para fechar, e disso o Beaver.flow trata.</p>
+  </section>
+  <section aria-labelledby="t-pratica">
+    <h2 id="t-pratica"><span data-pt="O que você pratica" data-en="What you practise">O que você pratica</span></h2>
+    <ol class="etapas">
+        <li><b data-pt="Exercício 1" data-en="Exercise 1">Exercício 1</b> <span data-rico data-pt="Para cada `lanterna`, os períodos de **dias seguidos** acesa: `lanterna`, primeiro dia, último dia e quantos dias. Dois turnos no mesmo dia valem um dia." data-en="For each `lanterna`, the periods of **consecutive days** lit: `lanterna`, first day, last day and how many days. Two shifts on the same day count as one day.">Para cada <code>lanterna</code>, os períodos de <strong>dias seguidos</strong> acesa: <code>lanterna</code>, primeiro dia, último dia e quantos dias. Dois turnos no mesmo dia valem um dia.</span></li>
+        <li><b data-pt="Exercício 2" data-en="Exercise 2">Exercício 2</b> <span data-rico data-pt="Agora o escuro. Mostre `lanterna`, o primeiro e o último dia **apagada** e quantos dias durou cada buraco, só entre dois períodos acesos." data-en="Now the dark. Show `lanterna`, the first and last day it was **off** and how many days each gap lasted, only between two lit periods.">Agora o escuro. Mostre <code>lanterna</code>, o primeiro e o último dia <strong>apagada</strong> e quantos dias durou cada buraco, só entre dois períodos acesos.</span></li>
+        <li><b data-pt="Exercício 3" data-en="Exercise 3">Exercício 3</b> <span data-rico data-pt="As marcas de começo de uma pessoa, em ordem de hora, são 1, 0, 0, 1, 0, 1. Qual é o número da sessão de cada passagem, pela soma acumulada?" data-en="A person&#39;s start marks, in time order, are 1, 0, 0, 1, 0, 1. What is each pass&#39;s session number, by the running sum?">As marcas de começo de uma pessoa, em ordem de hora, são 1, 0, 0, 1, 0, 1. Qual é o número da sessão de cada passagem, pela soma acumulada?</span></li>
+        <li><b data-pt="Exercício 4" data-en="Exercise 4">Exercício 4</b> <span data-rico data-pt="Visitas pela tabela `passagens`: enquanto o intervalo até a passagem anterior da mesma pessoa for de **até 30 minutos**, é a mesma visita. Mostre `mineiro`, início, fim e quantas passagens teve cada visita." data-en="Visits from the `passagens` table: as long as the interval since the same person&#39;s previous pass is **up to 30 minutes**, it&#39;s the same visit. Show `mineiro`, start, end and how many passes each visit had.">Visitas pela tabela <code>passagens</code>: enquanto o intervalo até a passagem anterior da mesma pessoa for de <strong>até 30 minutos</strong>, é a mesma visita. Mostre <code>mineiro</code>, início, fim e quantas passagens teve cada visita.</span></li>
+        <li><b data-pt="Exercício 5" data-en="Exercise 5">Exercício 5</b> <span data-rico data-pt="Alarme de gás: ache os trechos com **3 ou mais medições seguidas acima de 50**, por `sensor`. Mostre `sensor`, hora inicial, hora final e o pico de `gas`. As horas não têm buracos." data-en="Gas alarm: find the stretches with **3 or more consecutive readings above 50**, per `sensor`. Show `sensor`, first hour, last hour and the peak `gas`. The hours have no gaps.">Alarme de gás: ache os trechos com <strong>3 ou mais medições seguidas acima de 50</strong>, por <code>sensor</code>. Mostre <code>sensor</code>, hora inicial, hora final e o pico de <code>gas</code>. As horas não têm buracos.</span></li>
+    </ol>
+    <p><span data-pt="O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale." data-en="Your SQL runs on a real database in the browser and is judged by what it does, on databases with other data too. Any correct solution counts.">O seu SQL roda num banco de verdade, no navegador, e é julgado pelo que faz: também em bancos com outros dados. Qualquer solução certa vale.</span></p>
+  </section>
+  <section aria-labelledby="t-tabelas">
+    <h2 id="t-tabelas"><span data-pt="Tabelas" data-en="Tables">Tabelas</span></h2>
+    <ul>
+        <li><code>acesas</code>: <span data-rico data-pt="dias e turnos em que cada lanterna esteve acesa" data-en="days and shifts when each lantern was lit">dias e turnos em que cada lanterna esteve acesa</span></li>
+        <li><code>passagens</code>: <span data-rico data-pt="cada vez que alguém passou pela roleta" data-en="each time someone went through the turnstile">cada vez que alguém passou pela roleta</span></li>
+        <li><code>medicoes</code>: <span data-rico data-pt="gás medido de hora em hora; acima de 50 é alerta" data-en="gas measured every hour; above 50 is an alert">gás medido de hora em hora; acima de 50 é alerta</span></li>
+    </ul>
+  </section>
+  <p class="cta"><a class="botao" href="../../#/mina/lanternas-acesas">▶ <span data-pt="Praticar agora" data-en="Practise now">Praticar agora</span></a></p>
+  <nav class="vizinhas" aria-label="Outras aulas">
+    <a href="../agregacao-condicional-case-pivot-sql/">← <span data-pt="Agregação condicional em SQL: CASE, FILTER e pivot" data-en="Conditional aggregation in SQL: CASE, FILTER and pivots">Agregação condicional em SQL: CASE, FILTER e pivot</span></a>
+    <a href="../remover-duplicados-chave-estrangeira-sql/"><span data-pt="Remover duplicados em SQL sem perder registros ligados" data-en="Removing duplicates in SQL without losing linked rows">Remover duplicados em SQL sem perder registros ligados</span> →</a>
+  </nav>
+</main>
+<footer class="rodape">
+  <div class="envelope"><p><a href="/code-fauna/">Code Fauna</a> · <span data-pt="Mole.sql é gratuito e open source." data-en="Mole.sql is free and open source.">Mole.sql é gratuito e open source.</span> <a href="https://github.com/YUCAVALCANTE/mole-sql">GitHub</a></p>
+  <p><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a> · <a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p></div>
+</footer>
+<script src="../../js/aula.js?v=2"></script>
+</body>
+</html>
