@@ -120,6 +120,10 @@ TELAS=mina node testes/e2e/acessibilidade.cjs                  # precisa de axe-
 
 Teste automático com axe (WCAG 2.2 AA) em todas as telas, no computador, no celular e em 320 px, no CI; detalhes em [ACESSIBILIDADE.md](ACESSIBILIDADE.md) e a revisão de experiência em [AUDITORIA-UIUX.md](AUDITORIA-UIUX.md). Navegação por teclado com foco visível, animações que param com "reduzir movimento" ou no ajuste, sons desligáveis e nenhuma informação só por cor.
 
+## Contribuir
+
+Veja [Como contribuir](CONTRIBUTING.md): onde ficam as missões, as regras do conteúdo e os testes.
+
 ## Publicação
 
 GitHub Pages, branch `main`, pasta raiz, em `https://yucavalcante.com/mole-sql/`.
