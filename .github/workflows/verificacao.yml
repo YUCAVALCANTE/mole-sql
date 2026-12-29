@@ -54,6 +54,7 @@ jobs:
           node testes/e2e/transacoes.cjs
           node testes/e2e/revisao.cjs
           node testes/e2e/conta.cjs
+          node testes/nuvem.mjs http://localhost:8765/
           node testes/e2e/metricas.cjs
           node testes/e2e/acessibilidade.cjs
 
