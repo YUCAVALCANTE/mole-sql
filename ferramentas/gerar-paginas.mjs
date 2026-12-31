@@ -128,7 +128,7 @@ function paginaAula(id) {
   <h1 data-pt="${esc(s.titulo.pt)}" data-en="${esc(s.titulo.en)}">${esc(s.titulo.pt)}</h1>
   <p class="lead" data-pt="${esc(s.descricao.pt)}" data-en="${esc(s.descricao.en)}">${esc(s.descricao.pt)}</p>
   <p class="cta"><a class="botao" href="../../#/licao/${id}">▶ ${bi({ pt: `Jogar a missão “${m.titulo.pt}”`, en: `Play the mission “${m.titulo.en}”` })}</a></p>
-  <p class="nota">${bi({ pt: 'Grátis, sem instalar nada e sem conta: o banco de dados roda no seu navegador.', en: 'Free, nothing to install and no account: the database runs in your browser.' })}</p>
+  <p class="nota">${bi({ pt: 'Grátis, sem instalar nada e com a primeira missão sem conta: o banco de dados roda no seu navegador.', en: 'Free, nothing to install, and the first mission needs no account: the database runs in your browser.' })}</p>
 
   <section aria-labelledby="t-ideia">
     <h2 id="t-ideia">${bi({ pt: 'A ideia', en: 'The idea' })}</h2>
@@ -181,8 +181,8 @@ function paginaMina(a, i) {
   <h1 data-pt="${esc(s.titulo.pt)}" data-en="${esc(s.titulo.en)}">${esc(s.titulo.pt)}</h1>
   <p class="lead" data-pt="${esc(s.descricao.pt)}" data-en="${esc(s.descricao.en)}">${esc(s.descricao.pt)}</p>
   <p class="cta"><a class="botao" href="../../#/mina/${a.id}">▶ ${bi({ pt: `Abrir a galeria “${m.titulo.pt}”`, en: `Open the gallery “${m.titulo.en}”` })}</a></p>
-  <p class="nota">${bi(a.projeto ? { pt: 'Nível avançado, grátis e sem conta. Na mina, este salão abre com o projeto final do curso; por aqui você entra direto.', en: 'Advanced level, free, no account. In the mine, this hall opens with the course\'s final project; from here you go straight in.' }
-    : { pt: `Nível avançado, grátis e sem conta. Na mina, esta galeria abre com a câmara “${MUNDOS[a.mundo - 1].nome.pt}”; por aqui você entra direto.`, en: `Advanced level, free, no account. In the mine, this gallery opens with the “${MUNDOS[a.mundo - 1].nome.en}” chamber; from here you go straight in.` })}</p>
+  <p class="nota">${bi(a.projeto ? { pt: 'Nível avançado, grátis com a sua conta. Na mina, este salão abre com o projeto final do curso; por aqui você entra direto.', en: 'Advanced level, free with your account. In the mine, this hall opens with the course\'s final project; from here you go straight in.' }
+    : { pt: `Nível avançado, grátis com a sua conta. Na mina, esta galeria abre com a câmara “${MUNDOS[a.mundo - 1].nome.pt}”; por aqui você entra direto.`, en: `Advanced level, free with your account. In the mine, this gallery opens with the “${MUNDOS[a.mundo - 1].nome.en}” chamber; from here you go straight in.` })}</p>
   ${biRico(m.caso)}
 ${secoes}
   <section aria-labelledby="t-exemplo">

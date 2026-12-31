@@ -48,7 +48,7 @@ js/jogo/logica.js         regras puras: comparar resultados, erros do SQLite exp
 js/jogo/estado.js         progresso e ajustes no navegador
 js/jogo/revisao.js        revisão espaçada (caixas de Leitner) e meta semanal opcional
 js/jogo/conquistas.js     conquistas: marcos de competência, sem liberar nada
-js/jogo/conta.js          conta opcional (Supabase), sincronização e emissão do certificado
+js/jogo/conta.js          conta (Supabase), sincronização e emissão do certificado
 js/jogo/certificado.js    tela do certificado, com código e QR quando emitido pela conta
 js/jogo/metricas.js       métricas anônimas e opcionais
 js/mina/                  a Mina Funda: lugar.js (o poço), missao.js (a tela da missão), corretor.js (consultas, roteiros, plano, sessões),
