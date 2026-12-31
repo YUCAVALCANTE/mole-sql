@@ -441,7 +441,8 @@ span.retrato-flint .personagem { width: 130%; height: 130%; left: -26%; top: -8%
 
 /* ---------- a toca (tela inicial) ---------- */
 .inicio { padding-bottom: 8px; }
-.cena { position: relative; height: clamp(300px, 55vw, 680px); overflow: hidden; background: #2a2119; }
+/* a cena cede altura para o botão de começar caber na primeira tela */
+.cena { position: relative; height: clamp(300px, min(55vw, 100svh - 330px), 680px); overflow: hidden; background: #2a2119; }
 .cena-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .ator { position: absolute; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; border-radius: 30%; color: inherit; }
 .ator .personagem { width: 100%; height: 100%; }
@@ -713,3 +714,10 @@ html.alto-contraste body.modo-foco { background: #000 !important; }
   .placar { display: grid; grid-template-columns: 1fr 1fr; }
   .placar-nivel { grid-column: 1 / -1; order: 2; }
 }
+
+/* o gesto de quem espera (js/jogo/espera.js) */
+.fala { position: relative; }
+.oi { position: absolute; z-index: 3; left: 34px; top: -20px; padding: 4px 12px; border-radius: 14px 14px 14px 3px; background: #f4e8cf; color: #2a2119; border: 2px solid #1e1510; font-weight: 800; font-size: 16px; line-height: 1.3; white-space: nowrap; pointer-events: none; animation: oi 2.6s ease both; }
+@keyframes oi { 0%, 100% { opacity: 0; transform: translateY(6px); } 14%, 84% { opacity: 1; transform: none; } }
+.fala.acena > .retrato { animation: ola .65s ease-in-out 2; }
+@keyframes ola { 0%, 100% { transform: none; } 30% { transform: translateY(-5px) rotate(-5deg); } 70% { transform: translateY(-2px) rotate(5deg); } }
