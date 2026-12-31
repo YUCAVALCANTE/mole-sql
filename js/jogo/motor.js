@@ -7,12 +7,15 @@ import { Banco } from './banco.js';
 import { ev } from './metricas.js';
 import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 import { compararResultados, padraoEncontrado, traduzirErro, nivel, xp, vazio } from './logica.js';
+import { gestoDeEspera } from './espera.js';
 import { reagir, toupeiraSVG, prepararPersonagem } from './mascote.js';
 import { som } from './som.js';
 import { cabecaFoco } from './foco.js';
 import { mundoDe, mundoFeito, rotuloCamara } from './jornada.js';
 
 // Reação do personagem que está falando na etapa (o retrato do balão) + som
+// Quem fala na tela dá um oi para quem fica parado.
+const oiDeQuemEspera = onde => { const el = onde.querySelector('.fala'); if (el) gestoDeEspera(el, undefined, () => reagir(el, 'fala')); };
 const reage = (area, estado, s) => { reagir(area.querySelector('.fala .personagem'), estado); if (s) som(s); };
 
 export const esquemaCompleto = (def, ate) => [def.esquema, ate && def.transferencia?.esquema].filter(Boolean).join('\n');
@@ -105,6 +108,7 @@ export function mostrarLicao(C, id, raiz, { aoComecar, aoVoltar }) {
       h('button', { class: 'btn primario grande', type: 'button', onclick: () => { som('cavar'); sair(aoComecar)(); } }, t('comecarMissao')),
       h('button', { class: 'btn alt', type: 'button', onclick: sair(aoComecar) }, t('pularLicao')))));
   raiz.querySelector('h1').focus();
+  oiDeQuemEspera(raiz);
   return () => banco?.encerrar();
 }
 
@@ -208,6 +212,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
       });
       limpar(area).append(...cabeca, rotulo, fala(et.quem || def.quem, h('p', {}, tx(et.pergunta))), grupo, ret, pistas);
       limpar(barra).append(seguir);
+      oiDeQuemEspera(area);
       area.querySelector('.opcao')?.focus();
       return;
     }
@@ -328,6 +333,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
         h('p', { id: `atalho-${i}`, class: 'small' }, L('Ctrl + Enter executa.', 'Ctrl + Enter runs.')),
         h('div', { class: 'acoes esq' }, restaurar)),
       ret, h('section', { class: 'evid-bloco', 'aria-label': t('evidencias') }, h('h2', { class: 'evid-titulo' }, t('evidencias')), evid), pistas);
+    oiDeQuemEspera(area);
     limpar(barra).append(executar, seguir);
     // depois de resolver, o botão principal passa a ser "Seguir"
     new MutationObserver(() => { executar.classList.toggle('secundario', !seguir.hidden); }).observe(seguir, { attributes: true, attributeFilter: ['hidden'] });
