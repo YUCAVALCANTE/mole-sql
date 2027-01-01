@@ -13,6 +13,8 @@ import { telaCertificado, cursoCompleto } from './certificado.js';
 import { toupeiraSVG, lumaSVG, flintSVG, reagir, prepararPersonagem, olhosSeguemPonteiro } from './mascote.js';
 import { cenaToca, desenharTunel, posicionarAtores } from './cena.js';
 import { som } from './som.js';
+import { vozDoBicho, ligarVoz, vozLigada } from './voz.js';
+import { andarNoMapa } from './caminho.js';
 import { botaoSom, voltarCF, cabecaFoco, atualizarBarra } from './foco.js';
 import { xpTotal, nivelJornada, sequencia, mundoDe, mundoFeito, desbloqueada, proximaMissao, temProgresso, rotuloCamara, numeroCamara } from './jornada.js';
 import { telaMina, entradaNoMapa, linhaDoInicio } from '../mina/lugar.js';
@@ -33,9 +35,12 @@ async function carregarConteudo() {
   return { labs: labs.laboratorios, missoes, ordem: ids, mundos: mapa.mundos, atos: mapa.atos, diag: diag.mundos };
 }
 
+// clicar no bicho, em qualquer tela, faz ele falar
+document.addEventListener('click', e => { if (e.target.closest?.('.personagem.mole')) vozDoBicho(); });
 function aplicarAjustes() {
   const a = E.estado().ajustes;
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ligarVoz(a.somBicho ?? a.som !== false); // quem já jogava sem som continua sem som
   document.documentElement.classList.toggle('texto-maior', !!a.textoMaior);
   document.documentElement.classList.toggle('alto-contraste', !!a.contraste);
   document.documentElement.classList.toggle('sem-movimento', a.animacoes === false || (a.animacoes == null && reduz));
@@ -98,7 +103,8 @@ function abrirAjustes() {
   const fechar = () => { dlg.close(); dlg.remove(); document.querySelectorAll('.som-botao').forEach(x => x.dispatchEvent(new Event('repintar'))); voltar?.focus?.(); };
   const dlg = h('dialog', { class: 'ajustes', 'aria-labelledby': 'aj-t' },
     h('div', { class: 'aj-cab' }, h('h2', { id: 'aj-t' }, t('ajustes')), h('button', { class: 'botao-icone', type: 'button', 'aria-label': t('fechar'), onclick: () => fechar() }, '✕')),
-    caixa(L('Sons', 'Sounds'), a.som !== false, v => E.ajustar('som', v)),
+    caixa(L('Sons do jogo', 'Game sounds'), a.som !== false, v => { E.ajustar('somBicho', vozLigada()); E.ajustar('som', v); }),
+    caixa(L('Som do bicho', 'Animal sounds'), vozLigada(), v => { E.ajustar('somBicho', v); ligarVoz(v); vozDoBicho(); }),
     caixa(t('textoMaior'), !!a.textoMaior, v => E.ajustar('textoMaior', v)),
     caixa(t('contraste'), !!a.contraste, v => E.ajustar('contraste', v)),
     caixa(t('animacoes'), !document.documentElement.classList.contains('sem-movimento'), v => E.ajustar('animacoes', v)),
@@ -281,6 +287,7 @@ function telaMapa() {
       cartaoRevisao(C)),
     h('div', { class: 'envelope envelope-mapa' }, mapa),
     h('div', { class: 'envelope' }, h('div', { class: 'vitrine' }, secaoConquistas(C, st)))), rodape());
+  andarNoMapa(raiz.querySelector('.mapa-mole'), [...raiz.querySelectorAll('.toca-mapa .camara[id]')].map(el => ({ id: el.id.slice(7), el: el.querySelector('.camara-forma') })), String(mundoAtual));
   const redesenhar = () => desenharTunel(mapa);
   requestAnimationFrame(redesenhar);
   const ro = new ResizeObserver(redesenhar);
