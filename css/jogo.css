@@ -721,3 +721,7 @@ html.alto-contraste body.modo-foco { background: #000 !important; }
 @keyframes oi { 0%, 100% { opacity: 0; transform: translateY(6px); } 14%, 84% { opacity: 1; transform: none; } }
 .fala.acena > .retrato { animation: ola .65s ease-in-out 2; }
 @keyframes ola { 0%, 100% { transform: none; } 30% { transform: translateY(-5px) rotate(-5deg); } 70% { transform: translateY(-2px) rotate(5deg); } }
+
+/* o Mole vai de um mundo para o outro no mapa; clicar nele faz ele falar */
+.camara.atual { z-index: 3; }
+.personagem.mole { cursor: pointer; }

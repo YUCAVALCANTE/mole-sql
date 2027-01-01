@@ -10,6 +10,7 @@ import { compararResultados, padraoEncontrado, traduzirErro, nivel, xp, vazio } 
 import { gestoDeEspera } from './espera.js';
 import { reagir, toupeiraSVG, prepararPersonagem } from './mascote.js';
 import { som } from './som.js';
+import { vozDoBicho } from './voz.js';
 import { cabecaFoco } from './foco.js';
 import { mundoDe, mundoFeito, rotuloCamara } from './jornada.js';
 
@@ -373,6 +374,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
     anunciar(fimDeMundo ? `${celebra(mundo)} ${t('resultadoTitulo')}` : t('resultadoTitulo'));
     som(fimDeMundo ? 'fim' : 'conquista');
     setTimeout(() => reagir(moleFesta, 'comemora'), 100);
+    setTimeout(() => { if (moleFesta.isConnected) vozDoBicho(); }, 2000); // depois da música, o bicho comemora
   }
 
   function encerrar() { banco.encerrar(); ref.encerrar(); }
