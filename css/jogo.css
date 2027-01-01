@@ -725,3 +725,11 @@ html.alto-contraste body.modo-foco { background: #000 !important; }
 /* o Mole vai de um mundo para o outro no mapa; clicar nele faz ele falar */
 .camara.atual { z-index: 3; }
 .personagem.mole { cursor: pointer; }
+
+/* conquista nova: o selo é desenterrado: força a terra três vezes até sair inteiro; uma vez só */
+.conq-nova-item > :first-child { animation: selo-desenterra 1.1s ease-in-out 0.35s both; }
+.conq-nova-item:nth-child(2) > :first-child { animation-delay: 0.8s; }
+.conq-nova-item:nth-child(3) > :first-child { animation-delay: 1.25s; }
+@keyframes selo-desenterra { 0% { opacity: 0; transform: translateY(34px) scale(.8); } 18% { opacity: .4; transform: translateY(22px) scale(.84) rotate(-7deg); } 30% { opacity: .4; transform: translateY(25px) scale(.84); } 46% { opacity: .7; transform: translateY(11px) scale(.92) rotate(6deg); } 58% { opacity: .7; transform: translateY(14px) scale(.92); } 82% { opacity: 1; transform: translateY(-6px) scale(1.03); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .conq-nova-item > :first-child { animation: none; } }
+.sem-movimento .conq-nova-item > :first-child { animation: none; }
