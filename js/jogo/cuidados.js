@@ -12,6 +12,7 @@ addEventListener('click', e => {
   if (botao && colado && antes.botao && (botao !== antes.botao || botao.textContent !== antes.texto)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   antes = { botao, texto: botao?.textContent, em: e.timeStamp, x: e.clientX, y: e.clientY };
 }, true);
+addEventListener('input', () => { antes.em = -1e9; }, true); // escreveu entre um toque e outro: não é toque duplo
 addEventListener('keydown', e => { if (e.repeat && e.key === 'Enter' && e.target.closest?.('button, a')) e.preventDefault(); }, true);
 
 // Recado à vista de todos (e dito pelo leitor de tela), que fica até a pessoa fechar.
