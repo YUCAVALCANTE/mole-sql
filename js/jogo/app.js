@@ -1,5 +1,6 @@
 // Mole.sql: entrada do jogo. Carrega o conteúdo, aplica os ajustes e troca de tela pelo endereço:
 // #/ (a toca), #/mapa, #/diagnostico, #/revisao, #/certificado, #/licao/<missao>, #/missao/<missao>, #/mina e #/mina/<missao avançada>.
+import './cuidados.js';
 import { t, tx, L, setLang, getLang } from './i18n.js';
 import { h, anunciar, limpar, retrato, svgUso, icone, escolha, retorno, cliqueSeparado } from './ui.js';
 import * as E from './estado.js';
