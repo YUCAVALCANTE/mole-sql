@@ -1,7 +1,7 @@
 // Mole.sql: entrada do jogo. Carrega o conteúdo, aplica os ajustes e troca de tela pelo endereço:
 // #/ (a toca), #/mapa, #/diagnostico, #/revisao, #/certificado, #/licao/<missao>, #/missao/<missao>, #/mina e #/mina/<missao avançada>.
 import { t, tx, L, setLang, getLang } from './i18n.js';
-import { h, anunciar, limpar, retrato, svgUso, icone, escolha, retorno } from './ui.js';
+import { h, anunciar, limpar, retrato, svgUso, icone, escolha, retorno, cliqueSeparado } from './ui.js';
 import * as E from './estado.js';
 import { mostrarLicao, abrirMissao } from './motor.js';
 import { nivel } from './logica.js';
@@ -95,8 +95,9 @@ function abrirAjustes() {
   const voltar = document.activeElement;
   const caixa = (rotulo, valor, aoMudar) => h('label', { class: 'ajuste' },
     h('input', { type: 'checkbox', checked: valor, onchange: e => { aoMudar(e.target.checked); aplicarAjustes(); } }), h('span', {}, rotulo));
-  let confirmar = false;
-  const apagar = h('button', { class: 'btn perigo mini', type: 'button', onclick: () => {
+  let confirmar = false; const separado = cliqueSeparado();
+  const apagar = h('button', { class: 'btn perigo mini', type: 'button', onclick: e => {
+    if (!separado(e)) return;
     if (!confirmar) { confirmar = true; apagar.textContent = t('apagarQ'); return; }
     E.limparProgresso(usuario()?.id); anunciar(t('apagado')); fechar(); rota();
   } }, usuario() ? L('Apagar meu progresso neste aparelho e na conta', 'Delete my progress on this device and in the account') : t('apagarProgresso'));
